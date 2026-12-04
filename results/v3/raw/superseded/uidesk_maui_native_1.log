@@ -1,0 +1,7 @@
+2026-12-04 06:43:52.028 Sts.Maui[70111:160139069] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+sandbox_extension_issue_file failed for /Users/takinprofit/Library/Cookies: 1 (Operation not permitted)
+2026-12-04 06:43:52.346 Sts.Maui[70111:160139069] 06:43:52.343 HOST create ui scottplot mainThread=True overlay=ok
+2026-12-04 06:43:52.366 Sts.Maui[70111:160139069] 06:43:52.366 HOST created ui
+2026-12-04 06:43:52.375 Sts.Maui[70111:160139069] 06:43:52.375 HOST layout ui 260,52 1070x905 vis=True
+2026-12-04 06:44:01.910 Sts.Maui[70111:160139069] 06:44:01.909 HOST layout ui 0,52 1330x905 vis=True
+2026-12-04 06:44:02.859 Sts.Maui[70111:160139069] 06:44:02.859 HOST layout ui 260,52 1070x905 vis=True

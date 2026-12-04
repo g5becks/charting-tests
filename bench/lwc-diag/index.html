@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0"><div id="c" style="width:1200px;height:700px"></div>
+<script type="module">
+// copy src/Sts.Charts/wwwroot/lib/lightweight-charts-5.3.0.mjs next to this file; run: node bench/lwc-diag.mjs bench/lwc-diag
+import { createChart, CandlestickSeries, LineSeries, HistogramSeries } from './lightweight-charts-5.3.0.mjs';
+const res = {};
+for (const [n, nSeries] of [[25000,1],[25000,9],[100000,1],[100000,3],[100000,9]]) {
+  const el = document.getElementById('c'); el.innerHTML = '';
+  const chart = createChart(el, { autoSize: true });
+  const cs = chart.addSeries(CandlestickSeries); const extra = [];
+  for (let k = 1; k < nSeries; k++) extra.push(chart.addSeries(k === 1 ? HistogramSeries : LineSeries, {}, k > 6 ? 1 : 0));
+  const t0 = 1e9; const bars = [], pts = [];
+  for (let i = 0; i < n; i++) { const c = 100 + Math.sin(i / 50) * 10; bars.push({ time: t0 + i * 300, open: c, high: c + 1, low: c - 1, close: c + 0.5 }); pts.push({ time: t0 + i * 300, value: c }); }
+  cs.setData(bars); for (const s of extra) s.setData(pts);
+  chart.timeScale().setVisibleLogicalRange({ from: n - 500, to: n });
+  await new Promise(r => setTimeout(r, 500));
+  const times = [];
+  for (let k = 0; k < 20; k++) {
+    const last = bars[n - 1]; const t = performance.now();
+    cs.update({ ...last, close: last.close + Math.random() }); for (const s of extra) s.update({ time: last.time, value: 100 + Math.random() });
+    const sync = performance.now() - t;
+    await new Promise(r => requestAnimationFrame(() => r()));
+    times.push([sync, performance.now() - t]);
+  }
+  times.sort((a, b) => a[0] - b[0]);
+  res[n + 'x' + nSeries] = { updateSyncMedMs: +times[10][0].toFixed(1), toFrameMedMs: +times[10][1].toFixed(1) };
+  chart.remove();
+}
+window.__res = res; document.title = 'DONE';
+</script></body></html>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ws="clr-namespace:Sts.Workspace;assembly=Sts.Workspace" x:Class="Sts.Maui.MainPage">
+    <Grid>
+        <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
+            <BlazorWebView.RootComponents>
+                <RootComponent Selector="#app" ComponentType="{x:Type ws:StsRoutes}" />
+            </BlazorWebView.RootComponents>
+        </BlazorWebView>
+        <!-- used only by the /native-overlay comparison page (ScottPlot native view over a Razor slot) -->
+        <AbsoluteLayout x:Name="overlay" InputTransparent="True" CascadeInputTransparent="False" />
+    </Grid>
+</ContentPage>

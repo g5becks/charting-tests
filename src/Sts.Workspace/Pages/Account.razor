@@ -1,0 +1,20 @@
+@page "/account"
+@* An ordinary non-chart page (navigation away from / back to the workspace is part of the stability tests). *@
+<div class="sts-page">
+    <h1>Account</h1>
+    <BbCard Class="sts-card">
+        <BbCardHeader><BbCardTitle>Broker connection</BbCardTitle><BbCardDescription>Credentials never leave the server; the browser only sees this form.</BbCardDescription></BbCardHeader>
+        <BbCardContent>
+            <div class="sts-form">
+                <label>Broker</label><BbSelect TValue="string" @bind-Value="broker" Options="brokers" />
+                <label>Paper trading</label><BbSwitch @bind-Checked="paper" />
+            </div>
+        </BbCardContent>
+        <BbCardFooter><BbButton OnClick="() => saved = DateTime.Now">Save</BbButton> @if (saved is not null) { <span class="sts-muted">Saved @saved?.ToLongTimeString()</span> }</BbCardFooter>
+    </BbCard>
+    <p><a href="">Back to workspace</a></p>
+</div>
+@code {
+    string? broker = "Paper"; bool paper = true; DateTime? saved;
+    static readonly SelectOption<string>[] brokers = [new("Paper", "Paper"), new("IBKR", "Interactive Brokers"), new("Schwab", "Schwab")];
+}

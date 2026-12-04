@@ -1,0 +1,25 @@
+{
+ "note": "Standalone Lightweight Charts 5.3.0 (no STS code): cost of series.update() on the last bar vs. number of points per series and number of series. bench/lwc-diag (Chrome, 1200x700).",
+ "result": {
+  "25000x1": {
+   "updateSyncMedMs": 2.7,
+   "toFrameMedMs": 16.6
+  },
+  "25000x9": {
+   "updateSyncMedMs": 20.7,
+   "toFrameMedMs": 27.8
+  },
+  "100000x1": {
+   "updateSyncMedMs": 16.3,
+   "toFrameMedMs": 17.2
+  },
+  "100000x3": {
+   "updateSyncMedMs": 35,
+   "toFrameMedMs": 35.8
+  },
+  "100000x9": {
+   "updateSyncMedMs": 81,
+   "toFrameMedMs": 101.2
+  }
+ }
+}

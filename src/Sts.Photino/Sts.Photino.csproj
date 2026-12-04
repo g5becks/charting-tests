@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Sts.Photino</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Photino.Blazor" Version="4.0.13" />
+    <!-- Photino.Blazor 4.0.13 targets the .NET 9 WebView; pin the .NET 11 BlazorWebView core (the package MAUI's BlazorWebView is built on). -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <ProjectReference Include="..\Sts.Workspace\Sts.Workspace.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

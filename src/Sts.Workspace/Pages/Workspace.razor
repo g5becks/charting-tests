@@ -1,0 +1,281 @@
+@page "/"
+@page "/workspace"
+@implements IAsyncDisposable
+@inject NavigationManager Nav
+@inject ThemeService Theme
+@inject IHostInfo HostInfo
+@* Representative STS trading workspace (Blazor Blueprint). Identical for every chart library and every host. *@
+<div class="sts-app @(dark ? "dark" : "")" @onkeydown="OnKey" tabindex="-1">
+    <header class="sts-top">
+        <span class="sts-brand">STS</span>
+        <BbBadge Variant="BadgeVariant.Outline">@LibTitle · @HostInfo.Name</BbBadge>
+
+        <BbSelect TValue="string" Value="@Active.Symbol" ValueChanged="v => SetSymbol(v!)" Options="symbolOptions" Class="sts-w-symbol" AriaLabel="Symbol" />
+
+        <div class="sts-seg" role="group" aria-label="Timeframe">
+            @foreach (var tf in Enum.GetValues<Timeframe>())
+            {
+                <BbButton Size="ButtonSize.Small" Variant="@(Active.Tf == tf ? ButtonVariant.Secondary : ButtonVariant.Ghost)" OnClick="() => SetTf(tf)">@Tf.Label(tf)</BbButton>
+            }
+        </div>
+
+        <BbDropdownMenu>
+            <BbDropdownMenuTrigger AsChild>
+                <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline"><LucideIcon Name="chart-spline" Size="14" /> Indicators</BbButton>
+            </BbDropdownMenuTrigger>
+            <BbDropdownMenuContent Class="sts-menu">
+                <BbDropdownMenuLabel>Add indicator</BbDropdownMenuLabel>
+                @foreach (var (type, title) in StudyCatalog.Addable)
+                {
+                    <BbDropdownMenuItem OnClick="() => AddStudy(type)">@title</BbDropdownMenuItem>
+                }
+                <BbDropdownMenuSeparator />
+                <BbDropdownMenuLabel>On chart</BbDropdownMenuLabel>
+                @foreach (var s in ActiveStudies)
+                {
+                    <BbDropdownMenuSub>
+                        <BbDropdownMenuSubTrigger>@s.Title</BbDropdownMenuSubTrigger>
+                        <BbDropdownMenuSubContent>
+                            <BbDropdownMenuCheckboxItem Checked="s.Visible" CheckedChanged="v => ToggleStudy(s.Id, v)">Visible</BbDropdownMenuCheckboxItem>
+                            <BbDropdownMenuItem OnClick="() => OpenConfig(s)">Configure…</BbDropdownMenuItem>
+                            <BbDropdownMenuItem OnClick="() => RemoveStudy(s.Id)">Remove</BbDropdownMenuItem>
+                        </BbDropdownMenuSubContent>
+                    </BbDropdownMenuSub>
+                }
+            </BbDropdownMenuContent>
+        </BbDropdownMenu>
+
+        <div class="sts-seg" role="group" aria-label="Drawing tools">
+            @foreach (var (tool, icon, tip) in Tools)
+            {
+                <BbTooltip>
+                    <BbTooltipTrigger AsChild="true">
+                        <BbButton Size="ButtonSize.Icon" Variant="@(tool == activeTool ? ButtonVariant.Secondary : ButtonVariant.Ghost)" OnClick="() => SetTool(tool)" AriaLabel="@tip"><LucideIcon Name="@icon" Size="15" /></BbButton>
+                    </BbTooltipTrigger>
+                    <BbTooltipContent>@tip</BbTooltipContent>
+                </BbTooltip>
+            }
+            <BbTooltip>
+                <BbTooltipTrigger AsChild="true">
+                    <BbButton Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost" OnClick="DeleteSelected" AriaLabel="Delete selected drawing"><LucideIcon Name="trash-2" Size="15" /></BbButton>
+                </BbTooltipTrigger>
+                <BbTooltipContent>Delete selected drawing (Del)</BbTooltipContent>
+            </BbTooltip>
+        </div>
+
+        <BbPopover RestoreFocusOnClose="true">
+            <BbPopoverTrigger AsChild>
+                <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline"><LucideIcon Name="calendar" Size="14" /> Go to</BbButton>
+            </BbPopoverTrigger>
+            <BbPopoverContent Class="sts-pop">
+                <div class="sts-col">
+                    <label class="sts-label">Navigate to date (loads that history window)</label>
+                    <BbInput Type="InputType.Date" @bind-Value="gotoDate" />
+                    <div class="sts-row">
+                        <BbButton Size="ButtonSize.Small" OnClick="GoToDate">Go</BbButton>
+                        <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline" OnClick="() => Jump(null)">Latest</BbButton>
+                    </div>
+                </div>
+            </BbPopoverContent>
+        </BbPopover>
+
+        <BbSelect TValue="int" Value="@layoutCount" ValueChanged="v => SetLayout(v)" Options="layoutOptions" Class="sts-w-layout" AriaLabel="Layout" />
+
+        <span class="sts-spacer"></span>
+        <BbBadge Variant="@(state.Live ? BadgeVariant.Default : BadgeVariant.Secondary)">@(state.Live ? "LIVE" : "HISTORY") @(state.Total > 0 ? $"{state.Count:N0}/{state.Total:N0} bars in JS" : "")</BbBadge>
+        @if (!state.Live)
+        {
+            <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline" OnClick="() => Jump(null)">Jump to latest</BbButton>
+        }
+        <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => paletteOpen = true"><BbKbd Keys="Ctrl" /><BbKbd Keys="K" /></BbButton>
+        <BbButton Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost" OnClick="() => settingsOpen = true" AriaLabel="Settings"><LucideIcon Name="settings" Size="16" /></BbButton>
+        <BbButton Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost" OnClick="ToggleDark" AriaLabel="Toggle theme"><LucideIcon Name="@(dark ? "sun" : "moon")" Size="16" /></BbButton>
+        <a class="sts-link" href="account">Account</a>
+    </header>
+
+    <BbResizablePanelGroup Direction="ResizableDirection.Horizontal" Class="sts-main" OnResizeEnd="_ => { }">
+        <BbResizablePanel DefaultSize="15" MinSize="10" Collapsible="true">
+            <aside class="sts-watch">
+                <div class="sts-watch-h">Watchlist</div>
+                @foreach (var w in watch)
+                {
+                    <button class="sts-watch-row @(w.Symbol == Active.Symbol ? "on" : "")" @onclick="() => SetSymbol(w.Symbol)">
+                        <span>@w.Symbol</span><span>@w.Last.ToString("N2")</span><span class="@(w.Change >= 0 ? "up" : "dn")">@w.Change.ToString("+0.00;-0.00")%</span>
+                    </button>
+                }
+            </aside>
+        </BbResizablePanel>
+        <BbResizableHandle />
+        <BbResizablePanel DefaultSize="85">
+            <div class="sts-grid sts-grid-@layoutCount">
+                @for (int k = 0; k < layoutCount; k++)
+                {
+                    var i = k; var cs = cells[i];
+                    <div class="sts-cell @(i == activeIndex ? "active" : "")" @onpointerdown="() => activeIndex = i" @key="cs.Key">
+                        <BbContextMenu>
+                            <BbContextMenuTrigger Class="sts-trigger">
+                                <StsChart @ref="cs.Chart" Library="@lib" Symbol="@cs.Symbol" Timeframe="@cs.Tf" Dark="@dark" HistoryBars="@historyBars" Window="@window" VisibleBars="200"
+                                          Class="sts-chart-fill" OnWindowState="s => OnWindowState(i, s)" OnToolDone="() => { activeTool = null; StateHasChanged(); }" OnReady="c => OnChartReady(i)" />
+                            </BbContextMenuTrigger>
+                            <BbContextMenuContent>
+                                <BbContextMenuLabel>@cs.Symbol · @Tf.Label(cs.Tf)</BbContextMenuLabel>
+                                <BbContextMenuSub>
+                                    <BbContextMenuSubTrigger>Add indicator</BbContextMenuSubTrigger>
+                                    <BbContextMenuSubContent>
+                                        @foreach (var (type, title) in StudyCatalog.Addable)
+                                        {
+                                            <BbContextMenuItem OnClick="() => AddStudy(type, i)">@title</BbContextMenuItem>
+                                        }
+                                    </BbContextMenuSubContent>
+                                </BbContextMenuSub>
+                                <BbContextMenuItem OnClick="() => Jump(null, i)">Jump to latest</BbContextMenuItem>
+                                <BbContextMenuCheckboxItem Checked="cs.Log" CheckedChanged="v => SetLog(i, v)">Log scale</BbContextMenuCheckboxItem>
+                                <BbContextMenuSeparator />
+                                <BbContextMenuItem OnClick="() => settingsOpen = true">Chart settings…</BbContextMenuItem>
+                            </BbContextMenuContent>
+                        </BbContextMenu>
+                        <div class="sts-float" @onpointerdown:stopPropagation="true">
+                            @foreach (var (tool, icon, tip) in Tools)
+                            {
+                                <button class="sts-fbtn @(tool == activeTool && i == activeIndex ? "on" : "")" title="@tip" @onclick="() => { activeIndex = i; SetTool(tool); }"><LucideIcon Name="@icon" Size="14" /></button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </BbResizablePanel>
+    </BbResizablePanelGroup>
+
+    <BbCommandDialog @bind-Open="paletteOpen" Shortcut="Ctrl+K" AllowShortcutInEditable="true">
+        <BbCommandInput Placeholder="Symbol, timeframe, indicator, action…" />
+        <BbCommandList>
+            <BbCommandEmpty>No results.</BbCommandEmpty>
+            <BbCommandGroup Heading="Symbols">
+                @foreach (var s in MarketData.Symbols)
+                {
+                    <BbCommandItem Value="@("sym:" + s)" SearchText="@s" OnSelect="() => { paletteOpen = false; return SetSymbol(s); }">@s</BbCommandItem>
+                }
+            </BbCommandGroup>
+            <BbCommandGroup Heading="Timeframe">
+                @foreach (var tf in Enum.GetValues<Timeframe>())
+                {
+                    <BbCommandItem Value="@("tf:" + tf)" SearchText="@Tf.Label(tf)" OnSelect="() => { paletteOpen = false; return SetTf(tf); }">@Tf.Label(tf)</BbCommandItem>
+                }
+            </BbCommandGroup>
+            <BbCommandGroup Heading="Indicators">
+                @foreach (var (type, title) in StudyCatalog.Addable)
+                {
+                    <BbCommandItem Value="@("ind:" + type)" SearchText="@title" OnSelect="() => { paletteOpen = false; return AddStudy(type); }">Add @title</BbCommandItem>
+                }
+            </BbCommandGroup>
+            <BbCommandGroup Heading="Actions">
+                <BbCommandItem Value="act:theme" OnSelect="() => { paletteOpen = false; return ToggleDark(); }">Toggle dark mode</BbCommandItem>
+                <BbCommandItem Value="act:latest" OnSelect="() => { paletteOpen = false; return Jump(null); }">Jump to latest</BbCommandItem>
+                <BbCommandItem Value="act:settings" OnSelect="() => { paletteOpen = false; settingsOpen = true; }">Open settings</BbCommandItem>
+            </BbCommandGroup>
+        </BbCommandList>
+    </BbCommandDialog>
+
+    <BbDialog @bind-Open="settingsOpen" Modal="true">
+        <BbDialogContent>
+            <BbDialogHeader>
+                <BbDialogTitle>Workspace settings</BbDialogTitle>
+                <BbDialogDescription>Applies to all charts. Market data and indicators are computed in .NET; the chart renders locally.</BbDialogDescription>
+            </BbDialogHeader>
+            <div class="sts-form">
+                <label>Chart library</label>
+                <BbSelect TValue="string" Value="@lib" ValueChanged="v => SwitchLib(v!)" Options="libOptions" />
+                <label>Live updates</label>
+                <BbSelect TValue="double" Value="@streamHz" ValueChanged="v => SetStream(v)" Options="hzOptions" />
+                <label>Bars kept in the renderer</label>
+                <BbSelect TValue="int" Value="@window" ValueChanged="v => SetWindow(v)" Options="windowOptions" />
+                <label>History available in .NET</label>
+                <BbSelect TValue="int" Value="@historyBars" ValueChanged="v => SetHistory(v)" Options="historyOptions" />
+            </div>
+            <BbDialogFooter>
+                <BbDialogClose><BbButton Variant="ButtonVariant.Outline">Close</BbButton></BbDialogClose>
+            </BbDialogFooter>
+        </BbDialogContent>
+    </BbDialog>
+
+    <BbDialog @bind-Open="configOpen" Modal="true">
+        <BbDialogContent>
+            <BbDialogHeader>
+                <BbDialogTitle>Configure @configStudy?.Title</BbDialogTitle>
+                <BbDialogDescription>Changing a parameter recomputes the full history in .NET and replaces only this indicator's columns in the chart.</BbDialogDescription>
+            </BbDialogHeader>
+            <div class="sts-form">
+                <label>Visible</label>
+                <BbSwitch Checked="@(configStudy?.Visible ?? true)" CheckedChanged="v => { if (configStudy is not null) ToggleStudy(configStudy.Id, v); }" />
+            </div>
+            <BbDialogFooter>
+                <BbButton Variant="ButtonVariant.Outline" OnClick="TweakConfig">Recompute with next parameter</BbButton>
+                <BbDialogClose><BbButton>Done</BbButton></BbDialogClose>
+            </BbDialogFooter>
+        </BbDialogContent>
+    </BbDialog>
+</div>
+
+@code {
+    sealed class Cell { public int Key; public string Symbol = "AAPL"; public Timeframe Tf = Timeframe.M5; public StsChart? Chart; public bool Log; }
+    record WatchRow(string Symbol, double Last, double Change);
+    static readonly (string tool, string icon, string tip)[] Tools = [("TrendLine", "trending-up", "Trend line"), ("HLine", "minus", "Horizontal line"), ("Rect", "square", "Rectangle / zone"), ("Fib", "align-justify", "Fibonacci retracement")];
+    [SupplyParameterFromQuery(Name = "lib")] public string? LibQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "layout")] public int? LayoutQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "hz")] public double? HzQuery { get; set; }
+
+    string lib = "lwc"; bool dark; int layoutCount = 1, activeIndex, historyBars = 50000, window = 5000; double streamHz = 1;
+    string? activeTool; string? gotoDate; bool paletteOpen, settingsOpen, configOpen; Study? configStudy;
+    ChartWindowState state;
+    readonly Cell[] cells = Enumerable.Range(0, 4).Select(i => new Cell { Key = i, Symbol = MarketData.Symbols[i] }).ToArray();
+    List<WatchRow> watch = new();
+    Cell Active => cells[activeIndex];
+    IEnumerable<Study> ActiveStudies => Active.Chart?.Feed.Studies.Where(s => s.Outputs.Count > 0 || s is KeyLevelsStudy or CrossSignalStudy) ?? [];
+    string LibTitle => lib switch { "uplot" => "uPlot 1.6.32", "kline" => "KLineChart 10.1.1", _ => "Lightweight Charts 5.3.0" };
+    static readonly SelectOption<string>[] symbolOptions = MarketData.Symbols.Select(s => new SelectOption<string>(s, s)).ToArray();
+    static readonly SelectOption<int>[] layoutOptions = [new(1, "1 chart"), new(2, "2 charts"), new(4, "4 charts")];
+    static readonly SelectOption<string>[] libOptions = [new("lwc", "Lightweight Charts"), new("uplot", "uPlot"), new("kline", "KLineChart")];
+    static readonly SelectOption<double>[] hzOptions = [new(0, "Paused"), new(1, "1 Hz"), new(5, "5 Hz"), new(10, "10 Hz"), new(30, "30 Hz (stress)")];
+    static readonly SelectOption<int>[] windowOptions = [new(2000, "2,000"), new(5000, "5,000"), new(10000, "10,000"), new(20000, "20,000"), new(0, "Full history")];
+    static readonly SelectOption<int>[] historyOptions = [new(10000, "10,000"), new(50000, "50,000"), new(100000, "100,000")];
+
+    protected override void OnInitialized()
+    {
+        lib = LibQuery is "uplot" or "kline" ? LibQuery : "lwc";
+        layoutCount = LayoutQuery is 2 or 4 ? LayoutQuery.Value : 1;
+        streamHz = HzQuery ?? 1;
+        foreach (var s in MarketData.Symbols)
+        {
+            var b = MarketData.Generate(s, Timeframe.D1, 260);
+            watch.Add(new WatchRow(s, b.Close[b.Count - 1], 100 * (b.Close[b.Count - 1] / b.Close[b.Count - 2] - 1)));
+        }
+    }
+    protected override async Task OnAfterRenderAsync(bool first) { if (first) { await Theme.InitializeAsync(); if (Theme.IsDarkMode != dark) { dark = Theme.IsDarkMode; StateHasChanged(); } } }
+
+    void OnChartReady(int i) { cells[i].Chart?.StartStream(streamHz); StateHasChanged(); }
+    void OnWindowState(int i, ChartWindowState s) { if (i == activeIndex) { state = s; StateHasChanged(); } }
+    async Task SetSymbol(string s) { Active.Symbol = s; await Task.Yield(); }
+    Task SetTf(Timeframe tf) { Active.Tf = tf; return Task.CompletedTask; }
+    void SetLayout(int n) { layoutCount = n; if (activeIndex >= n) activeIndex = 0; }
+    async Task AddStudy(string type) => await AddStudy(type, activeIndex);
+    async Task AddStudy(string type, int i) { if (cells[i].Chart is { } c) await c.AddStudyAsync(type); }
+    async Task RemoveStudy(string id) { if (Active.Chart is { } c) await c.RemoveStudyAsync(id); }
+    async Task ToggleStudy(string id, bool v) { if (Active.Chart is { } c) await c.SetStudyVisibleAsync(id, v); }
+    void OpenConfig(Study s) { configStudy = s; configOpen = true; }
+    async Task TweakConfig() { if (configStudy is not null && Active.Chart is { } c) await c.TweakStudyAsync(configStudy.Id); }
+    async Task SetTool(string t) { activeTool = activeTool == t ? null : t; if (Active.Chart is { } c) await c.Cmd("setTool", activeTool); }
+    async Task DeleteSelected() { if (Active.Chart is { } c) await c.Cmd("deleteSelected"); }
+    async Task SetLog(int i, bool v) { cells[i].Log = v; if (cells[i].Chart is { } c) await c.Cmd("setLog", v); }
+    async Task Jump(DateTime? d, int? i = null) { if (cells[i ?? activeIndex].Chart is { } c) await c.JumpAsync(d); }
+    async Task GoToDate() { if (DateTime.TryParse(gotoDate, CultureInfo.InvariantCulture, out var d)) await Jump(d.Date.AddHours(12)); }
+    async Task ToggleDark() { dark = !dark; await Theme.SetDarkModeAsync(dark); }
+    void SetStream(double hz) { streamHz = hz; foreach (var c in cells) c.Chart?.StartStream(hz); }
+    void SwitchLib(string l) { settingsOpen = false; Nav.NavigateTo(Nav.GetUriWithQueryParameter("lib", l), forceLoad: false); lib = l; foreach (var c in cells) c.Key += 10; }
+    void SetWindow(int w) { window = w; foreach (var c in cells) c.Key += 10; }
+    void SetHistory(int h) { historyBars = h; foreach (var c in cells) c.Key += 10; }
+    async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && activeTool is not null) { activeTool = null; if (Active.Chart is { } c) await c.Cmd("setTool", (object?)null); }
+    }
+    public async ValueTask DisposeAsync() { foreach (var c in cells) c.Chart?.StopStream(); await Task.CompletedTask; }
+}

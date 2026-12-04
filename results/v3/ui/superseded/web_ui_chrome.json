@@ -1,0 +1,817 @@
+{
+ "browser": "chrome",
+ "libs": {
+  "lwc": {
+   "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+   ],
+   "uiChecks": {
+    "title": "lwc (JS chart in the DOM)",
+    "host": "Blazor Server",
+    "steps": [
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 52876,
+      "overlay": {
+       "x": 325,
+       "y": 48,
+       "w": 162,
+       "h": 330
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 405.74609375,
+       "y": 215
+      },
+      "topElement": "DIV.bb:relative bb:flex bb:cursor-default bb:select-no",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "DIV#dropdown-menu-1-content[menu]",
+      "focusMovedIntoOverlay": true,
+      "snapshot": null,
+      "step": "dropdown",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-dropdown",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 36400,
+      "overlay": {
+       "x": 320,
+       "y": 48,
+       "w": 260,
+       "h": 144
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 449.6953125,
+       "y": 122
+      },
+      "topElement": "INPUT.bb:flex bb:h-10 bb:w-full bb:rounded-md bb:border ",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-popover[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "popover",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-popover",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 9571,
+      "overlay": {
+       "x": 376,
+       "y": 54,
+       "w": 282,
+       "h": 34
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 516.71875,
+       "y": 71
+      },
+      "topElement": "DIV.bb:z-50 bb:rounded-md bb:border bb:bg-popover bb:p",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-tooltip[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "tooltip",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": false
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 953440,
+      "overlay": {
+       "x": 0,
+       "y": 0,
+       "w": 1440,
+       "h": 860
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 850,
+       "y": 456
+      },
+      "topElement": "DIV.bb:flex bb:flex-col-reverse bb:sm:flex-row bb:sm:j",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-dialog-close[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "dialog",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": false
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": false,
+      "overlapsChartPx": 0,
+      "activeElement": "BUTTON#t-dropdown[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "palette",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-dropdown",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "contextTarget": "CANVAS.",
+      "defaultPrevented": true,
+      "overlayFound": true,
+      "overlapsChartPx": 953440,
+      "overlay": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 850,
+       "y": 456
+      },
+      "topElement": "DIV.bb:min-w-[8rem] bb:overflow-hidden bb:rounded-md b",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "DIV[menuitem]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "contextmenu",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": null
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "chartAfter": {
+       "x": 0,
+       "y": 52,
+       "w": 1440,
+       "h": 808
+      },
+      "canvasWidthsBefore": [
+       2236,
+       2236,
+       124
+      ],
+      "canvasWidthsAfter": [
+       2756,
+       2756,
+       124
+      ],
+      "chartResized": true,
+      "probe": {
+       "x": 20,
+       "y": 72
+      },
+      "snapshot": null,
+      "step": "sidebar",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-sidebar",
+       "focusRestoredToTrigger": true
+      }
+     }
+    ]
+   },
+   "trustedInput": {
+    "mousemove": {
+     "n": 81,
+     "p50": 11.899999976158142,
+     "p95": 17.399999976158142,
+     "max": 30.90000009536743
+    },
+    "wheel": {
+     "n": 20,
+     "p50": 11.299999952316284,
+     "p95": 35.90000009536743,
+     "max": 35.90000009536743
+    }
+   },
+   "contextMenuVisible": true,
+   "paletteOpen": true,
+   "symbolAfterPalette": false,
+   "dropdownKeyboardFocusInMenu": true,
+   "dropdownFocusReturned": true,
+   "resizeHandle": {
+    "found": true,
+    "cellWidthBefore": 1216,
+    "cellWidthAfter": 1036,
+    "canvasFollows": true
+   }
+  },
+  "uplot": {
+   "errors": [],
+   "uiChecks": {
+    "title": "uplot (JS chart in the DOM)",
+    "host": "Blazor Server",
+    "steps": [
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 53989,
+      "overlay": {
+       "x": 344,
+       "y": 48,
+       "w": 166,
+       "h": 330
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 426.7734375,
+       "y": 215
+      },
+      "topElement": "DIV.bb:relative bb:flex bb:cursor-default bb:select-no",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "DIV#dropdown-menu-30-content[menu]",
+      "focusMovedIntoOverlay": true,
+      "snapshot": null,
+      "step": "dropdown",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-dropdown",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 36400,
+      "overlay": {
+       "x": 347,
+       "y": 48,
+       "w": 260,
+       "h": 144
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 476.71875,
+       "y": 122
+      },
+      "topElement": "INPUT.bb:flex bb:h-10 bb:w-full bb:rounded-md bb:border ",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-popover[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "popover",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-popover",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 9906,
+      "overlay": {
+       "x": 400,
+       "y": 54,
+       "w": 291,
+       "h": 34
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 545.8359375,
+       "y": 71
+      },
+      "topElement": "DIV.bb:z-50 bb:rounded-md bb:border bb:bg-popover bb:p",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-tooltip[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "tooltip",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": false
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 953440,
+      "overlay": {
+       "x": 0,
+       "y": 0,
+       "w": 1440,
+       "h": 860
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 850,
+       "y": 456
+      },
+      "topElement": "DIV.bb:flex bb:flex-col-reverse bb:sm:flex-row bb:sm:j",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-dialog-close[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "dialog",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": false
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": false,
+      "overlapsChartPx": 0,
+      "activeElement": "BUTTON#t-dropdown[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "palette",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-dropdown",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "contextTarget": "DIV.u-over",
+      "defaultPrevented": true,
+      "overlayFound": true,
+      "overlapsChartPx": 953440,
+      "overlay": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 850,
+       "y": 456
+      },
+      "topElement": "DIV.bb:min-w-[8rem] bb:overflow-hidden bb:rounded-md b",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "DIV[menuitem]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "contextmenu",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": null
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "chartAfter": {
+       "x": 0,
+       "y": 52,
+       "w": 1440,
+       "h": 808
+      },
+      "canvasWidthsBefore": [
+       2360,
+       2360,
+       2360
+      ],
+      "canvasWidthsAfter": [
+       2880,
+       2880,
+       2880
+      ],
+      "chartResized": true,
+      "probe": {
+       "x": 20,
+       "y": 72
+      },
+      "snapshot": null,
+      "step": "sidebar",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-sidebar",
+       "focusRestoredToTrigger": true
+      }
+     }
+    ]
+   },
+   "trustedInput": {
+    "mousemove": {
+     "n": 81,
+     "p50": 10.700000047683716,
+     "p95": 12.899999976158142,
+     "max": 16.5
+    },
+    "wheel": {
+     "n": 20,
+     "p50": 7.399999976158142,
+     "p95": 23,
+     "max": 23
+    }
+   },
+   "contextMenuVisible": true,
+   "paletteOpen": true,
+   "symbolAfterPalette": false,
+   "dropdownKeyboardFocusInMenu": true,
+   "dropdownFocusReturned": true,
+   "resizeHandle": {
+    "found": true,
+    "cellWidthBefore": 1216,
+    "cellWidthAfter": 1036,
+    "canvasFollows": true
+   }
+  },
+  "kline": {
+   "errors": [],
+   "uiChecks": {
+    "title": "kline (JS chart in the DOM)",
+    "host": "Blazor Server",
+    "steps": [
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 53989,
+      "overlay": {
+       "x": 341,
+       "y": 48,
+       "w": 166,
+       "h": 330
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 423.7421875,
+       "y": 215
+      },
+      "topElement": "DIV.bb:relative bb:flex bb:cursor-default bb:select-no",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "DIV#dropdown-menu-59-content[menu]",
+      "focusMovedIntoOverlay": true,
+      "snapshot": null,
+      "step": "dropdown",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-dropdown",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 36400,
+      "overlay": {
+       "x": 344,
+       "y": 48,
+       "w": 260,
+       "h": 144
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 473.6875,
+       "y": 122
+      },
+      "topElement": "INPUT.bb:flex bb:h-10 bb:w-full bb:rounded-md bb:border ",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-popover[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "popover",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-popover",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 9906,
+      "overlay": {
+       "x": 397,
+       "y": 54,
+       "w": 291,
+       "h": 34
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 542.8046875,
+       "y": 71
+      },
+      "topElement": "DIV.bb:z-50 bb:rounded-md bb:border bb:bg-popover bb:p",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-tooltip[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "tooltip",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": false
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": true,
+      "overlapsChartPx": 953440,
+      "overlay": {
+       "x": 0,
+       "y": 0,
+       "w": 1440,
+       "h": 860
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 850,
+       "y": 456
+      },
+      "topElement": "DIV.bb:flex bb:flex-col-reverse bb:sm:flex-row bb:sm:j",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "BUTTON#t-dialog-close[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "dialog",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": false
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayFound": false,
+      "overlapsChartPx": 0,
+      "activeElement": "BUTTON#t-dropdown[]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "palette",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-dropdown",
+       "focusRestoredToTrigger": true
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "contextTarget": "CANVAS.",
+      "defaultPrevented": true,
+      "overlayFound": true,
+      "overlapsChartPx": 953440,
+      "overlay": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "overlayRole": "open",
+      "probe": {
+       "x": 850,
+       "y": 456
+      },
+      "topElement": "DIV.bb:min-w-[8rem] bb:overflow-hidden bb:rounded-md b",
+      "overlayIsTopmostOverChart": true,
+      "chartUnderneathIsCanvas": true,
+      "activeElement": "DIV[menuitem]",
+      "focusMovedIntoOverlay": false,
+      "snapshot": null,
+      "step": "contextmenu",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BODY",
+       "focusRestoredToTrigger": null
+      }
+     },
+     {
+      "chart": {
+       "x": 260,
+       "y": 52,
+       "w": 1180,
+       "h": 808
+      },
+      "chartAfter": {
+       "x": 0,
+       "y": 52,
+       "w": 1440,
+       "h": 808
+      },
+      "canvasWidthsBefore": [
+       2256,
+       2256,
+       104
+      ],
+      "canvasWidthsAfter": [
+       2776,
+       2776,
+       104
+      ],
+      "chartResized": true,
+      "probe": {
+       "x": 20,
+       "y": 72
+      },
+      "snapshot": null,
+      "step": "sidebar",
+      "after": {
+       "open": [
+        "tooltip"
+       ],
+       "activeElement": "BUTTON#t-sidebar",
+       "focusRestoredToTrigger": true
+      }
+     }
+    ]
+   },
+   "trustedInput": {
+    "mousemove": {
+     "n": 81,
+     "p50": 12.100000023841858,
+     "p95": 17.5,
+     "max": 30.699999928474426
+    },
+    "wheel": {
+     "n": 20,
+     "p50": 12.900000095367432,
+     "p95": 29.800000071525574,
+     "max": 29.800000071525574
+    }
+   },
+   "contextMenuVisible": true,
+   "paletteOpen": true,
+   "symbolAfterPalette": false,
+   "dropdownKeyboardFocusInMenu": true,
+   "dropdownFocusReturned": true,
+   "resizeHandle": {
+    "found": true,
+    "cellWidthBefore": 1216,
+    "cellWidthAfter": 1036,
+    "canvasFollows": true
+   }
+  }
+ }
+}

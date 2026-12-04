@@ -1,0 +1,30 @@
+@implements IDisposable
+@inject NavigationManager Nav
+@inject IHostInfo HostInfo
+@if (!hold)
+{
+    <Router AppAssembly="typeof(StsRoutes).Assembly" AdditionalAssemblies="ExtraAssemblies">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(StsLayout)" />
+        </Found>
+        <NotFound><LayoutView Layout="typeof(StsLayout)"><p style="padding:2rem">Not found: @Nav.Uri</p></LayoutView></NotFound>
+    </Router>
+}
+@code {
+    /// <summary>Host-specific pages (e.g. the MAUI native-chart comparison page).</summary>
+    public static List<System.Reflection.Assembly> ExtraAssemblies { get; } = new();
+    bool hold;
+    protected override void OnInitialized()
+    {
+        // Photino: optional start route (benchmarks). Render nothing until we are there, so the default page never starts.
+        // (MAUI uses BlazorWebView.StartPath instead; the web host uses the URL.)
+        if (!string.IsNullOrEmpty(HostInfo.StartPath) && !Nav.Uri.Contains(HostInfo.StartPath!.Split('?')[0], StringComparison.OrdinalIgnoreCase))
+        {
+            hold = true;
+            Nav.LocationChanged += Arrived;
+            Nav.NavigateTo(HostInfo.StartPath!);
+        }
+    }
+    void Arrived(object? s, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) { hold = false; InvokeAsync(StateHasChanged); }
+    public void Dispose() => Nav.LocationChanged -= Arrived;
+}

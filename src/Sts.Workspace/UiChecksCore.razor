@@ -1,0 +1,99 @@
+@using System.Text.Json
+@using System.Text.Json.Nodes
+@inject IJSRuntime JS
+@inject IHostInfo HostInfo
+@* Overlay/composition checks: real Blazor Blueprint overlays opened from their triggers (synthetic click/keys) over a chart
+   region; records whether the overlay is the top-most element where it overlaps the chart, focus restoration, and resizing.
+   Used with a JS chart (all hosts) and with a native ScottPlot view (MAUI page /native-overlay). *@
+<div class="sts-app ui-checks">
+    <header class="sts-top">
+        <span class="sts-brand">UI checks · @Title</span>
+        <BbDropdownMenu OnOpenChange="o => Overlay(o)">
+            <BbDropdownMenuTrigger AsChild><BbButton id="t-dropdown" Size="ButtonSize.Small" Variant="ButtonVariant.Outline">Indicators</BbButton></BbDropdownMenuTrigger>
+            <BbDropdownMenuContent>
+                <BbDropdownMenuLabel>Add indicator</BbDropdownMenuLabel>
+                @foreach (var (_, title) in StudyCatalog.Addable) { <BbDropdownMenuItem>@title</BbDropdownMenuItem> }
+            </BbDropdownMenuContent>
+        </BbDropdownMenu>
+        <BbPopover RestoreFocusOnClose="true" OnOpenChange="o => Overlay(o)">
+            <BbPopoverTrigger AsChild><BbButton id="t-popover" Size="ButtonSize.Small" Variant="ButtonVariant.Outline">Go to date</BbButton></BbPopoverTrigger>
+            <BbPopoverContent Class="sts-pop"><div class="sts-col"><label class="sts-label">Date</label><BbInput Type="InputType.Date" /><BbButton Size="ButtonSize.Small">Go</BbButton></div></BbPopoverContent>
+        </BbPopover>
+        <BbTooltip OpenChanged="o => Overlay(o)">
+            <BbTooltipTrigger AsChild="true"><BbButton id="t-tooltip" Size="ButtonSize.Icon" Variant="ButtonVariant.Ghost" AriaLabel="Trend line"><LucideIcon Name="trending-up" Size="15" /></BbButton></BbTooltipTrigger>
+            <BbTooltipContent>Trend line — click two points on the chart</BbTooltipContent>
+        </BbTooltip>
+        <BbButton id="t-dialog" Size="ButtonSize.Small" Variant="ButtonVariant.Outline" OnClick="() => { dialogOpen = true; Overlay(true); }">Settings</BbButton>
+        <BbButton id="t-sidebar" Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => sidebar = !sidebar">Toggle watchlist</BbButton>
+        <span class="sts-spacer"></span><span class="sts-label">@status</span>
+    </header>
+    <div style="display:flex;flex:1;min-height:0">
+        @if (sidebar) { <aside class="sts-watch" style="width:260px;border-right:1px solid var(--border)"><div class="sts-watch-h">Watchlist</div></aside> }
+        <div class="ui-chart" style="position:relative;flex:1;min-width:0">
+            @if (ContextMenu)
+            {
+                <BbContextMenu OpenChanged="o => Overlay(o)">
+                    <BbContextMenuTrigger Class="sts-trigger">@Chart</BbContextMenuTrigger>
+                    <BbContextMenuContent><BbContextMenuItem>Jump to latest</BbContextMenuItem><BbContextMenuItem>Log scale</BbContextMenuItem><BbContextMenuItem>Chart settings…</BbContextMenuItem></BbContextMenuContent>
+                </BbContextMenu>
+            }
+            else { @Chart }
+        </div>
+    </div>
+    <BbCommandDialog Open="paletteOpen" Shortcut="Ctrl+K" OpenChanged="o => { paletteOpen = o; Overlay(o); }">
+        <BbCommandInput Placeholder="Symbol, indicator, action…" />
+        <BbCommandList><BbCommandGroup Heading="Symbols">@foreach (var s in MarketData.Symbols.Take(6)) { <BbCommandItem Value="@s">@s</BbCommandItem> }</BbCommandGroup></BbCommandList>
+    </BbCommandDialog>
+    <BbDialog Open="dialogOpen" OpenChanged="o => { dialogOpen = o; Overlay(o); }" Modal="true">
+        <BbDialogContent>
+            <BbDialogHeader><BbDialogTitle>Workspace settings</BbDialogTitle><BbDialogDescription>Modal dialog with backdrop over the chart.</BbDialogDescription></BbDialogHeader>
+            <BbDialogFooter><BbDialogClose><BbButton id="t-dialog-close" Variant="ButtonVariant.Outline">Close</BbButton></BbDialogClose></BbDialogFooter>
+        </BbDialogContent>
+    </BbDialog>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? Chart { get; set; }
+    [Parameter] public bool ContextMenu { get; set; } = true;
+    /// <summary>Called when any overlay opens/closes (the native-view workaround hides charts here).</summary>
+    [Parameter] public Func<bool, Task>? OnOverlay { get; set; }
+    /// <summary>Optional native probe at a window point (MAUI native page: UIKit hit-test).</summary>
+    [Parameter] public Func<double, double, string?>? NativeHitTest { get; set; }
+    [Parameter] public Func<string, Task<string?>>? Snapshot { get; set; }
+    [Parameter] public string ResultName { get; set; } = "ui_checks";
+    bool dialogOpen, paletteOpen, sidebar = true; string status = ""; int open;
+
+    async Task Overlay(bool isOpen) { open += isOpen ? 1 : -1; if (open < 0) open = 0; if (OnOverlay is not null) await OnOverlay(open > 0); }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        await Task.Delay(2500);   // chart load
+        var mod = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Sts.Workspace/ui-checks.js");
+        var results = new JsonObject { ["title"] = Title, ["host"] = HostInfo.Name };
+        var steps = new JsonArray();
+        foreach (var step in new[] { "dropdown", "popover", "tooltip", "dialog", "palette", "contextmenu", "sidebar" })
+        {
+            status = step; StateHasChanged();
+            JsonNode? r;
+            try { r = JsonNode.Parse((await mod.InvokeAsync<JsonElement>("run", step)).GetRawText()); }
+            catch (Exception ex) { r = new JsonObject { ["error"] = ex.Message }; }
+            if (r is JsonObject o)
+            {
+                if (NativeHitTest is not null && o["probe"] is JsonObject p) o["nativeHit"] = NativeHitTest(p["x"]!.GetValue<double>(), p["y"]!.GetValue<double>());
+                if (Snapshot is not null) o["snapshot"] = await Snapshot(ResultName + "_" + step);
+                o["step"] = step;
+            }
+            steps.Add(r);
+            await mod.InvokeVoidAsync("close", step);
+            await Task.Delay(400);
+            if (r is JsonObject o2) o2["after"] = JsonNode.Parse((await mod.InvokeAsync<JsonElement>("afterClose", step)).GetRawText());
+        }
+        results["steps"] = steps;
+        await HostInfo.WriteResultAsync(ResultName, results.ToJsonString());
+        status = "done"; StateHasChanged();
+        await mod.InvokeVoidAsync("title", "UI_DONE");
+        HostInfo.Done();
+    }
+}

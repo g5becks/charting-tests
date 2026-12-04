@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>STS</title>
+    <link rel="stylesheet" href="_content/Sts.Workspace/theme.css" />
+    <link rel="stylesheet" href="_content/BlazorBlueprint.Components/blazorblueprint.css" />
+    <link rel="stylesheet" href="_content/Sts.Workspace/sts.css" />
+    <script>
+      // diagnostics: forward script errors to the host log (STS_DEBUG=1)
+      window.addEventListener('error', e => { try { window.external.sendMessage('__diag:error ' + e.message + ' @' + e.filename + ':' + e.lineno); } catch { } });
+      window.addEventListener('unhandledrejection', e => { try { window.external.sendMessage('__diag:rejection ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); } catch { } });
+    </script>
+    <script src="_content/BlazorBlueprint.Components/js/theme-init.js"></script>
+    <script src="ipc.js"></script>
+</head>
+<body>
+    <div id="app">Loading…</div>
+    <script src="_framework/blazor.webview.js"></script>
+</body>
+</html>

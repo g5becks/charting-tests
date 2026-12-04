@@ -1,10 +1,25 @@
-# AgentX charting investigation: prototypes and benchmarks
+# STS charting investigation: prototypes and benchmarks
 
-The current report, [REPORT.md](REPORT.md), compares ScottPlot and LiveCharts2 for a shared Blazor client: native Mac
-Catalyst desktop via MAUI Blazor Hybrid, plus WebAssembly in the browser. The first study's code (`src/ChartEval.*`)
-and its report ([docs/report-v1-library-survey.md](docs/report-v1-library-survey.md)) are kept below for reference.
+The current report is [REPORT.md](REPORT.md), the final v3 study. It compares Lightweight Charts, uPlot and KLineChart in a shared Blazor client: Interactive Server in the browser, Photino and MAUI Blazor Hybrid on the desktop, a Blazor Blueprint workspace, and ScottPlot as the reference. The previous reports are in [docs/](docs/).
 
-## v2 layout (ScottPlot vs LiveCharts2)
+## v3 layout (JavaScript charts in a shared Blazor client)
+
+| Path | What |
+|---|---|
+| `src/Sts.Core` | ChartFeed: full history + studies (F# engine stand-in) + annotations in .NET; bounded window mirrored to the renderer as binary columnar frames; coalescing, paging, validation |
+| `src/Sts.Charts` | Shared Razor component `StsChart` + ES modules: `sts-core.js` (decoder, window store, paging, staleness), `sts-draw.js` (drawing tools for LWC/uPlot), `lwc.js` / `uplot.js` / `kline.js` adapters, vendored libraries in `wwwroot/lib` |
+| `src/Sts.Workspace` | Shared Blazor Blueprint workspace (`/`), `/account`, benchmark page `/bench3`, overlay checks `/ui-checks` |
+| `src/Sts.Web` | Blazor Web App, Interactive Server only (no WASM, no API, no hub); CircuitHandler-driven resync |
+| `src/Sts.Photino` | Photino.Blazor desktop host |
+| `src/Sts.Maui` | MAUI Blazor Hybrid (Mac Catalyst) host; `/native-overlay` puts the v2 native ScottPlot view under the same Blueprint overlays |
+| `bench/v3-*.mjs` | Drivers (process sampling, latency/bandwidth proxy, outage/restart, Playwright trusted input), matrix runners, analysis |
+| `results/v3/` | Raw results, tables, screenshots, LOC, project health |
+
+Prerequisites: .NET SDK 11.0.100 (+ `maui` workload for the MAUI host), Xcode 27.2, Node 20+ (`cd bench && npm install`, then `npx playwright-core install webkit` for WebKit runs), Google Chrome. Commands are in REPORT.md §25.
+
+---
+
+## v2 layout (ScottPlot vs LiveCharts2; report: docs/report-v2-scottplot-vs-livecharts.md)
 
 | Path | What |
 |---|---|

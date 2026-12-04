@@ -1,0 +1,39 @@
+@page "/native-overlay"
+@using Fin.Core
+@using Fin.Maui
+@using ChartEval.Engine
+@inject NativeChartHost Host
+@inject WorkspaceState State
+@inject IJSRuntime JS
+@inject IHostInfo HostInfo
+@implements IAsyncDisposable
+@* Architecture A in the same Blueprint UI: a NATIVE ScottPlot view kept over a Razor placeholder (v2 NativeChartHost).
+   occlude=1 applies the v2 workaround (hide native charts while any HTML overlay is open); occlude=0 shows the raw behaviour. *@
+<UiChecksCore Title="@($"ScottPlot native view (occlusion workaround {(Occlude == 1 ? "ON" : "OFF")})")" ResultName="@($"ui_maui_native_scottplot_occlude{Occlude}")"
+              ContextMenu="false" OnOverlay="OnOverlay" NativeHitTest="HitAt" Snapshot="HostInfo.SnapshotAsync">
+    <Chart><div @ref="slot" style="position:absolute;inset:0"></div></Chart>
+</UiChecksCore>
+@code {
+    [SupplyParameterFromQuery(Name = "occlude")] public int Occlude { get; set; } = 1;
+    ElementReference slot; IJSObjectReference? mod; DotNetObjectReference<NativeOverlay>? self; bool created;
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        self = DotNetObjectReference.Create(this);
+        var target = await Host.CreateAsync("ui", "scottplot");
+        mod = await JS.InvokeAsync<IJSObjectReference>("import", "./slots.js");
+        await mod.InvokeVoidAsync("observe", slot, self);
+        await Host.WhenSizedAsync("ui"); created = true;
+        await target.LoadAsync(ChartModel.Create(20000, 4), 200);
+    }
+    [JSInvokable] public void Layout(double x, double y, double w, double h, bool visible) => Host.Layout("ui", x, y, w, h, visible);
+    Task OnOverlay(bool open) { if (Occlude == 1) State.SetOccluded(open); return Task.CompletedTask; }
+    string? HitAt(double x, double y) => MauiHostInfo.HitTest(x, y);
+    public async ValueTask DisposeAsync()
+    {
+        try { if (mod is not null) { await mod.InvokeVoidAsync("unobserve", slot); await mod.DisposeAsync(); } } catch { }
+        if (created) await Host.RemoveAsync("ui");
+        self?.Dispose();
+    }
+}

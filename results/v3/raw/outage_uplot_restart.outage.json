@@ -1,0 +1,471 @@
+{
+ "lib": "uplot",
+ "variant": "restart",
+ "retentionSec": 5,
+ "reloaded": true,
+ "latDuringOutage": {
+  "n": 240,
+  "p50": 14.100000023841858,
+  "p95": 30.300000071525574
+ },
+ "timeline": [
+  {
+   "t": 1963,
+   "label": "live",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 2966,
+   "label": "live",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 3968,
+   "label": "live",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 4970,
+   "label": "live",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 5974,
+   "label": "live",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 8054,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 2s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 8937,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 3s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 9821,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 4s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 10704,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 5s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 11588,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 6s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 12471,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 6s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 13354,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 7s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 14237,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 8s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 15120,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 9s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 15987,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 10s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 16854,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 11s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 17737,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 12s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 18621,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 13s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 19504,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 13s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 20387,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 14s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 21270,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 15s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 22154,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 16s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 23020,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 17s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 23904,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 18s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 24770,
+   "label": "down",
+   "badge": "DISCONNECTED · last update 19s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-show components-reconnect-retrying ",
+   "charts": 1
+  },
+  {
+   "t": 26277,
+   "label": "restored",
+   "badge": "DISCONNECTED · last update 20s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 27280,
+   "label": "restored",
+   "badge": "STALE · last update 21s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 28284,
+   "label": "restored",
+   "badge": "STALE · last update 22s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 29289,
+   "label": "restored",
+   "badge": "STALE · last update 23s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 30293,
+   "label": "restored",
+   "badge": "STALE · last update 24s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 31298,
+   "label": "restored",
+   "badge": "STALE · last update 25s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 32302,
+   "label": "restored",
+   "badge": "STALE · last update 26s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 33307,
+   "label": "restored",
+   "badge": "STALE · last update 27s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 34311,
+   "label": "restored",
+   "badge": "STALE · last update 28s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 35315,
+   "label": "restored",
+   "badge": "STALE · last update 29s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 36319,
+   "label": "restored",
+   "badge": "STALE · last update 30s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 37322,
+   "label": "restored",
+   "badge": "STALE · last update 31s ago",
+   "reconnectUi": "components-reconnect-modal components-reconnect-rejected ",
+   "charts": 1
+  },
+  {
+   "t": 39228,
+   "label": "after reload",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 40231,
+   "label": "after reload",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  },
+  {
+   "t": 41235,
+   "label": "after reload",
+   "badge": null,
+   "reconnectUi": "components-reconnect-modal ",
+   "charts": 1
+  }
+ ],
+ "bench": {
+  "lib": "uplot",
+  "host": "Blazor Server",
+  "n": 20000,
+  "win": 5000,
+  "ind": 4,
+  "vis": 300,
+  "charts": 1,
+  "mode": "outage",
+  "readyMs_0": 346.2902,
+  "env": {
+   "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+   "dpr": 1,
+   "w": 1520,
+   "h": 740,
+   "perfMemory": true
+  },
+  "firstPaintMs": 376.10600007152556,
+  "firstPaintEpochMs": 1796387066468.311,
+  "processStartEpochMs": 1796387035950.555,
+  "firstLoad": [
+   {
+    "computeMs": 18.2482,
+    "netMs": 86.9326,
+    "js": {
+     "decodeAndStoreMs": 0.09999990463256836,
+     "adapterMs": 29,
+     "copied": true,
+     "bytes": 480064
+    },
+    "bytes": 480064
+   }
+  ],
+  "outageStream": {
+   "frames": {
+    "n": 2492,
+    "p50": 16.69999999999709,
+    "p95": 18.19999999999709,
+    "p99": 18.5,
+    "max": 18.80000000000291,
+    "mean": 16.666613162118757,
+    "fps": 60.00019261699074,
+    "over20": 0,
+    "over34": 0,
+    "over50": 0,
+    "longTaskMs": 0,
+    "longTasks": 0
+   },
+   "framesApplied": 200,
+   "ticksIn": 200,
+   "tickToPresented": {
+    "n": 200,
+    "p50": 26.230224609375,
+    "p95": 28.695068359375,
+    "p99": 29.154052734375,
+    "max": 29.155029296875,
+    "mean": 26.1325244140625
+   },
+   "sendToPresented": {
+    "n": 200,
+    "p50": 26.195068359375,
+    "p95": 28.662841796875,
+    "p99": 29.1279296875,
+    "max": 29.141845703125,
+    "mean": 26.08108642578125
+   },
+   "transport": {
+    "n": 200,
+    "p50": 12.9970703125,
+    "p95": 13.318115234375,
+    "p99": 13.468017578125,
+    "max": 13.47705078125,
+    "mean": 12.69307861328125
+   },
+   "applyToPresented": {
+    "n": 200,
+    "p50": 13.300048828125,
+    "p95": 15.7001953125,
+    "p99": 17,
+    "max": 18,
+    "mean": 13.3285009765625
+   },
+   "coalescedTicksPerFrame": {
+    "n": 200,
+    "p50": 1,
+    "p95": 1,
+    "p99": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "stale": false
+  },
+  "ticksGenerated": 200,
+  "resyncs": 0,
+  "feedStats": {
+   "framesSent": 201,
+   "tailFrames": 200,
+   "bytesEncoded": 513024,
+   "encodeMs": 1.482912,
+   "encodeAllocBytes": 517848,
+   "ticksGenerated": 200,
+   "coalescedTicks": 0,
+   "historyRequests": 0,
+   "interopCallsOut": 201,
+   "interopBytesOut": 513024
+  },
+  "checksum": {
+   "netAll": 40125373.80078983,
+   "jsAll": 40125373.80078983,
+   "netTail": 376427.30970961705,
+   "jsTail": 376427.30970961705,
+   "lo": 15000,
+   "hi": 20010,
+   "netCount": 20010,
+   "live": true,
+   "match": true
+  },
+  "liveChartInstances": 1,
+  "jsCounters": {
+   "framesIn": 201,
+   "bytesIn": 513024,
+   "interopCallsIn": 201,
+   "alignedViews": 0,
+   "alignCopies": 201,
+   "storeReallocs": 0,
+   "decodeMs": 3.399999737739563,
+   "storeMs": 1.0999996662139893,
+   "adapterMs": 34.90000009536743,
+   "ticksIn": 200,
+   "tailFrames": 200,
+   "historyLoads": 0
+  },
+  "memoryEnd": {
+   "js": {
+    "jsHeapUsed": 4999796,
+    "jsHeapTotal": 7118468,
+    "dom": 46,
+    "wsIn": 539872,
+    "wsOut": 16068,
+    "wsInMsgs": 398,
+    "ipcIn": null,
+    "ipcOut": null,
+    "ipcInMsgs": null,
+    "ipcOutMsgs": null,
+    "counters": {
+     "framesIn": 201,
+     "bytesIn": 513024,
+     "interopCallsIn": 201,
+     "alignedViews": 0,
+     "alignCopies": 201,
+     "storeReallocs": 0,
+     "decodeMs": 3.399999737739563,
+     "storeMs": 1.0999996662139893,
+     "adapterMs": 34.90000009536743,
+     "ticksIn": 200,
+     "tailFrames": 200,
+     "historyLoads": 0
+    },
+    "perf": {
+     "rafBusy": 0,
+     "rafCalls": 0,
+     "paintTimeouts": 0,
+     "longTaskMs": 0,
+     "longTasks": 0,
+     "pending": 0
+    }
+   },
+   "managedBytes": 15782672,
+   "heapSize": 22001560,
+   "gen0": 3,
+   "gen1": 2,
+   "gen2": 2,
+   "allocatedBytes": 27445880,
+   "workingSet": 181780480,
+   "pauseMs": 14.314
+  },
+  "ok": true
+ }
+}

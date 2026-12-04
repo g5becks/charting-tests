@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net11.0-maccatalyst</TargetFrameworks>
+    <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Sts.Maui</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <ApplicationTitle>StsHybrid</ApplicationTitle>
+    <ApplicationId>dev.sts.hybrid</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <DefineConstants>$(DefineConstants);HAS_SCOTTPLOT</DefineConstants>
+    <NoWarn>$(NoWarn);CS1591;NU1608;NU1603;NU1701;XC0022;XC0025;BL0016;CS4014</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+    <ProjectReference Include="..\Sts.Workspace\Sts.Workspace.csproj" />
+    <!-- Routable pages in RCLs are reached via reflection (Router): root them or the trimmer removes them. -->
+    <TrimmerRootAssembly Include="Sts.Workspace" />
+    <TrimmerRootAssembly Include="Sts.Charts" />
+    <TrimmerRootAssembly Include="BlazorBlueprint.Components" />
+    <TrimmerRootAssembly Include="BlazorBlueprint.Primitives" />
+  </ItemGroup>
+  <!-- Architecture A comparison page only: native ScottPlot view tracked to a Razor slot (reused from Fin.Maui). -->
+  <ItemGroup>
+    <PackageReference Include="ScottPlot.Maui" Version="5.1.59" />
+    <ProjectReference Include="..\Fin.ScottPlot\Fin.ScottPlot.csproj" />
+    <Compile Include="..\Fin.Maui\NativeChartHost.cs" Link="Native\NativeChartHost.cs" />
+    <Content Include="..\Fin.Maui\wwwroot\slots.js" Link="wwwroot\slots.js" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

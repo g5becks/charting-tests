@@ -1,0 +1,321 @@
+@page "/bench3"
+@using System.Diagnostics
+@using System.Text.Json
+@using System.Text.Json.Nodes
+@inject IJSRuntime JS
+@inject IHostInfo HostInfo
+@inject NavigationManager Nav
+@* Benchmark page (identical in every host). Query: lib, n (history in .NET), win (bars mirrored to JS, 0 = all),
+   ind (1/4/10/25), vis (visible bars), charts (1/2/4), mode (standard|multi|soak|remote|quick), secs (stream seconds), name. *@
+<div class="bench-grid bench-@charts" style="position:fixed;left:0;top:0;width:1200px;height:700px;display:grid;gap:2px;@GridStyle">
+    @for (int k = 0; k < charts; k++)
+    {
+        var i = k;
+        @if (show)
+        {
+            <div style="position:relative;min-width:0;min-height:0;width:100%;height:100%">
+                <StsChart @ref="refs[i]" Library="@lib" Symbol="@MarketData.Symbols[i]" HistoryBars="@n" Window="@win" VisibleBars="@vis" Measure="true"
+                          StudyFactory="() => StudyCatalog.BenchSet(ind)" OnReady="c => OnReady(i)" Style="position:absolute;inset:0" />
+            </div>
+        }
+    }
+</div>
+<div style="position:fixed;left:1210px;top:10px;font:12px monospace;width:300px">@status</div>
+<BbDialog @bind-Open="dialogOpen" Modal="true">
+    <BbDialogContent><BbDialogHeader><BbDialogTitle>Order ticket</BbDialogTitle><BbDialogDescription>Modal over streaming charts.</BbDialogDescription></BbDialogHeader></BbDialogContent>
+</BbDialog>
+
+@code {
+    [SupplyParameterFromQuery] public string? Lib { get; set; }
+    [SupplyParameterFromQuery] public int? N { get; set; }
+    [SupplyParameterFromQuery] public int? Win { get; set; }
+    [SupplyParameterFromQuery] public int? Ind { get; set; }
+    [SupplyParameterFromQuery] public int? Vis { get; set; }
+    [SupplyParameterFromQuery] public int? Charts { get; set; }
+    [SupplyParameterFromQuery] public string? Mode { get; set; }
+    [SupplyParameterFromQuery] public int? Secs { get; set; }
+    [SupplyParameterFromQuery] public int? Minutes { get; set; }
+    [SupplyParameterFromQuery(Name = "name")] public string? RunName { get; set; }
+
+    string lib = "lwc", mode = "standard", status = "starting"; int n = 10000, win = 0, ind = 4, vis = 500, charts = 1, secs = 6;
+    bool show = true, dialogOpen; readonly StsChart?[] refs = new StsChart?[4]; int ready; IJSObjectReference? b;
+    readonly Stopwatch page = Stopwatch.StartNew(); readonly JsonObject R = new();
+    TaskCompletionSource allReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    string GridStyle => charts switch { 2 => "grid-template:1fr/1fr 1fr", 4 => "grid-template:1fr 1fr/1fr 1fr", _ => "grid-template:1fr/1fr" };
+
+    protected override void OnInitialized()
+    {
+        lib = Lib ?? lib; n = N ?? n; win = Win ?? win; ind = Ind ?? ind; vis = Vis ?? vis; charts = Math.Clamp(Charts ?? 1, 1, 4); mode = Mode ?? mode; secs = Secs ?? secs;
+        R["lib"] = lib; R["host"] = HostInfo.Name; R["n"] = n; R["win"] = win; R["ind"] = ind; R["vis"] = vis; R["charts"] = charts; R["mode"] = mode;
+    }
+    void OnReady(int i) { R["readyMs_" + i] = page.Elapsed.TotalMilliseconds; if (++ready == charts) allReady.TrySetResult(); }
+    StsChart C(int i = 0) => refs[i]!;
+    IJSObjectReference H(int i = 0) => refs[i]!.Host!;
+    static JsonNode? J(JsonElement e) => JsonNode.Parse(e.GetRawText());
+    async Task<JsonNode?> Js(string fn, params object?[] args) => J(await b!.InvokeAsync<JsonElement>(fn, args));
+    void S(string s) { status = s; StateHasChanged(); }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        b = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Sts.Charts/sts-bench.js");
+        try
+        {
+            await allReady.Task.WaitAsync(TimeSpan.FromSeconds(180));
+            R["env"] = await Js("env");
+            R["firstPaintMs"] = page.Elapsed.TotalMilliseconds + await b.InvokeAsync<double>("paint");
+            R["firstPaintEpochMs"] = ChartFeed.NowMs();
+            R["processStartEpochMs"] = (Process.GetCurrentProcess().StartTime.ToUniversalTime() - DateTime.UnixEpoch).TotalMilliseconds;
+            var load = new JsonArray();
+            for (int i = 0; i < charts; i++) load.Add(new JsonObject { ["computeMs"] = C(i).LastLoadComputeMs, ["netMs"] = C(i).LastLoadNetMs, ["js"] = J(C(i).LastLoad), ["bytes"] = C(i).InteropBytesOut });
+            R["firstLoad"] = load;
+            switch (mode)
+            {
+                case "soak": await Soak(); break;
+                case "quick": await Quick(); break;
+                case "remote": await Remote(); break;
+                case "transfer": await Transfer(); break;
+                case "outage": await Outage(); break;
+                case "startup": break;   // first chart only (process launch -> first chart painted is computed by the driver)
+                default: await Standard(); break;
+            }
+            R["memoryEnd"] = await Memory();
+            R["feedStats"] = FeedStats(C());
+            R["ok"] = true;
+        }
+        catch (Exception ex) { R["error"] = ex.ToString(); }
+        await HostInfo.WriteResultAsync(RunName ?? $"bench3_{lib}", R.ToJsonString());
+        await b.InvokeVoidAsync("setTitle", R["error"] is null ? "BENCH_DONE" : "BENCH_ERROR");
+        S("done"); HostInfo.Done();
+    }
+
+    async Task<JsonObject> Memory()
+    {
+        var gi = GC.GetGCMemoryInfo(); using var p = Process.GetCurrentProcess();
+        return new JsonObject { ["js"] = await Js("memory"), ["managedBytes"] = GC.GetTotalMemory(false), ["heapSize"] = gi.HeapSizeBytes, ["gen0"] = GC.CollectionCount(0), ["gen1"] = GC.CollectionCount(1), ["gen2"] = GC.CollectionCount(2),
+            ["allocatedBytes"] = GC.GetTotalAllocatedBytes(), ["workingSet"] = p.WorkingSet64, ["pauseMs"] = GC.GetTotalPauseDuration().TotalMilliseconds };
+    }
+
+    async Task<double> Wall(Func<Task> op)
+    {
+        var sw = Stopwatch.StartNew(); await op(); await b!.InvokeAsync<double>("paint"); return sw.Elapsed.TotalMilliseconds;
+    }
+    static JsonArray Arr(IEnumerable<double> xs) => new(xs.Select(x => (JsonNode)Math.Round(x, 2)).ToArray());
+
+    async Task Standard()
+    {
+        S("symbol/timeframe switches");
+        var sym = new List<double>(); var tfs = new List<double>();
+        string[] syms = ["MSFT", "NVDA", "AAPL", "TSLA"];
+        for (int k = 0; k < 4; k++) { var s = syms[k]; sym.Add(await Wall(async () => { C().Symbol = s; await C().LoadAsync(); })); }
+        Timeframe[] tf = [Timeframe.M15, Timeframe.H1, Timeframe.M5];
+        foreach (var t in tf) tfs.Add(await Wall(async () => { C().Timeframe = t; await C().LoadAsync(); }));
+        R["symbolSwitchMs"] = Arr(sym); R["timeframeSwitchMs"] = Arr(tfs);
+        R["lastLoadBreakdown"] = new JsonObject { ["computeMs"] = C().LastLoadComputeMs, ["netMs"] = C().LastLoadNetMs, ["js"] = J(C().LastLoad) };
+        R["memoryAfterLoad"] = await Memory();
+
+        S("interactions");
+        R["interactions"] = await Js("interactions", H(), null);
+        R["resize"] = await Js("resize", H(), 10);
+        R["theme"] = await Js("theme", H(), 6);
+        R["visibility"] = await Js("visibility", H(), 10);
+
+        S("indicators");
+        var add = new List<double>(); var rem = new List<double>(); var tw = new List<double>();
+        for (int k = 0; k < 4; k++)
+        {
+            add.Add(await Wall(() => C().AddStudyAsync(k % 2 == 0 ? "MACD" : "SMA", 0)));
+            var id = C().Feed.Studies[^1].Id;
+            rem.Add(await Wall(() => C().RemoveStudyAsync(id)));
+        }
+        var tweakId = C().Feed.Studies.First(s => s.Outputs.Count > 0).Id;
+        for (int k = 0; k < 3; k++) tw.Add(await Wall(() => C().TweakStudyAsync(tweakId)));
+        R["indicatorAddMs"] = Arr(add); R["indicatorRemoveMs"] = Arr(rem); R["historicalRecomputeMs"] = Arr(tw);
+
+        S("drawings");
+        R["drawings"] = await Js("drawings", H(), 6);
+
+        if (win > 0 && n > win)
+        {
+            S("history");
+            // a user drawing anchored near the live edge must survive eviction + reload (timestamp/price anchoring)
+            var f0 = C().Feed; int anchor = f0.Bars.Count - 40;
+            var drawing = f0.AcceptUserDrawing("persist1", "TrendLine", "price", f0.Bars.Time[anchor], f0.Bars.Close[anchor], f0.Bars.Time[anchor + 20], f0.Bars.Close[anchor + 20], "#ff00ff");
+            await C().Host!.InvokeVoidAsync("applyAnnsJson", f0.AnnotationsJson(new[] { new AnnChange("persist1", drawing) }));
+            R["history"] = await Js("history", H(), 5);
+            R["checksumAfterHistory"] = await Check(0);
+            R["jumpLatestMs"] = await Wall(() => C().JumpAsync(null));
+            R["gotoDateMs"] = await Wall(() => C().JumpAsync(DateTimeOffset.FromUnixTimeSeconds(C().Feed.Bars.Time[C().Feed.Bars.Count / 3]).UtcDateTime));
+            R["jumpLatest2Ms"] = await Wall(() => C().JumpAsync(null));
+            R["checksumAfterJump"] = await Check(0);
+            R["drawingPersistence"] = await Js("annCheck", H(), "persist1");
+            R["drawingPersistenceNet"] = C().Feed.Ann.Get("persist1") is { } a ? $"{a.T1}:{a.P1}" : "missing";
+        }
+
+        var streams = new JsonObject();
+        foreach (var hz in new[] { 1.0, 5, 10, 30 }) { S("stream " + hz); streams[hz.ToString()] = await Stream(hz, secs); }
+        R["stream"] = streams;
+
+        S("combined");
+        var comb = new JsonObject();
+        StartAll(10);
+        for (int i = 0; i < charts; i++) await b!.InvokeVoidAsync("streamStart", H(i));
+        comb["panWhileStreaming"] = await Js("panFor", H(), 4000);
+        comb["zoomWhileStreaming"] = await Js("zoomFor", H(), 3000);
+        comb["drawWhileStreaming"] = await Js("drawFor", H(), 4000);
+        comb["resizeWhileStreaming"] = await Js("resizeFor", H(), 3000);
+        await b!.InvokeVoidAsync("framesStart"); dialogOpen = true; StateHasChanged(); await Task.Delay(2500); dialogOpen = false; StateHasChanged(); await Task.Delay(300);
+        comb["dialogOpenWhileStreaming"] = await Js("framesStop");
+        var sw = new List<double>();
+        for (int k = 0; k < 3; k++) { var s = syms[k]; sw.Add(await Wall(async () => { C().Symbol = s; await C().LoadAsync(); })); }
+        comb["symbolSwitchWhileStreamingMs"] = Arr(sw);
+        StopAll();
+        comb["stream"] = await Js("streamStop", H());
+        R["combined"] = comb;
+        R["checksumAfterCombined"] = await Check(0);
+    }
+
+    static JsonObject FeedStats(StsChart c)
+    {
+        var s = c.Feed.Stats;
+        return new JsonObject { ["framesSent"] = s.FramesSent, ["tailFrames"] = s.TailFrames, ["bytesEncoded"] = s.BytesEncoded, ["encodeMs"] = s.EncodeTicks * 1000.0 / Stopwatch.Frequency,
+            ["encodeAllocBytes"] = s.EncodeAllocBytes, ["ticksGenerated"] = s.TicksGenerated, ["coalescedTicks"] = s.CoalescedTicks, ["historyRequests"] = s.HistoryRequests,
+            ["interopCallsOut"] = c.InteropCallsOut, ["interopBytesOut"] = c.InteropBytesOut };
+    }
+
+    /// <summary>Same window delivered three ways: binary columnar byte[], JSON columns (string), JSON objects (string), and
+    /// Blazor-serialised double[][] (argument JSON). Wall time = .NET encode + interop + JS decode to typed arrays.</summary>
+    async Task Transfer()
+    {
+        var res = new JsonArray(); var f = C().Feed;
+        foreach (var size in new[] { 2000, 5000, 10000, 20000, 100000 })
+        {
+            if (size > f.Bars.Count) continue;
+            int lo = f.Bars.Count - size, hi = f.Bars.Count;
+            foreach (var kind in new[] { "binary", "jsonColumns", "jsonObjects", "arrays" })
+            {
+                if (kind == "arrays" && size > 20000) continue;
+                var walls = new List<double>(); var enc = new List<double>(); var js = new List<double>(); long alloc = 0, payload = 0; double wire = 0;
+                for (int rep = 0; rep < 5; rep++)
+                {
+                    var w0 = await Js("wire"); long a0 = GC.GetAllocatedBytesForCurrentThread(); var sw = Stopwatch.StartNew();
+                    JsonNode? r;
+                    switch (kind)
+                    {
+                        case "binary": { var bytes = f.Encode(FrameKind.Load, lo, hi); enc.Add(sw.Elapsed.TotalMilliseconds); payload = bytes.Length; r = await Js("xferBinary", bytes); break; }
+                        case "jsonColumns": { var s = Wire.JsonColumns(f, lo, hi); enc.Add(sw.Elapsed.TotalMilliseconds); payload = s.Length; r = await Js("xferJsonColumns", s); break; }
+                        case "jsonObjects": { var s = Wire.JsonObjects(f, lo, hi); enc.Add(sw.Elapsed.TotalMilliseconds); payload = s.Length; r = await Js("xferJsonObjects", s); break; }
+                        default: { var cols = Wire.Columns(f, lo, hi); enc.Add(sw.Elapsed.TotalMilliseconds); payload = cols.Sum(c => c.Length) * 8; r = J(await b!.InvokeAsync<JsonElement>("xferArrays", new object[] { cols })); break; }
+                    }
+                    walls.Add(sw.Elapsed.TotalMilliseconds); alloc += GC.GetAllocatedBytesForCurrentThread() - a0; js.Add(r?["ms"]?.GetValue<double>() ?? double.NaN);
+                    var w1 = await Js("wire");
+                    double d(JsonNode? x, JsonNode? y, string k) => (y?[k]?.GetValue<double?>() ?? 0) - (x?[k]?.GetValue<double?>() ?? 0);
+                    wire = Math.Max(d(w0, w1, "ws"), d(w0, w1, "ipc"));
+                }
+                walls.Sort(); enc.Sort(); js.Sort();
+                res.Add(new JsonObject { ["size"] = size, ["kind"] = kind, ["wallMedMs"] = walls[2], ["encodeMedMs"] = enc[2], ["jsDecodeMedMs"] = js[2], ["netAllocPerRep"] = alloc / 5, ["payloadBytes"] = payload, ["wireBytes"] = wire });
+            }
+        }
+        R["transfer"] = res;
+    }
+
+    /// <summary>Streams for Secs seconds while the driver cuts and restores the network; then verifies the chart state.</summary>
+    async Task Outage()
+    {
+        StartAll(5);
+        await b!.InvokeVoidAsync("streamStart", H());
+        await b!.InvokeVoidAsync("setTitle", "OUTAGE_READY");
+        await Task.Delay(secs * 1000);
+        StopAll(); await Task.Delay(1500);
+        R["outageStream"] = await Js("streamStop", H());
+        R["ticksGenerated"] = C().Feed.Stats.TicksGenerated; R["resyncs"] = C().Resyncs; R["feedStats"] = FeedStats(C());
+        R["checksum"] = await Check(0);
+        R["liveChartInstances"] = StsChart.LiveInstances;
+        R["jsCounters"] = (await Js("memory"))?["counters"]?.DeepClone();
+    }
+
+    void StartAll(double hz) { for (int i = 0; i < charts; i++) C(i).StartStream(hz); }
+    void StopAll() { for (int i = 0; i < charts; i++) C(i).StopStream(); }
+
+    async Task<JsonObject> Stream(double hz, int seconds)
+    {
+        var f0 = new long[charts]; var t0 = new long[charts];
+        for (int i = 0; i < charts; i++) { f0[i] = C(i).Feed.Stats.FramesSent; t0[i] = C(i).Feed.Stats.TicksGenerated; await b!.InvokeVoidAsync("streamStart", H(i)); }
+        var cpu0 = Process.GetCurrentProcess().TotalProcessorTime; var a0 = GC.GetTotalAllocatedBytes(); var sw = Stopwatch.StartNew();
+        StartAll(hz);
+        await Task.Delay(seconds * 1000);
+        StopAll();
+        await Task.Delay(400);
+        var o = new JsonObject { ["hz"] = hz, ["seconds"] = seconds, ["hostCpuMs"] = (Process.GetCurrentProcess().TotalProcessorTime - cpu0).TotalMilliseconds, ["allocBytes"] = GC.GetTotalAllocatedBytes() - a0, ["wallMs"] = sw.Elapsed.TotalMilliseconds };
+        var per = new JsonArray();
+        for (int i = 0; i < charts; i++)
+        {
+            var js = await Js("streamStop", H(i));
+            per.Add(new JsonObject { ["js"] = js, ["ticksGenerated"] = C(i).Feed.Stats.TicksGenerated - t0[i], ["framesSent"] = C(i).Feed.Stats.FramesSent - f0[i], ["checksum"] = await Check(i) });
+        }
+        o["charts"] = per;
+        return o;
+    }
+
+    async Task<JsonObject> Check(int i)
+    {
+        var f = C(i).Feed; var js = await Js("checksum", H(i));
+        int lo = js?["lo"]?.GetValue<int>() ?? 0, hi = js?["hi"]?.GetValue<int>() ?? 0;
+        var (all, tail) = f.Checksum(lo, hi);
+        double ja = js?["all"]?.GetValue<double>() ?? double.NaN, jt = js?["tail"]?.GetValue<double>() ?? double.NaN;
+        return new JsonObject { ["netAll"] = all, ["jsAll"] = ja, ["netTail"] = tail, ["jsTail"] = jt, ["lo"] = lo, ["hi"] = hi, ["netCount"] = f.Bars.Count, ["live"] = f.Live,
+            ["match"] = Math.Abs(all - ja) <= 1e-6 * Math.Max(1, Math.Abs(all)) && Math.Abs(tail - jt) <= 1e-6 * Math.Max(1, Math.Abs(tail)) };
+    }
+
+    async Task Quick()
+    {
+        R["interactions"] = await Js("interactions", H(), null);
+        var streams = new JsonObject();
+        foreach (var hz in new[] { 10.0 }) streams[hz.ToString()] = await Stream(hz, secs);
+        R["stream"] = streams;
+        StartAll(10);
+        for (int i = 0; i < charts; i++) await b!.InvokeVoidAsync("streamStart", H(i));
+        R["panWhileStreaming"] = await Js("panFor", H(), 4000);
+        StopAll();
+        var per = new JsonArray(); for (int i = 0; i < charts; i++) per.Add(await Js("streamStop", H(i)));
+        R["streamDuringPan"] = per;
+    }
+
+    /// <summary>Remote (Interactive Server behind a latency proxy): what needs the server and what does not.</summary>
+    async Task Remote()
+    {
+        R["interactions"] = await Js("interactions", H(), new { pan = 20, zoom = 10, cross = 20 });
+        R["stream"] = new JsonObject { ["5"] = await Stream(5, secs) };
+        var cmd = new List<double>();
+        for (int k = 0; k < 8; k++) cmd.Add(await b!.InvokeAsync<double>("timed", H(), "userDrawingAck", $"rt{k}"));
+        R["chartToServerAckMs"] = Arr(cmd);
+        var sym = new List<double>(); string[] syms = ["MSFT", "NVDA", "AAPL"];
+        foreach (var s in syms) sym.Add(await Wall(async () => { C().Symbol = s; await C().LoadAsync(); }));
+        R["symbolSwitchMs"] = Arr(sym);
+        var add = new List<double>();
+        for (int k = 0; k < 3; k++) { add.Add(await Wall(() => C().AddStudyAsync("SMA", 0))); await C().RemoveStudyAsync(C().Feed.Studies[^1].Id); }
+        R["indicatorAddMs"] = Arr(add);
+        if (win > 0) R["history"] = await Js("history", H(), 3);
+    }
+
+    async Task Soak()
+    {
+        int minutes = Minutes ?? 5; var end = DateTime.UtcNow.AddMinutes(minutes); var samples = new JsonArray(); int cycle = 0;
+        string[] syms = ["MSFT", "NVDA", "AAPL", "TSLA", "AMD"]; Timeframe[] tfs = [Timeframe.M5, Timeframe.M15, Timeframe.H1];
+        StartAll(5);
+        while (DateTime.UtcNow < end)
+        {
+            cycle++; S("soak cycle " + cycle);
+            C().Symbol = syms[cycle % syms.Length]; await C().LoadAsync();
+            C().Timeframe = tfs[cycle % tfs.Length]; await C().LoadAsync();
+            await C().AddStudyAsync("MACD"); await C().RemoveStudyAsync(C().Feed.Studies[^1].Id);
+            await Js("drawings", H(), 2);
+            if (win > 0 && n > win) { await Js("history", H(), 2); await C().JumpAsync(null); }
+            await Js("interactions", H(), new { pan = 10, zoom = 6, cross = 10 });
+            if (cycle % 3 == 0) { StopAll(); ready = 0; allReady = new(TaskCreationOptions.RunContinuationsAsynchronously); show = false; StateHasChanged(); await Task.Delay(300); show = true; StateHasChanged(); await allReady.Task.WaitAsync(TimeSpan.FromSeconds(60)); StartAll(5); }
+            if (cycle % 2 == 0 || cycle < 4) { var m = await Memory(); m["cycle"] = cycle; m["t"] = page.Elapsed.TotalSeconds; samples.Add(m); }
+        }
+        StopAll();
+        R["soakCycles"] = cycle; R["soak"] = samples; R["checksumEnd"] = await Check(0);
+    }
+}

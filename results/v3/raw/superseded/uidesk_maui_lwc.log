@@ -1,0 +1,2 @@
+2026-12-04 06:43:12.369 Sts.Maui[69333:160137043] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+sandbox_extension_issue_file failed for /Users/takinprofit/Library/Cookies: 1 (Operation not permitted)

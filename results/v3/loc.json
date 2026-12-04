@@ -1,0 +1,124 @@
+{
+ "Engine stand-in (F# engine in production; not chart code)": {
+  "lines": 399,
+  "files": {
+   "src/Sts.Core/Studies.cs": 338,
+   "src/Sts.Core/Series.cs": 61
+  }
+ },
+ "Shared C#: data window, binary frames, annotations, validation (ChartFeed)": {
+  "lines": 305,
+  "files": {
+   "src/Sts.Core/ChartFeed.cs": 281,
+   "src/Sts.Core/Annotations.cs": 24
+  }
+ },
+ "Shared Razor chart component (C# API over the JS module)": {
+  "lines": 216,
+  "files": {
+   "src/Sts.Charts/StsChart.razor": 205,
+   "src/Sts.Charts/ChartTypes.cs": 5,
+   "src/Sts.Charts/ConnectionMonitor.cs": 6
+  }
+ },
+ "Shared workspace UI (Blazor Blueprint)": {
+  "lines": 355,
+  "files": {
+   "src/Sts.Workspace/Pages/Workspace.razor": 265,
+   "src/Sts.Workspace/Pages/Account.razor": 19,
+   "src/Sts.Workspace/StsLayout.razor": 5,
+   "src/Sts.Workspace/StsRoutes.razor": 27,
+   "src/Sts.Workspace/HostInfo.cs": 9,
+   "src/Sts.Workspace/wwwroot/sts.css": 30
+  }
+ },
+ "Shared JS: store/decoder/history paging/staleness (all libraries)": {
+  "lines": 298,
+  "files": {
+   "src/Sts.Charts/wwwroot/sts-core.js": 286,
+   "src/Sts.Charts/wwwroot/sts-chart.js": 12
+  }
+ },
+ "Shared JS: drawing tools + annotation renderer (LWC and uPlot only)": {
+  "lines": 132,
+  "files": {
+   "src/Sts.Charts/wwwroot/sts-draw.js": 132
+  }
+ },
+ "JS adapter: Lightweight Charts": {
+  "lines": 207,
+  "files": {
+   "src/Sts.Charts/wwwroot/lwc.js": 207
+  }
+ },
+ "JS adapter: uPlot": {
+  "lines": 263,
+  "files": {
+   "src/Sts.Charts/wwwroot/uplot.js": 263
+  }
+ },
+ "JS adapter: KLineChart": {
+  "lines": 217,
+  "files": {
+   "src/Sts.Charts/wwwroot/kline.js": 217
+  }
+ },
+ "Host: Blazor Web App (Interactive Server)": {
+  "lines": 76,
+  "files": {
+   "src/Sts.Web/Program.cs": 32,
+   "src/Sts.Web/App.razor": 27,
+   "src/Sts.Web/Connection.cs": 17
+  }
+ },
+ "Host: Photino": {
+  "lines": 89,
+  "files": {
+   "src/Sts.Photino/Program.cs": 68,
+   "src/Sts.Photino/wwwroot/index.html": 21
+  }
+ },
+ "Host: MAUI Blazor Hybrid": {
+  "lines": 146,
+  "files": {
+   "src/Sts.Maui/MauiProgram.cs": 73,
+   "src/Sts.Maui/MainPage.xaml": 12,
+   "src/Sts.Maui/MainPage.xaml.cs": 12,
+   "src/Sts.Maui/App.xaml": 1,
+   "src/Sts.Maui/App.xaml.cs": 7,
+   "src/Sts.Maui/wwwroot/index.html": 18,
+   "src/Sts.Maui/Platforms/MacCatalyst/AppDelegate.cs": 7,
+   "src/Sts.Maui/Platforms/MacCatalyst/Program.cs": 10,
+   "src/Sts.Maui/Platforms/MacCatalyst/SceneDelegate.cs": 6
+  }
+ },
+ "Benchmark/test harness (not product code)": {
+  "lines": 694,
+  "files": {
+   "src/Sts.Workspace/Pages/Bench.razor": 292,
+   "src/Sts.Workspace/Pages/UiChecks.razor": 6,
+   "src/Sts.Workspace/UiChecksCore.razor": 91,
+   "src/Sts.Workspace/wwwroot/ui-checks.js": 62,
+   "src/Sts.Charts/wwwroot/sts-bench.js": 154,
+   "src/Sts.Core/Wire.cs": 45,
+   "src/Sts.Maui/Components/NativeOverlay.razor": 36,
+   "src/Sts.Photino/wwwroot/ipc.js": 8
+  }
+ },
+ "v2 ScottPlot native host pieces (Architecture A, for comparison)": {
+  "lines": 625,
+  "files": {
+   "src/Fin.Maui/NativeChartHost.cs": 125,
+   "src/Fin.Maui/Components/NativeChartSlot.razor": 37,
+   "src/Fin.Maui/wwwroot/slots.js": 21,
+   "src/Fin.Maui/MauiChartPlatform.cs": 57,
+   "src/Fin.ScottPlot/EnginePlottables.cs": 56,
+   "src/Fin.ScottPlot/SpFinancialChart.cs": 168,
+   "src/Fin.Web.Charts/WasmChart.razor": 74,
+   "src/Fin.Web.Charts/WasmChartPlatform.cs": 21,
+   "src/Fin.Web.Client/Pages/WorkspaceWasm.razor": 4,
+   "src/Fin.Web.Client/Program.cs": 12,
+   "src/Fin.Web/Program.cs": 50
+  }
+ }
+}

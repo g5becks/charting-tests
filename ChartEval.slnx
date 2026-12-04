@@ -1,4 +1,12 @@
 <Solution>
+  <Folder Name="/v3-js-charts/">
+    <Project Path="src/Sts.Core/Sts.Core.csproj" />
+    <Project Path="src/Sts.Charts/Sts.Charts.csproj" />
+    <Project Path="src/Sts.Workspace/Sts.Workspace.csproj" />
+    <Project Path="src/Sts.Web/Sts.Web.csproj" />
+    <Project Path="src/Sts.Photino/Sts.Photino.csproj" />
+    <Project Path="src/Sts.Maui/Sts.Maui.csproj" />
+  </Folder>
   <Folder Name="/v1-first-study/">
     <Project Path="src/ChartEval.Charts/ChartEval.Charts.csproj" />
     <Project Path="src/ChartEval.Server/ChartEval.Server.csproj" />

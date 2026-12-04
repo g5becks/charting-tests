@@ -1,0 +1,6 @@
+@page "/ui-checks"
+<UiChecksCore Title="@($"{Lib} (JS chart in the DOM)")" ResultName="@($"ui_{HostInfo.Name.Replace(' ', '_').ToLowerInvariant()}_{Lib}")" Snapshot="HostInfo.SnapshotAsync">
+    <Chart><StsChart Library="@Lib" HistoryBars="20000" Window="5000" VisibleBars="200" Style="position:absolute;inset:0" /></Chart>
+</UiChecksCore>
+@inject IHostInfo HostInfo
+@code { [SupplyParameterFromQuery(Name = "lib")] public string Lib { get; set; } = "lwc"; }

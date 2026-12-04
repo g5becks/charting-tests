@@ -1,0 +1,231 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IServiceProvider Services
+@* Shared chart component (all hosts). .NET owns data, studies and annotations (ChartFeed); the JS module renders a bounded
+   window locally and handles every pointer/wheel/crosshair interaction without a round trip. *@
+<div @ref="el" class="sts-chart @Class" style="@Style"></div>
+
+@code {
+    [Parameter] public string Library { get; set; } = "lwc";
+    [Parameter] public string Symbol { get; set; } = "AAPL";
+    [Parameter] public Timeframe Timeframe { get; set; } = Timeframe.M5;
+    [Parameter] public int HistoryBars { get; set; } = 20000;
+    [Parameter] public int Window { get; set; } = 5000;          // bars mirrored to JS (0 = full history)
+    [Parameter] public int VisibleBars { get; set; } = 200;
+    [Parameter] public bool Dark { get; set; }
+    [Parameter] public bool Measure { get; set; }
+    [Parameter] public Func<List<Study>>? StudyFactory { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public EventCallback<ChartWindowState> OnWindowState { get; set; }
+    [Parameter] public EventCallback OnToolDone { get; set; }
+    [Parameter] public EventCallback<StsChart> OnReady { get; set; }
+
+    public const int ChunkBytes = 1 << 20;
+    /// <summary>Compute history/studies on the thread pool (keeps the UI thread free in desktop hosts).</summary>
+    public static bool OffloadCompute { get; set; } = true;
+    public ChartFeed Feed { get; } = new();
+    public IJSObjectReference? Host => host;
+    public bool Ready { get; private set; }
+    public long InteropCallsOut, InteropBytesOut;
+    public System.Text.Json.JsonElement LastLoad { get; private set; }
+    public double LastLoadNetMs, LastLoadComputeMs;
+
+    ElementReference el; IJSObjectReference? mod, host; DotNetObjectReference<StsChart>? self;
+    string? loadedSymbol; Timeframe loadedTf; bool loadedDark; bool loadingNow; CancellationTokenSource? streamCts;
+    public double StreamHz { get; private set; }
+
+    public static int LiveInstances;   // diagnostics: charts currently alive (must return to 0 after circuits end)
+    IConnectionMonitor? conn; public int Resyncs, StaleFramesIgnored;
+    protected override void OnInitialized()
+    {
+        Interlocked.Increment(ref LiveInstances);
+        conn = Services.GetService(typeof(IConnectionMonitor)) as IConnectionMonitor;
+        if (conn is not null) conn.Changed += OnConnection;
+    }
+    void OnConnection(bool up) { if (up) _ = InvokeAsync(ResyncAsync); }
+
+    /// <summary>After a reconnect: replace the renderer's window with the current .NET state (keeps the viewport). Frames
+    /// still in flight from before the drop carry older sequence numbers and are ignored by the renderer.</summary>
+    public async Task ResyncAsync()
+    {
+        if (host is null || disposed) return;
+        try
+        {
+            var frame = Feed.LoadFrame(); Resyncs++;
+            InteropBytesOut += frame.Length; InteropCallsOut++;
+            await host.InvokeVoidAsync("resync", frame, Feed.AllAnnotationsJson());
+            _ = PumpAsync();
+        }
+        catch (JSDisconnectedException) { } catch (TaskCanceledException) { } catch (JSException) { }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        self = DotNetObjectReference.Create(this);
+        try
+        {
+            mod = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Sts.Charts/sts-chart.js");
+            if (disposed) return;
+            host = await mod.InvokeAsync<IJSObjectReference>("create", el, Library, self, Dark, Measure);
+            if (disposed) return;
+            loadedDark = Dark;
+            await LoadAsync();
+            if (disposed) return;
+            Ready = true;
+            await OnReady.InvokeAsync(this);
+        }
+        catch (Exception) when (disposed) { }   // navigated away while initialising
+        catch (JSDisconnectedException) { }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Ready || host is null) return;
+        if (Dark != loadedDark) { loadedDark = Dark; await Call("cmd", "setTheme", Dark); }
+        if (Symbol != loadedSymbol || Timeframe != loadedTf) await LoadAsync();
+    }
+
+    /// <summary>(Re)load symbol/timeframe: compute in .NET, send the window as one columnar binary frame (chunked).</summary>
+    public async Task LoadAsync()
+    {
+        double hz = StreamHz; StopStream();
+        for (int i = 0; inFlight > 0 && i < 2000; i++) await Task.Delay(1);
+        loadingNow = true;
+        try { await LoadCoreAsync(); } finally { loadingNow = false; if (hz > 0) StartStream(hz); }
+    }
+
+    async Task LoadCoreAsync()
+    {
+        var studies = loadedSymbol is null ? (StudyFactory?.Invoke() ?? StudyCatalog.Workspace()) : null;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        Feed.WindowSize = Window;
+        string sym = Symbol; var tf = Timeframe;
+        if (OffloadCompute) await Task.Run(() => Feed.Load(sym, tf, HistoryBars, studies));
+        else Feed.Load(sym, tf, HistoryBars, studies);
+        LastLoadComputeMs = sw.Elapsed.TotalMilliseconds;
+        loadedSymbol = sym; loadedTf = tf;
+        var frame = Feed.LoadFrame();
+        if (frame.Length <= ChunkBytes)
+        {   // one round trip for the common case
+            LastLoad = await host!.InvokeAsync<System.Text.Json.JsonElement>("loadOne", frame, Feed.SchemaJson(), Feed.AllAnnotationsJson(), VisibleBars);
+            InteropCallsOut++; InteropBytesOut += frame.Length;
+        }
+        else
+        {   // large histories: pipelined 1 MiB chunks, then the schema
+            var pending = new List<Task>();
+            pending.Add(host!.InvokeVoidAsync("loadBegin").AsTask());
+            for (int off = 0; off < frame.Length; off += ChunkBytes)
+            {
+                int len = Math.Min(ChunkBytes, frame.Length - off);
+                pending.Add(host.InvokeVoidAsync("loadChunk", frame.AsSpan(off, len).ToArray()).AsTask());
+                InteropBytesOut += len; InteropCallsOut++;
+            }
+            LastLoad = await host.InvokeAsync<System.Text.Json.JsonElement>("loadEnd", Feed.SchemaJson(), Feed.AllAnnotationsJson(), VisibleBars, null);
+            await Task.WhenAll(pending);
+            InteropCallsOut += 2;
+        }
+        LastLoadNetMs = sw.Elapsed.TotalMilliseconds;
+    }
+
+    async ValueTask Call(string fn, params object?[] args) { InteropCallsOut++; await host!.InvokeVoidAsync(fn, args); }
+
+    // ---------- streaming: ticks are applied in .NET immediately; frames to JS are coalesced (never more than one in flight) ----------
+    public void StartStream(double hz)
+    {
+        StopStream(); StreamHz = hz;
+        _ = host?.InvokeVoidAsync("setStreaming", hz).AsTask().ContinueWith(_ => { });
+        if (hz <= 0) return;
+        var cts = streamCts = new CancellationTokenSource();
+        _ = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1.0 / hz));
+            try { while (await timer.WaitForNextTickAsync(cts.Token)) await InvokeAsync(() => { if (cts.IsCancellationRequested || loadingNow) return; Feed.Tick(ChartFeed.NowMs()); _ = PumpAsync(); }); }
+            catch (OperationCanceledException) { }
+            catch (ObjectDisposedException) { }
+        });
+    }
+    public void StopStream() { streamCts?.Cancel(); streamCts = null; StreamHz = 0; }
+
+    /// <summary>Frames are pipelined (up to MaxInFlight unacknowledged calls) so latency is one-way, not round-trip;
+    /// when the renderer or the link falls behind, pending ticks coalesce into the next frame instead of queueing.</summary>
+    public const int MaxInFlight = 4;
+    int inFlight;
+    public Task PumpAsync()
+    {
+        if (host is null || conn is { IsUp: false } || disposed) return Task.CompletedTask;
+        while (inFlight < MaxInFlight && (Feed.HasPendingTail || Feed.Ann.HasPending))
+        {
+            var f = Feed.TakeTail();
+            var anns = Feed.Ann.HasPending ? Feed.AnnotationsJson(Feed.Ann.Drain()) : null;
+            if (f is not null) InteropBytesOut += f.Length;
+            inFlight++; InteropCallsOut++;
+            _ = Send(f, anns);
+        }
+        return Task.CompletedTask;
+    }
+    async Task Send(byte[]? f, string? anns)
+    {
+        try { await host!.InvokeVoidAsync("frame", f, anns); }
+        catch (JSDisconnectedException) { StopStream(); }
+        catch (TaskCanceledException) { } catch (ObjectDisposedException) { } catch (JSException) { }
+        finally { inFlight--; }
+        if (Feed.HasPendingTail || Feed.Ann.HasPending) _ = PumpAsync();
+    }
+
+    // ---------- commands from the workspace (C# API; JS only renders) ----------
+    public ValueTask Cmd(string name, params object?[] args) => Call("cmd", [name, .. args]);
+    public async Task AddStudyAsync(string type, int period = 0)
+    {
+        var (added, frame) = Feed.AddStudies(StudyCatalog.Create(type, period));
+        InteropBytesOut += frame.Length;
+        await Call("addStudies", Feed.StudiesJson(added), frame, Feed.AnnotationsJson(Feed.Ann.Drain()));
+    }
+    public async Task RemoveStudyAsync(string id)
+    {
+        var before = Feed.Studies.Select(s => s.Id).ToHashSet();
+        Feed.RemoveStudy(id);
+        var removed = before.Except(Feed.Studies.Select(s => s.Id)).ToArray();
+        await Call("removeStudies", System.Text.Json.JsonSerializer.Serialize(removed, StsJson.Default.StringArray), Feed.AnnotationsJson(Feed.Ann.Drain()));
+    }
+    public async Task SetStudyVisibleAsync(string id, bool visible)
+    {
+        var s = Feed.Studies.FirstOrDefault(x => x.Id == id); if (s is null) return;
+        s.Visible = visible;
+        await Call("setStudyVisible", id, visible);
+    }
+    public async Task TweakStudyAsync(string id)
+    {
+        var frame = Feed.TweakStudy(id); InteropBytesOut += frame.Length;
+        await Call("frame", frame, Feed.AnnotationsJson(Feed.Ann.Drain()));
+    }
+    public async Task JumpAsync(DateTime? utc)
+    {
+        long? t = utc is null ? null : new DateTimeOffset(DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc)).ToUnixTimeSeconds();
+        var frame = Feed.Recenter(t); InteropBytesOut += frame.Length;
+        InteropCallsOut++;
+        await host!.InvokeVoidAsync("reload", frame, Feed.AllAnnotationsJson(), t, VisibleBars);
+    }
+
+    // ---------- JS -> .NET (all inputs are untrusted and validated) ----------
+    [JSInvokable] public byte[] LoadBefore(int count, int visibleTo) => Feed.LoadBefore(Math.Clamp(count, 1, 20000), Math.Max(0, visibleTo));
+    [JSInvokable] public byte[] LoadAfter(int count, int visibleFrom) => Feed.LoadAfter(Math.Clamp(count, 1, 20000), Math.Max(0, visibleFrom));
+    [JSInvokable] public Task WindowState(bool live, int start, int n, int total) => OnWindowState.InvokeAsync(new ChartWindowState(live, start, n, total));
+    [JSInvokable] public void UserDrawing(string id, string kind, string pane, double t1, double p1, double t2, double p2, string color)
+        => Feed.AcceptUserDrawing(id, kind, pane, (long)t1, p1, (long)t2, p2, color);
+    [JSInvokable] public void UserDrawingRemoved(string id) => Feed.RemoveUserDrawing(id);
+    [JSInvokable] public Task ToolDone() => OnToolDone.InvokeAsync();
+
+    bool disposed;
+    public async ValueTask DisposeAsync()
+    {
+        if (!disposed) Interlocked.Decrement(ref LiveInstances);
+        disposed = true;
+        if (conn is not null) conn.Changed -= OnConnection;
+        StopStream();
+        try { if (host is not null) { await host.InvokeVoidAsync("dispose"); await host.DisposeAsync(); } if (mod is not null) await mod.DisposeAsync(); }
+        catch (JSDisconnectedException) { } catch (TaskCanceledException) { } catch (ObjectDisposedException) { }
+        self?.Dispose();
+    }
+}
