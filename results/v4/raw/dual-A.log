@@ -1,0 +1,5 @@
+16:23:02.650 server http://127.0.0.1:49906 up in 182 ms
+16:23:02.655 w1 open /p/strategies frame 184,122 1102x720 (default)
+16:23:02.799 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+16:23:43.310 w1 closed
+16:23:43.337 shutdown complete in 23 ms (exit 0, reason scenario)

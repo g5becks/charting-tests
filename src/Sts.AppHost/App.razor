@@ -5,16 +5,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <base href="/" />
-    <title>STS (Blazor Server + JS chart)</title>
+    <title>STS</title>
     <link rel="stylesheet" href="_content/Sts.Workspace/theme.css" />
     <link rel="stylesheet" href="_content/BlazorBlueprint.Components/blazorblueprint.css" />
     <link rel="stylesheet" href="_content/Sts.Workspace/sts.css" />
     <script src="_content/BlazorBlueprint.Components/js/theme-init.js"></script>
-    <script>
-      // benchmark instrumentation: bytes on every WebSocket (the Blazor circuit is the only one)
-      (function () { const ipc = window.__ws = { inBytes: 0, outBytes: 0, inMsgs: 0, outMsgs: 0 }; const N = window.WebSocket; const sz = d => typeof d === 'string' ? d.length : (d && (d.byteLength ?? d.size)) || 0;
-        window.WebSocket = class extends N { constructor(...a) { super(...a); this.addEventListener('message', e => { ipc.inBytes += sz(e.data); ipc.inMsgs++; }); } send(d) { ipc.outBytes += sz(d); ipc.outMsgs++; return super.send(d); } }; })();
-    </script>
+    <script src="_content/Sts.AppHost/ws-instrument.js"></script>
     <HeadOutlet @rendermode="RenderModes" />
 </head>
 <body>

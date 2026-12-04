@@ -1,0 +1,188 @@
+@page "/w/{Id}"
+@implements IAsyncDisposable
+@inject WorkspaceStore Store
+@inject IWindowHost WindowHost
+@inject UiProbe Probe
+@inject IJSRuntime JS
+@inject IHostInfo HostInfo
+@using System.Text.Json.Nodes
+@* A workspace: any number of charts in resizable grid tracks. Several workspaces can be open at once, each in its own
+   native window (one Interactive Server circuit per window); all of them share the one engine and WorkspaceStore. *@
+@if (doc is null)
+{
+    <div style="padding:2rem">Workspace "@Id" does not exist (closed or deleted).</div>
+}
+else
+{
+    <div class="ws-root dark">
+        <header class="ws-bar">
+            <b>@doc.Name</b>
+            <span class="ws-muted">@Win</span>
+            <BbSelect TValue="string" Value="@(ActiveChart?.Symbol)" ValueChanged="v => SetSymbol(v!)" Options="symbolOptions" Class="sts-w-symbol" AriaLabel="Symbol" />
+            <div class="sts-seg" role="group" aria-label="Timeframe">
+                @foreach (var tf in Enum.GetValues<Timeframe>())
+                {
+                    <BbButton Size="ButtonSize.Small" Variant="@(ActiveChart?.Tf == tf ? ButtonVariant.Secondary : ButtonVariant.Ghost)" OnClick="() => SetTf(tf)">@Tf.Label(tf)</BbButton>
+                }
+            </div>
+            <div class="sts-seg" role="group" aria-label="Link group">
+                @foreach (var g in new string?[] { null, "A", "B" })
+                {
+                    <BbButton Size="ButtonSize.Small" Variant="@(ActiveChart?.Link == g ? ButtonVariant.Secondary : ButtonVariant.Ghost)" OnClick="() => SetLink(g)">@(g is null ? "Unlinked" : "Link " + g)</BbButton>
+                }
+            </div>
+            <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="ToggleShare">@(ActiveChart?.ShareDrawings == true ? "Drawings: shared" : "Drawings: private")</BbButton>
+            <span class="ws-spacer"></span>
+            <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline" OnClick="AddChart">+ Chart</BbButton>
+            <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline" OnClick="Detach">Detach chart</BbButton>
+            <BbDropdownMenu>
+                <BbDropdownMenuTrigger AsChild><BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline">Move to…</BbButton></BbDropdownMenuTrigger>
+                <BbDropdownMenuContent Class="sts-menu">
+                    @foreach (var w in Store.All.Where(x => x.Id != Id))
+                    {
+                        <BbDropdownMenuItem OnClick="() => MoveTo(w.Id)">@w.Name</BbDropdownMenuItem>
+                    }
+                </BbDropdownMenuContent>
+            </BbDropdownMenu>
+            <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline" OnClick="NewWorkspace">New workspace</BbButton>
+            <BbDropdownMenu>
+                <BbDropdownMenuTrigger AsChild><BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Outline">Windows</BbButton></BbDropdownMenuTrigger>
+                <BbDropdownMenuContent Class="sts-menu">
+                    @foreach (var k in new[] { "watchlist", "screener", "positions", "strategies", "windows" })
+                    {
+                        <BbDropdownMenuItem OnClick="() => OpenPanel(k)">@k</BbDropdownMenuItem>
+                    }
+                </BbDropdownMenuContent>
+            </BbDropdownMenu>
+        </header>
+        <div class="ws-grid" @ref="gridEl">
+            @foreach (var c in doc.Charts)
+            {
+                var chart = c;
+                <div class="ws-cell @(chart.Id == active ? "active" : "")" @key="chart.Id" @onpointerdown="() => active = chart.Id">
+                    <div class="ws-cell-bar">@chart.Symbol · @Tf.Label(chart.Tf)@(chart.Link is null ? "" : " · link " + chart.Link)@(chart.ShareDrawings ? " · shared drawings" : "")</div>
+                    <div class="ws-cell-body"><ChartCell @ref="cells[chart.Id]" Doc="chart" WorkspaceId="@Id" Dark="true" /></div>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "main";
+    [SupplyParameterFromQuery(Name = "win")] public string? Win { get; set; }
+    WorkspaceDoc? doc; string? active; readonly Dictionary<string, ChartCell> cells = new();
+    ElementReference gridEl; IJSObjectReference? mod; DotNetObjectReference<WorkspacePage>? self; readonly CancellationTokenSource cts = new();
+    int splitCols = -1, splitRows = -1;
+    static readonly SelectOption<string>[] symbolOptions = MarketData.Symbols.Select(s => new SelectOption<string>(s, s)).ToArray();
+    ChartDoc? ActiveChart => doc?.Charts.FirstOrDefault(c => c.Id == active) ?? doc?.Charts.FirstOrDefault();
+
+    protected override void OnInitialized()
+    {
+        doc = Store.Get(Id); active = doc?.Charts.FirstOrDefault()?.Id;
+        Store.Changed += OnStore; Probe.Command += OnCommand;
+    }
+    protected override void OnParametersSet() { if (doc?.Id != Id) { doc = Store.Get(Id); active = doc?.Charts.FirstOrDefault()?.Id; } }
+    void OnStore(string id)
+    {
+        if (id != Id) return;
+        _ = InvokeAsync(() => { doc = Store.Get(Id); if (doc is not null && doc.Charts.All(c => c.Id != active)) active = doc.Charts.FirstOrDefault()?.Id; StateHasChanged(); });
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (first)
+        {
+            mod = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Sts.Workspace/sts-ws.js");
+            self = DotNetObjectReference.Create(this);
+            _ = ReportLoop();
+        }
+        if (doc is null || mod is null) return;
+        int cols = Math.Max(1, Math.Min(doc.Cols, doc.Charts.Count)), rows = Math.Max(1, (doc.Charts.Count + cols - 1) / cols);
+        if (cols != splitCols || rows != splitRows)
+        {
+            splitCols = cols; splitRows = rows;
+            if (doc.ColFr.Count == cols && doc.RowFr.Count == rows) await mod.InvokeVoidAsync("setFr", gridEl, doc.ColFr, doc.RowFr);
+            await mod.InvokeVoidAsync("initSplit", gridEl, self, cols, rows);
+        }
+    }
+    [JSInvokable] public void SplitChanged(double[] cols, double[] rows) => Store.Update(Id, d => { d.ColFr = cols.ToList(); d.RowFr = rows.ToList(); }, notify: false);
+
+    async Task ReportLoop()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await t.WaitForNextTickAsync(cts.Token))
+            {
+                if (mod is null || doc is null || Win is null) continue;
+                var ids = doc.Charts.Select(c => c.Id).ToArray();
+                var hosts = ids.Select(i => cells.TryGetValue(i, out var c) ? c.Chart?.Host : null).ToArray();
+                var r = await mod.InvokeAsync<JsonObject>("report", cts.Token, new object?[] { hosts });
+                r["kind"] = "workspace"; r["ws"] = Id; r["chartIds"] = new JsonArray(ids.Select(x => (JsonNode)x).ToArray());
+                r["symbols"] = new JsonArray(doc.Charts.Select(c => (JsonNode)c.Symbol).ToArray());
+                r["loadedSymbols"] = new JsonArray(ids.Select(i => (JsonNode?)(cells.TryGetValue(i, out var c) ? c.Chart?.LoadedSymbol : null)).ToArray());
+                Probe.Report(Win, r);
+            }
+        }
+        catch (OperationCanceledException) { } catch (JSDisconnectedException) { } catch (ObjectDisposedException) { }
+    }
+
+    void SetSymbol(string sym)
+    {
+        var c = ActiveChart; if (c is null) return;
+        if (c.Link is { } g) Store.PublishLink(g, sym, null); else Store.UpdateChart(Id, c.Id, x => x.Symbol = sym);
+    }
+    void SetTf(Timeframe tf) { var c = ActiveChart; if (c is not null) Store.UpdateChart(Id, c.Id, x => x.Tf = tf); }
+    void SetLink(string? g) { var c = ActiveChart; if (c is not null) Store.UpdateChart(Id, c.Id, x => x.Link = g); }
+    void ToggleShare() { var c = ActiveChart; if (c is not null) Store.UpdateChart(Id, c.Id, x => x.ShareDrawings = !x.ShareDrawings); }
+    void AddChart() => Store.Update(Id, d => d.Charts = [.. d.Charts, Store.NewChart(MarketData.Symbols[d.Charts.Count % MarketData.Symbols.Length])]);
+    void MoveTo(string wsId) { if (ActiveChart is { } c) Store.MoveChart(c.Id, wsId); }
+    async Task<string?> Detach()
+    {
+        if (ActiveChart is not { } c) return null;
+        var id = Store.Detach(c.Id); if (id is null) return null;
+        return await WindowHost.OpenAsync(new WindowRequest("/w/" + id, c.Symbol, Key: id));
+    }
+    async Task<string?> NewWorkspace()
+    {
+        var d = Store.Create("Workspace " + (Store.All.Count), [Store.NewChart("AMD", link: "A"), Store.NewChart("QQQ")]);
+        return await WindowHost.OpenAsync(new WindowRequest("/w/" + d.Id, d.Name, Key: d.Id));
+    }
+    Task<string?> OpenPanel(string kind) => WindowHost.OpenAsync(new WindowRequest("/p/" + kind, kind, Key: "p:" + kind, Frame: null));
+
+    /// <summary>Test hook: the scenario asks this window to perform a UI command; it runs the same handlers as the buttons.</summary>
+    void OnCommand(string win, string cmd, string arg)
+    {
+        if (win != Win) return;
+        _ = InvokeAsync(async () =>
+        {
+            string? result = null;
+            try
+            {
+                switch (cmd)
+                {
+                    case "new-workspace": result = await NewWorkspace(); break;
+                    case "detach": if (arg != "") active = arg; result = await Detach(); break;
+                    case "symbol": SetSymbol(arg); break;
+                    case "select": active = arg; break;
+                    case "panel": result = await OpenPanel(arg); break;
+                    case "move": var p = arg.Split('>'); active = p[0]; MoveTo(p[1]); break;
+                    case "link": SetLink(arg == "" ? null : arg); break;
+                    case "share": ToggleShare(); break;
+                }
+                Probe.Report(Win + ":cmd", new JsonObject { ["cmd"] = cmd, ["arg"] = arg, ["result"] = result, ["ok"] = true });
+            }
+            catch (Exception ex) { Probe.Report(Win + ":cmd", new JsonObject { ["cmd"] = cmd, ["error"] = ex.Message }); }
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Store.Changed -= OnStore; Probe.Command -= OnCommand; cts.Cancel();
+        if (Win is not null) Probe.Forget(Win);
+        try { if (mod is not null) await mod.DisposeAsync(); } catch { }
+        self?.Dispose();
+    }
+}

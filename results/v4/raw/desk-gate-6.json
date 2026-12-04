@@ -1,0 +1,647 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "displays": [
+    {
+      "Index": 0,
+      "Key": "0,0,1470x956@2",
+      "Primary": true,
+      "Bounds": {
+        "X": 0,
+        "Y": 0,
+        "W": 1470,
+        "H": 956
+      },
+      "WorkArea": {
+        "X": 0,
+        "Y": 33,
+        "W": 1470,
+        "H": 923
+      },
+      "Scale": 2
+    }
+  ],
+  "baseline": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 4,
+    "series": 13,
+    "subscribers": 4,
+    "proc": {
+      "rssMB": 295.1,
+      "managedMB": 62.9,
+      "cpuS": 1.5,
+      "threads": 40
+    },
+    "subsBySeries": {
+      "SPY/M5": 1,
+      "NVDA/H1": 1,
+      "AAPL/M5": 1,
+      "MSFT/M5": 1
+    }
+  },
+  "final": {
+    "circuits": 4,
+    "connected": 4,
+    "liveCharts": 3,
+    "series": 14,
+    "subscribers": 4,
+    "proc": {
+      "rssMB": 262.4,
+      "managedMB": 94.2,
+      "cpuS": 8.67,
+      "threads": 31
+    },
+    "subsBySeries": {
+      "QQQ/M5": 1,
+      "TSLA/M5": 2,
+      "MSFT/M5": 1
+    }
+  },
+  "windows": [
+    {
+      "Id": "w2",
+      "Route": "/p/strategies",
+      "Title": "Strategies",
+      "Key": "p:strategies",
+      "Frame": {
+        "X": 214,
+        "Y": 155,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T16:00:52.102385Z"
+    },
+    {
+      "Id": "w4",
+      "Route": "/p/watchlist",
+      "Title": "watchlist",
+      "Key": "p:watchlist",
+      "Frame": {
+        "X": 274,
+        "Y": 215,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T16:00:54.36785Z"
+    },
+    {
+      "Id": "w5",
+      "Route": "/p/positions",
+      "Title": "positions",
+      "Key": "p:positions",
+      "Frame": {
+        "X": 304,
+        "Y": 218,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T16:00:54.469763Z"
+    },
+    {
+      "Id": "w7",
+      "Route": "/w/ws622fee",
+      "Title": "reopened",
+      "Key": "ws622fee",
+      "Frame": {
+        "X": 244,
+        "Y": 185,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Minimized",
+      "Opened": "2026-12-04T16:01:08.614471Z"
+    }
+  ],
+  "workspaces": [
+    {
+      "Id": "main",
+      "Name": "Main",
+      "charts": [
+        "TSLA/M5#A",
+        "TSLA/H1#A",
+        "SPY/M5"
+      ]
+    },
+    {
+      "Id": "ws622fee",
+      "Name": "Workspace 1",
+      "charts": [
+        "TSLA/M5#A",
+        "QQQ/M5",
+        "MSFT/M5"
+      ]
+    },
+    {
+      "Id": "ws7d28a0",
+      "Name": "MSFT (detached)",
+      "charts": []
+    }
+  ],
+  "ok": true,
+  "steps": [
+    {
+      "step": "main-window-streaming",
+      "pass": true,
+      "t": 2.68,
+      "data": {
+        "win": "w1",
+        "report": {
+          "dpr": 2,
+          "w": 1102,
+          "h": 692,
+          "screenX": 0,
+          "screenY": 956,
+          "visible": "visible",
+          "focus": true,
+          "rafHz": 58.8235294117647,
+          "canvases": 56,
+          "backingPixels": 4796672,
+          "charts": [
+            {
+              "n": 5000,
+              "close": 275.26878840802317,
+              "time": 551007300,
+              "shownClose": 275.26878840802317,
+              "shownTime": 551007300000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5000,
+              "close": 245.55106451808575,
+              "time": 551007300,
+              "shownClose": 245.55106451808575,
+              "shownTime": 551007300000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5000,
+              "close": 460.8167340002913,
+              "time": 1337351400,
+              "shownClose": 460.8167340002913,
+              "shownTime": 1337351400000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5000,
+              "close": 216.83979768835385,
+              "time": 551007300,
+              "shownClose": 216.83979768835385,
+              "shownTime": 551007300000,
+              "changed": true,
+              "presentedMatch": true
+            }
+          ],
+          "jsHeap": null,
+          "ws": "main",
+          "kind": "workspace",
+          "chartIds": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "symbols": [
+            "AAPL",
+            "MSFT",
+            "NVDA",
+            "SPY"
+          ],
+          "loadedSymbols": [
+            "AAPL",
+            "MSFT",
+            "NVDA",
+            "SPY"
+          ],
+          "at": "2026-12-04T16:00:52.0847480Z"
+        },
+        "server": {
+          "circuits": 1,
+          "connected": 1,
+          "liveCharts": 4,
+          "series": 13,
+          "subscribers": 4,
+          "proc": {
+            "rssMB": 295.1,
+            "managedMB": 62.9,
+            "cpuS": 1.5,
+            "threads": 40
+          },
+          "subsBySeries": {
+            "SPY/M5": 1,
+            "NVDA/H1": 1,
+            "AAPL/M5": 1,
+            "MSFT/M5": 1
+          }
+        }
+      }
+    },
+    {
+      "step": "open-from-service",
+      "pass": true,
+      "t": 2.82,
+      "data": {
+        "win": "w2",
+        "ms": 135,
+        "thread": "threadpool"
+      }
+    },
+    {
+      "step": "open-from-razor",
+      "pass": true,
+      "t": 4.95,
+      "data": {
+        "win": "w3",
+        "ws": "ws622fee",
+        "msToStreaming": 2130,
+        "server": {
+          "circuits": 3,
+          "connected": 3,
+          "liveCharts": 6,
+          "series": 13,
+          "subscribers": 6,
+          "proc": {
+            "rssMB": 331.9,
+            "managedMB": 106.4,
+            "cpuS": 2.47,
+            "threads": 42
+          },
+          "subsBySeries": {
+            "QQQ/M5": 1,
+            "SPY/M5": 1,
+            "NVDA/H1": 1,
+            "AAPL/M5": 1,
+            "AMD/M5": 1,
+            "MSFT/M5": 1
+          }
+        }
+      }
+    },
+    {
+      "step": "panels",
+      "pass": true,
+      "t": 5.36,
+      "data": {
+        "watchlist": "w4",
+        "positions": "w5",
+        "rows": 12,
+        "orders": 3
+      }
+    },
+    {
+      "step": "link-group-sync",
+      "pass": true,
+      "t": 5.87,
+      "data": {
+        "mainBefore": [
+          "AAPL",
+          "MSFT",
+          "NVDA",
+          "SPY"
+        ],
+        "mainAfter": [
+          "TSLA",
+          "MSFT",
+          "TSLA",
+          "SPY"
+        ],
+        "ws2After": [
+          "AMD",
+          "QQQ"
+        ]
+      }
+    },
+    {
+      "step": "detach-chart",
+      "pass": true,
+      "t": 9.92,
+      "data": {
+        "win": "w6",
+        "msftSubscribersBefore": 1,
+        "msftSubscribersAfter": 1,
+        "mainCharts": 3
+      }
+    },
+    {
+      "step": "move-chart-between-windows",
+      "pass": true,
+      "t": 13.47,
+      "data": {
+        "ws2Report": {
+          "dpr": 2,
+          "w": 1102,
+          "h": 710,
+          "screenX": 0,
+          "screenY": 956,
+          "visible": "visible",
+          "focus": false,
+          "rafHz": 58.8235294117647,
+          "canvases": 42,
+          "backingPixels": 3715872,
+          "charts": [
+            {
+              "n": 5002,
+              "close": 513.5692147521904,
+              "time": 551008200,
+              "shownClose": 513.5692147521904,
+              "shownTime": 551008200000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5003,
+              "close": 463.81519002799956,
+              "time": 551008200,
+              "shownClose": 463.81519002799956,
+              "shownTime": 551008200000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5001,
+              "close": 246.46747442820467,
+              "time": 551008200,
+              "shownClose": 246.46747442820467,
+              "shownTime": 551008200000,
+              "changed": true,
+              "presentedMatch": true
+            }
+          ],
+          "jsHeap": null,
+          "ws": "ws622fee",
+          "kind": "workspace",
+          "chartIds": [
+            "c5",
+            "c6",
+            "c2"
+          ],
+          "symbols": [
+            "TSLA",
+            "QQQ",
+            "MSFT"
+          ],
+          "loadedSymbols": [
+            "TSLA",
+            "QQQ",
+            "MSFT"
+          ],
+          "at": "2026-12-04T16:01:02.3267230Z"
+        },
+        "ws2Symbols": [
+          "TSLA",
+          "QQQ",
+          "MSFT"
+        ],
+        "msftSubscribers": 1,
+        "detachedWsCharts": 0
+      }
+    },
+    {
+      "step": "close-one-window",
+      "pass": true,
+      "t": 19.19,
+      "data": {
+        "circuitClosedMs": 100,
+        "liveChartsBefore": 6,
+        "liveChartsAfter": 3,
+        "mainStillStreaming": "5/5",
+        "serverBefore": {
+          "circuits": 5,
+          "connected": 5,
+          "liveCharts": 6,
+          "series": 14,
+          "subscribers": 7,
+          "proc": {
+            "rssMB": 250.8,
+            "managedMB": 93.6,
+            "cpuS": 6.42,
+            "threads": 38
+          },
+          "subsBySeries": {
+            "QQQ/M5": 1,
+            "SPY/M5": 1,
+            "TSLA/H1": 1,
+            "TSLA/M5": 3,
+            "MSFT/M5": 1
+          }
+        },
+        "serverAfter": {
+          "circuits": 4,
+          "connected": 4,
+          "liveCharts": 3,
+          "series": 14,
+          "subscribers": 4,
+          "proc": {
+            "rssMB": 254.3,
+            "managedMB": 94.6,
+            "cpuS": 7.15,
+            "threads": 34
+          },
+          "subsBySeries": {
+            "SPY/M5": 1,
+            "TSLA/H1": 1,
+            "TSLA/M5": 2
+          }
+        }
+      }
+    },
+    {
+      "step": "reopen-closed-workspace",
+      "pass": true,
+      "t": 21.5,
+      "data": {
+        "frameAtClose": "244,185 1102x738",
+        "frameReopened": "244,185 1102x738",
+        "symbols": [
+          "TSLA",
+          "QQQ",
+          "MSFT"
+        ],
+        "msToStreaming": 2309
+      }
+    },
+    {
+      "step": "offscreen-rescue",
+      "pass": true,
+      "t": 21.51,
+      "data": {
+        "forcedTo": "-860,33 900x600",
+        "rescued": 1,
+        "now": "244,185 1102x738",
+        "displays": [
+          {
+            "Index": 0,
+            "Key": "0,0,1470x956@2",
+            "Primary": true,
+            "Bounds": {
+              "X": 0,
+              "Y": 0,
+              "W": 1470,
+              "H": 956
+            },
+            "WorkArea": {
+              "X": 0,
+              "Y": 33,
+              "W": 1470,
+              "H": 923
+            },
+            "Scale": 2
+          }
+        ]
+      }
+    },
+    {
+      "step": "move-to-display",
+      "pass": true,
+      "t": 21.52,
+      "data": {
+        "displays": 1,
+        "frame": "244,185 1102x738",
+        "saved": {
+          "DisplayKey": "0,0,1470x956@2",
+          "DisplayIndex": 0,
+          "DisplayBounds": {
+            "X": 0,
+            "Y": 0,
+            "W": 1470,
+            "H": 956
+          },
+          "Relative": {
+            "X": 244,
+            "Y": 185,
+            "W": 1102,
+            "H": 738
+          },
+          "State": "Normal"
+        }
+      }
+    },
+    {
+      "step": "minimise-restore",
+      "pass": true,
+      "t": 25.53,
+      "data": {
+        "whileMinimised": {
+          "dpr": 2,
+          "w": 1102,
+          "h": 710,
+          "screenX": 0,
+          "screenY": 956,
+          "visible": "hidden",
+          "focus": false,
+          "rafHz": 58.8235294117647,
+          "canvases": 42,
+          "backingPixels": 3715872,
+          "charts": [
+            {
+              "n": 5002,
+              "close": 513.9001822540212,
+              "time": 551009100,
+              "shownClose": 513.9001822540212,
+              "shownTime": 551009100000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5002,
+              "close": 461.6116865657199,
+              "time": 551009100,
+              "shownClose": 461.6116865657199,
+              "shownTime": 551009100000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5002,
+              "close": 246.1518300547761,
+              "time": 551009100,
+              "shownClose": 246.1518300547761,
+              "shownTime": 551009100000,
+              "changed": true,
+              "presentedMatch": true
+            }
+          ],
+          "jsHeap": null,
+          "ws": "ws622fee",
+          "kind": "workspace",
+          "chartIds": [
+            "c5",
+            "c6",
+            "c2"
+          ],
+          "symbols": [
+            "TSLA",
+            "QQQ",
+            "MSFT"
+          ],
+          "loadedSymbols": [
+            "TSLA",
+            "QQQ",
+            "MSFT"
+          ],
+          "at": "2026-12-04T16:01:14.9279200Z"
+        },
+        "mainStreaming": true
+      }
+    },
+    {
+      "step": "navigation-guard",
+      "pass": true,
+      "t": 27.03,
+      "data": {
+        "blocked": 1,
+        "mainStillStreaming": true
+      }
+    },
+    {
+      "step": "close-main-window-others-survive",
+      "pass": true,
+      "t": 31.55,
+      "data": {
+        "closed": "w1",
+        "remaining": 4,
+        "reopenedStreaming": "4/4"
+      }
+    }
+  ],
+  "events": [
+    "16:00:49.506 w1 open /w/main frame 184,122 1102x720 (default)",
+    "16:00:49.652 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "16:00:52.102 w2 open /p/strategies frame 214,155 1102x738 (default)",
+    "16:00:52.131 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)",
+    "16:00:52.131 w2 placement exact 214,155 1102x738 (pre-show)",
+    "16:00:52.238 w3 open /w/ws622fee frame 244,185 1102x738 (default)",
+    "16:00:52.261 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)",
+    "16:00:52.261 w3 placement exact 244,185 1102x738 (pre-show)",
+    "16:00:54.367 w4 open /p/watchlist frame 274,215 1102x738 (default)",
+    "16:00:54.401 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)",
+    "16:00:54.402 w4 placement exact 274,215 1102x738 (pre-show)",
+    "16:00:54.469 w5 open /p/positions frame 304,218 1102x738 (default)",
+    "16:00:54.511 w5 placement requested 304,218 1102x738 got 0,928 1102x738 corrected 304,218 1102x738 (default)",
+    "16:00:54.511 w5 placement exact 304,218 1102x738 (pre-show)",
+    "16:00:55.319 w6 open /w/ws7d28a0 frame 334,218 1102x738 (default)",
+    "16:00:55.384 w6 placement requested 334,218 1102x738 got 0,928 1102x738 corrected 334,218 1102x738 (default)",
+    "16:00:55.385 w6 placement exact 334,218 1102x738 (pre-show)",
+    "16:01:03.152 w6 closed",
+    "16:01:03.253 w3 closed",
+    "16:01:08.614 w7 open /w/ws622fee frame 244,185 1102x738 (same-display)",
+    "16:01:08.679 w7 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (same-display)",
+    "16:01:08.679 w7 placement exact 244,185 1102x738 (pre-show)",
+    "16:01:10.933 w7 rescued from -860,33 900x600 to 244,185 1102x738",
+    "16:01:14.948 w1 blocked navigation https://example.com/",
+    "16:01:16.708 w1 closed"
+  ],
+  "navigationsBlocked": 1,
+  "rescues": 1
+}

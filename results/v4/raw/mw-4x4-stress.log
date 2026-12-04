@@ -1,0 +1,21 @@
+15:34:34.857 server http://127.0.0.1:64289 up in 183 ms
+15:34:34.865 w1 open /p/idle frame 184,122 1102x720 (default)
+15:34:35.052 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+15:34:35.131 w2 open /mwb?charts=4&cols=2&ind=4&sym=diff&secs=15&offset=0&wait=1&name=mw-4x4-stress frame 0,33 735x461 (requested)
+15:34:35.167 w2 placement requested 0,33 735x461 got 0,928 735x461 corrected 0,33 735x461 (requested)
+15:34:35.167 w2 placement exact 0,33 735x461 (pre-show)
+15:34:35.176 w3 open /mwb?charts=4&cols=2&ind=4&sym=diff&secs=15&offset=4&wait=1&name=mw-4x4-stress frame 735,33 735x461 (requested)
+15:34:35.210 w3 placement requested 735,33 735x461 got 0,928 735x461 corrected 735,33 735x461 (requested)
+15:34:35.210 w3 placement exact 735,33 735x461 (pre-show)
+15:34:35.217 w4 open /mwb?charts=4&cols=2&ind=4&sym=diff&secs=15&offset=8&wait=1&name=mw-4x4-stress frame 0,494 735x461 (requested)
+15:34:35.259 w4 placement requested 0,494 735x461 got 0,928 735x461 corrected 0,494 735x461 (requested)
+15:34:35.259 w4 placement exact 0,494 735x461 (pre-show)
+15:34:35.269 w5 open /mwb?charts=4&cols=2&ind=4&sym=diff&secs=15&offset=12&wait=1&name=mw-4x4-stress frame 735,494 735x461 (requested)
+15:34:35.307 w5 placement requested 735,494 735x461 got 0,928 735x461 corrected 735,494 735x461 (requested)
+15:34:35.308 w5 placement exact 735,494 735x461 (pre-show)
+15:34:53.607 w2 closed
+15:34:53.711 w3 closed
+15:34:53.757 w4 closed
+15:34:53.861 w5 closed
+15:34:57.214 w1 closed
+15:34:57.228 shutdown complete in 11 ms (exit 0, reason scenario)

@@ -1,0 +1,10 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "error": "System.NullReferenceException: Object reference not set to an instance of an object.\n   at Sts.Desktop.DesktopWindowManager.get_Windows() in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/DesktopWindowManager.cs:line 210\n   at Sts.Desktop.Scenario.\u003C\u003Ec__DisplayClass20_0.\u003CGate\u003Eb__5() in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 87\n   at Sts.Desktop.Scenario.Until[T](Func\u00601 f, Double secs, String what) in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 62\n   at Sts.Desktop.Scenario.Gate(CancellationToken ct) in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 87\n   at Sts.Desktop.Scenario.ExecuteAsync(CancellationToken ct) in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 27",
+  "steps": [],
+  "events": [],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

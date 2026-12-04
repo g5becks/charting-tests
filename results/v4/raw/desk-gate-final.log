@@ -1,0 +1,45 @@
+18:41:11.074 server http://127.0.0.1:50768 up in 165 ms
+18:41:11.079 w1 open /w/main frame 184,122 1102x720 (default)
+18:41:11.319 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+18:41:13.739 STEP main-window-streaming: PASS {"win":"w1","report":{"dpr":2,"w":1102,"h":692,"screenX":0,"screenY":956,"visible":"visible","focus":true,"rafHz":58.8235294117647,"canvases":56,"backingPixels":4796672,"charts":[{"n":5000,"close":275.26878840802317,"time":551007300,"shownClose":275.26878840802317,"shownTime":551007300000,"changed":true,"presentedMatch":true},{"n":5000,"close":245.55106451808575,"time":551007300,"shownClose":245.55106451808575,"shownTime":551007300000,"changed":true,"presentedMatch":true},{"n":5000,"close":460.8167340002913,"time":1337351400,"shownClose":460.8167340002913,"shownTime":1337351400000,"changed":true,"presentedMatch":true},{"n":5000,"close":216.83979768835385,"time":551007300,"shownClose":216.83979768835385,"shownTime":551007300000,"changed":true,"presentedMatch":true}],"jsHeap":null,"ws":"main","kind":"workspace","chartIds":["c1","c2","c3","c4"],"symbols":["AAPL","MSFT","NVDA","SPY"],"loadedSymbols":["AAPL","MSFT","NVDA","SPY"],"at":"2026-12-04T18:41:13.7301890Z"},"server":{"circuits":1,"connected":1,"liveCharts":4,"series":13,"subscribers":4,"proc":{"rssMB":295.2,"managedMB":63.7,"cpuS":1.34,"threads":42},"subsBySeries":{"NVDA/H1":1,"MSFT/M5":1,"AAPL/M5":1,"SPY/M5":1}}}
+18:41:13.741 w2 open /p/strategies frame 214,155 1102x738 (default)
+18:41:13.766 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)
+18:41:13.766 w2 placement exact 214,155 1102x738 (pre-show)
+18:41:13.871 STEP open-from-service: PASS {"win":"w2","ms":131,"thread":"threadpool"}
+18:41:13.873 w3 open /w/ws28b3cc frame 244,185 1102x738 (default)
+18:41:13.893 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)
+18:41:13.894 w3 placement exact 244,185 1102x738 (pre-show)
+18:41:16.005 STEP open-from-razor: PASS {"win":"w3","ws":"ws28b3cc","msToStreaming":2133,"server":{"circuits":3,"connected":3,"liveCharts":6,"series":13,"subscribers":6,"proc":{"rssMB":268.7,"managedMB":107.1,"cpuS":2.38,"threads":43},"subsBySeries":{"QQQ/M5":1,"NVDA/H1":1,"AMD/M5":1,"MSFT/M5":1,"AAPL/M5":1,"SPY/M5":1}}}
+18:41:16.007 w4 open /p/watchlist frame 274,215 1102x738 (default)
+18:41:16.046 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)
+18:41:16.046 w4 placement exact 274,215 1102x738 (pre-show)
+18:41:16.107 w5 open /p/positions frame 304,218 1102x738 (default)
+18:41:16.128 w5 placement requested 304,218 1102x738 got 0,928 1102x738 corrected 304,218 1102x738 (default)
+18:41:16.130 w5 placement exact 304,218 1102x738 (pre-show)
+18:41:16.209 STEP panels: PASS {"watchlist":"w4","positions":"w5","rows":12,"orders":3}
+18:41:16.829 STEP link-group-sync: PASS {"mainBefore":["AAPL","MSFT","NVDA","SPY"],"mainAfter":["TSLA","MSFT","TSLA","SPY"],"ws2After":["AMD","QQQ"]}
+18:41:16.844 w6 open /w/wsbfc1c7 frame 334,218 1102x738 (default)
+18:41:16.865 w6 placement requested 334,218 1102x738 got 0,928 1102x738 corrected 334,218 1102x738 (default)
+18:41:16.866 w6 placement exact 334,218 1102x738 (pre-show)
+18:41:20.482 STEP detach-chart: PASS {"win":"w6","msftSubscribersBefore":1,"msftSubscribersAfter":1,"mainCharts":3}
+18:41:23.508 STEP move-chart-between-windows: PASS {"ws2Report":{"dpr":2,"w":1102,"h":710,"screenX":0,"screenY":956,"visible":"visible","focus":false,"rafHz":58.8235294117647,"canvases":42,"backingPixels":3715872,"charts":[{"n":5001,"close":513.56556894328,"time":551007900,"shownClose":513.56556894328,"shownTime":551007900000,"changed":true,"presentedMatch":true},{"n":5002,"close":463.9399435891891,"time":551007900,"shownClose":463.9399435891891,"shownTime":551007900000,"changed":true,"presentedMatch":true},{"n":5000,"close":246.3866492510734,"time":551007900,"shownClose":246.3866492510734,"shownTime":551007900000,"changed":true,"presentedMatch":true}],"jsHeap":null,"ws":"ws28b3cc","kind":"workspace","chartIds":["c5","c6","c2"],"symbols":["TSLA","QQQ","MSFT"],"loadedSymbols":["TSLA","QQQ","MSFT"],"at":"2026-12-04T18:41:22.9635810Z"},"ws2Symbols":["TSLA","QQQ","MSFT"],"msftSubscribers":1,"detachedWsCharts":0}
+18:41:23.763 w6 closed
+18:41:23.865 w3 closed
+18:41:29.223 STEP close-one-window: PASS {"circuitClosedMs":100,"liveChartsBefore":6,"liveChartsAfter":3,"mainStillStreaming":"5/5","serverBefore":{"circuits":5,"connected":5,"liveCharts":6,"series":14,"subscribers":6,"proc":{"rssMB":266.5,"managedMB":94.3,"cpuS":4.11,"threads":38},"subsBySeries":{"QQQ/M5":1,"MSFT/M5":1,"TSLA/M5":2,"SPY/M5":1,"TSLA/H1":1}},"serverAfter":{"circuits":4,"connected":4,"liveCharts":3,"series":14,"subscribers":3,"proc":{"rssMB":271.6,"managedMB":95.3,"cpuS":4.52,"threads":36},"subsBySeries":{"TSLA/M5":1,"SPY/M5":1,"TSLA/H1":1}}}
+18:41:29.224 w7 open /w/ws28b3cc frame 244,185 1102x738 (same-display)
+18:41:29.252 w7 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (same-display)
+18:41:29.252 w7 placement exact 244,185 1102x738 (pre-show)
+18:41:31.390 STEP reopen-closed-workspace: PASS {"frameAtClose":"244,185 1102x738","frameReopened":"244,185 1102x738","symbols":["TSLA","QQQ","MSFT"],"msToStreaming":2166}
+18:41:31.393 w7 rescued from -860,33 900x600 to 244,185 1102x738
+18:41:31.394 STEP offscreen-rescue: PASS {"forcedTo":"-860,33 900x600","rescued":1,"now":"244,185 1102x738","displays":[{"Index":0,"Key":"0,0,1470x956@2","Primary":true,"Bounds":{"X":0,"Y":0,"W":1470,"H":956},"WorkArea":{"X":0,"Y":33,"W":1470,"H":923},"Scale":2}]}
+18:41:31.396 STEP move-to-display: PASS {"displays":1,"frame":"244,185 1102x738","saved":{"DisplayKey":"0,0,1470x956@2","DisplayIndex":0,"DisplayBounds":{"X":0,"Y":0,"W":1470,"H":956},"Relative":{"X":244,"Y":185,"W":1102,"H":738},"State":"Normal"}}
+18:41:35.399 STEP minimise-restore: PASS {"whileMinimised":{"dpr":2,"w":1102,"h":710,"screenX":0,"screenY":956,"visible":"hidden","focus":false,"rafHz":58.8235294117647,"canvases":42,"backingPixels":3715872,"charts":[{"n":5002,"close":514.4463555501351,"time":551009100,"shownClose":514.4463555501351,"shownTime":551009100000,"changed":true,"presentedMatch":true},{"n":5002,"close":462.1056400556187,"time":551009100,"shownClose":462.1056400556187,"shownTime":551009100000,"changed":true,"presentedMatch":true},{"n":5002,"close":246.25774496844096,"time":551009100,"shownClose":246.25774496844096,"shownTime":551009100000,"changed":true,"presentedMatch":true}],"jsHeap":null,"ws":"ws28b3cc","kind":"workspace","chartIds":["c5","c6","c2"],"symbols":["TSLA","QQQ","MSFT"],"loadedSymbols":["TSLA","QQQ","MSFT"],"at":"2026-12-04T18:41:35.3189290Z"},"mainStreaming":true}
+18:41:35.400 w1 blocked navigation https://example.com/
+18:41:36.902 STEP navigation-guard: PASS {"blocked":1,"mainStillStreaming":true}
+18:41:37.156 w1 closed
+18:41:41.409 STEP close-main-window-others-survive: PASS {"closed":"w1","remaining":4,"reopenedStreaming":"4/4"}
+18:41:41.925 w7 closed
+18:41:41.928 w5 closed
+18:41:41.932 w4 closed
+18:41:41.936 w2 closed
+18:41:41.949 shutdown complete in 9 ms (exit 0, reason scenario)

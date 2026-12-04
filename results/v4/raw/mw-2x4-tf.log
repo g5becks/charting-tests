@@ -1,0 +1,13 @@
+15:33:37.512 server http://127.0.0.1:64134 up in 1064 ms
+15:33:37.525 w1 open /p/idle frame 184,122 1102x720 (default)
+15:33:37.810 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+15:33:37.923 w2 open /mwb?charts=4&cols=2&ind=4&sym=tf&secs=20&offset=0&wait=1&name=mw-2x4-tf frame 0,33 735x923 (requested)
+15:33:37.981 w2 placement requested 0,33 735x923 got 0,928 735x923 corrected 0,33 735x923 (requested)
+15:33:37.982 w2 placement exact 0,33 735x923 (pre-show)
+15:33:37.996 w3 open /mwb?charts=4&cols=2&ind=4&sym=tf&secs=20&offset=4&wait=1&name=mw-2x4-tf frame 735,33 735x923 (requested)
+15:33:38.045 w3 placement requested 735,33 735x923 got 0,928 735x923 corrected 735,33 735x923 (requested)
+15:33:38.046 w3 placement exact 735,33 735x923 (pre-show)
+15:34:01.298 w2 closed
+15:34:01.397 w3 closed
+15:34:04.752 w1 closed
+15:34:04.777 shutdown complete in 20 ms (exit 0, reason scenario)

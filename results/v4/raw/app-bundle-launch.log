@@ -1,0 +1,5 @@
+15:56:37.985 server http://127.0.0.1:56251 up in 267 ms
+15:56:37.994 w1 open /w/main frame 184,122 1102x720 (default)
+15:56:38.331 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+15:56:44.903 w1 closed
+15:56:44.924 shutdown complete in 9 ms (exit 0, reason scenario)

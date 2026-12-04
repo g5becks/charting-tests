@@ -1,0 +1,380 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "soakSamples": [
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 14,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 247.4,
+        "managedMB": 90.1,
+        "cpuS": 4.88,
+        "threads": 36
+      },
+      "subsBySeries": {
+        "SPY/M5": 1,
+        "AAPL/M5": 2,
+        "MSFT/M5": 1,
+        "AAPL/H1": 1,
+        "QQQ/M5": 1
+      },
+      "min": 0.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 15,
+      "subscribers": 4,
+      "proc": {
+        "rssMB": 262.9,
+        "managedMB": 95,
+        "cpuS": 7.93,
+        "threads": 33
+      },
+      "subsBySeries": {
+        "NVDA/H1": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "QQQ/M5": 1
+      },
+      "min": 1.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 17,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 272.2,
+        "managedMB": 110.4,
+        "cpuS": 10.49,
+        "threads": 32
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 2.51,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 175.4,
+        "managedMB": 115.9,
+        "cpuS": 13.08,
+        "threads": 33
+      },
+      "subsBySeries": {
+        "AAPL/M5": 2,
+        "QQQ/M5": 1,
+        "AAPL/H1": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 3.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 203.8,
+        "managedMB": 121.5,
+        "cpuS": 15.87,
+        "threads": 31
+      },
+      "subsBySeries": {
+        "NVDA/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "NVDA/H1": 1,
+        "MSFT/M5": 1
+      },
+      "min": 4.51,
+      "hz": 1,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 248.6,
+        "managedMB": 121.2,
+        "cpuS": 19.26,
+        "threads": 33
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "AMZN/H1": 1,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 5.5,
+      "hz": 1,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 196.6,
+        "managedMB": 123.5,
+        "cpuS": 22.18,
+        "threads": 30
+      },
+      "subsBySeries": {
+        "AAPL/M5": 2,
+        "QQQ/M5": 1,
+        "AAPL/H1": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 6.51,
+      "hz": 0.2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 209.2,
+        "managedMB": 133,
+        "cpuS": 24.13,
+        "threads": 31
+      },
+      "subsBySeries": {
+        "NVDA/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "NVDA/H1": 1,
+        "MSFT/M5": 1
+      },
+      "min": 7.5,
+      "hz": 0.2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 217.1,
+        "managedMB": 136,
+        "cpuS": 26.62,
+        "threads": 30
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "AMZN/H1": 1,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 8.51,
+      "hz": 2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 220.6,
+        "managedMB": 131.4,
+        "cpuS": 28.44,
+        "threads": 33
+      },
+      "subsBySeries": {
+        "AAPL/M5": 2,
+        "QQQ/M5": 1,
+        "AAPL/H1": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 9.5,
+      "hz": 2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 181.8,
+        "managedMB": 143.3,
+        "cpuS": 31.12,
+        "threads": 31
+      },
+      "subsBySeries": {
+        "NVDA/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "NVDA/H1": 1,
+        "MSFT/M5": 1
+      },
+      "min": 10.51,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 165.4,
+        "managedMB": 145.5,
+        "cpuS": 33.67,
+        "threads": 29
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "AMZN/H1": 1,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 11.51,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    }
+  ],
+  "ok": true,
+  "steps": [
+    {
+      "step": "soak-end-streaming",
+      "pass": true,
+      "t": 728.54,
+      "data": {
+        "minutes": 12,
+        "samples": 12,
+        "churn": 2,
+        "badPresentedSamples": 0,
+        "final": {
+          "circuits": 4,
+          "connected": 4,
+          "liveCharts": 6,
+          "series": 18,
+          "subscribers": 6,
+          "proc": {
+            "rssMB": 180.5,
+            "managedMB": 145.6,
+            "cpuS": 35.28,
+            "threads": 34
+          },
+          "subsBySeries": {
+            "AMZN/M5": 2,
+            "AMZN/H1": 1,
+            "QQQ/M5": 1,
+            "SPY/M5": 1,
+            "MSFT/M5": 1
+          }
+        }
+      }
+    }
+  ],
+  "events": [
+    "17:26:44.158 w1 open /w/main frame 184,122 1102x720 (default)",
+    "17:26:44.326 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "17:26:47.248 w2 open /w/ws4910d7 frame 214,155 1102x738 (default)",
+    "17:26:47.274 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)",
+    "17:26:47.274 w2 placement exact 214,155 1102x738 (pre-show)",
+    "17:26:47.279 w3 open /p/watchlist frame 244,185 1102x738 (default)",
+    "17:26:47.303 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)",
+    "17:26:47.303 w3 placement exact 244,185 1102x738 (pre-show)",
+    "17:26:47.307 w4 open /p/positions frame 274,215 1102x738 (default)",
+    "17:26:47.329 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)",
+    "17:26:47.330 w4 placement exact 274,215 1102x738 (pre-show)",
+    "17:31:50.227 w2 closed",
+    "17:31:53.076 w5 open /w/ws4910d7 frame 214,155 1102x738 (same-display)",
+    "17:31:53.113 w5 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)",
+    "17:31:53.114 w5 placement exact 214,155 1102x738 (pre-show)",
+    "17:36:49.828 w5 closed",
+    "17:36:52.677 w6 open /w/ws4910d7 frame 214,155 1102x738 (same-display)",
+    "17:36:52.701 w6 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)",
+    "17:36:52.701 w6 placement exact 214,155 1102x738 (pre-show)"
+  ],
+  "circuitTimeline": [
+    "17:26:44.987 9VgOKwEF opened",
+    "17:26:44.987 9VgOKwEF up",
+    "17:26:47.397 fBPawsR7 opened",
+    "17:26:47.397 fBPawsR7 up",
+    "17:26:47.399 f36xMLs0 opened",
+    "17:26:47.400 f36xMLs0 up",
+    "17:26:47.399 IEhOqyVQ opened",
+    "17:26:47.400 IEhOqyVQ up",
+    "17:31:49.982 fBPawsR7 down",
+    "17:31:49.983 fBPawsR7 closed",
+    "17:31:53.167 9prfrzla opened",
+    "17:31:53.167 9prfrzla up",
+    "17:36:49.588 9prfrzla down",
+    "17:36:49.588 9prfrzla closed",
+    "17:36:52.753 dDZrL3HY opened",
+    "17:36:52.753 dDZrL3HY up"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

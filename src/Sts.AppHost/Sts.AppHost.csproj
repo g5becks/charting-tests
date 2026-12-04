@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <RootNamespace>Sts.AppHost</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\Sts.Workspace\Sts.Workspace.csproj" />
+    <ProjectReference Include="..\Sts.Engine\Sts.Engine.csproj" />
+  </ItemGroup>
+</Project>

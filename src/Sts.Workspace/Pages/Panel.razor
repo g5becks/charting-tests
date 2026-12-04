@@ -1,0 +1,114 @@
+@page "/p/{Kind}"
+@implements IDisposable
+@inject IServiceProvider Services
+@inject WorkspaceStore Store
+@inject IWindowHost WindowHost
+@inject UiProbe Probe
+@using System.Text.Json.Nodes
+@* Dedicated windows: watchlist, screener, positions, strategy monitor, window manager. They read the single engine through
+   IMarketView; clicking a symbol drives link group A in every window. *@
+<div class="ws-root dark ws-panel">
+    <header class="ws-bar"><b>@Kind</b><span class="ws-muted">@Win · @(market is null ? "no engine" : "engine")</span></header>
+    <div class="ws-panel-body">
+    @switch (Kind)
+    {
+        case "watchlist":
+        case "screener":
+            <table class="ws-table">
+                <thead><tr><th>Symbol</th><th>Last</th><th>Chg %</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var q in Kind == "screener" ? quotes.OrderByDescending(q => q.ChangePct) : quotes.AsEnumerable())
+                {
+                    <tr @onclick="() => Store.PublishLink(linkGroup, q.Symbol, null)" class="ws-click">
+                        <td>@q.Symbol</td><td>@q.Last.ToString("F2")</td><td class="@(q.ChangePct >= 0 ? "up" : "down")">@q.ChangePct.ToString("F2")</td><td class="ws-muted">→ link @linkGroup</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            break;
+        case "positions":
+            <table class="ws-table">
+                <thead><tr><th>Symbol</th><th>Net</th><th>Avg</th><th>Last</th><th>P/L</th></tr></thead>
+                <tbody>
+                @foreach (var p in positions)
+                {
+                    <tr><td>@p.sym</td><td>@p.net</td><td>@p.avg.ToString("F2")</td><td>@p.last.ToString("F2")</td><td class="@(p.pl >= 0 ? "up" : "down")">@p.pl.ToString("F2")</td></tr>
+                }
+                </tbody>
+            </table>
+            <h4>Recent orders (engine, idempotent ids)</h4>
+            <table class="ws-table"><tbody>
+                @foreach (var o in orders.Take(20)) { <tr><td>@o.Id</td><td>@o.Side</td><td>@o.Price.ToString("F2")</td></tr> }
+            </tbody></table>
+            break;
+        case "strategies":
+            <table class="ws-table"><tbody>
+                @foreach (var kv in status) { <tr><td>@kv.Key</td><td>@kv.Value</td></tr> }
+            </tbody></table>
+            break;
+        case "windows":
+            <h4>Displays</h4>
+            <table class="ws-table"><tbody>
+                @foreach (var d in WindowHost.Displays) { <tr><td>#@d.Index @(d.Primary ? "(primary)" : "")</td><td>@d.Bounds</td><td>work @d.WorkArea</td><td>@d.Scale×</td></tr> }
+            </tbody></table>
+            <h4>Open windows</h4>
+            <table class="ws-table"><tbody>
+                @foreach (var w in WindowHost.Windows)
+                {
+                    <tr><td>@w.Id</td><td>@w.Title</td><td>@w.Frame</td><td>display @w.Display</td><td>@w.State</td>
+                        <td><BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => WindowHost.FocusAsync(w.Id)">Focus</BbButton>
+                            @foreach (var d in WindowHost.Displays) { <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => WindowHost.MoveToDisplayAsync(w.Id, d.Index)">→ #@d.Index</BbButton> }
+                            <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => WindowHost.CloseAsync(w.Id)">Close</BbButton></td></tr>
+                }
+            </tbody></table>
+            <h4>Workspaces</h4>
+            <table class="ws-table"><tbody>
+                @foreach (var ws in Store.All)
+                {
+                    var open = WindowHost.Windows.Any(w => w.Key == ws.Id);
+                    <tr><td>@ws.Name</td><td>@ws.Charts.Count charts</td><td>@(open ? "open" : "closed")</td>
+                        <td>@if (!open) { <BbButton Size="ButtonSize.Small" Variant="ButtonVariant.Ghost" OnClick="() => Reopen(ws)">Reopen</BbButton> }</td></tr>
+                }
+            </tbody></table>
+            break;
+    }
+    </div>
+</div>
+@code {
+    [Parameter] public string Kind { get; set; } = "watchlist";
+    [SupplyParameterFromQuery(Name = "win")] public string? Win { get; set; }
+    IMarketView? market; List<Quote> quotes = []; IReadOnlyList<OrderRow> orders = []; IReadOnlyDictionary<string, double> status = new Dictionary<string, double>();
+    List<(string sym, int net, double avg, double last, double pl)> positions = [];
+    string linkGroup = "A"; readonly CancellationTokenSource cts = new();
+
+    protected override void OnInitialized()
+    {
+        market = Services.GetService(typeof(IMarketView)) as IMarketView;
+        WindowHost.Changed += Refresh;
+        Refresh(); _ = Loop();
+    }
+    Task Reopen(WorkspaceDoc ws) => WindowHost.OpenAsync(new WindowRequest("/w/" + ws.Id, ws.Name, Key: ws.Id));
+    void Refresh() => _ = InvokeAsync(() => { Poll(); StateHasChanged(); });
+    async Task Loop()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try { while (await t.WaitForNextTickAsync(cts.Token)) { await InvokeAsync(() => { Poll(); StateHasChanged(); }); } } catch (OperationCanceledException) { } catch (ObjectDisposedException) { }
+    }
+    void Poll()
+    {
+        if (market is null) return;
+        if (Kind is "watchlist" or "screener" or "positions") quotes = market.Watchlist.Select(market.GetQuote).ToList();
+        if (Kind is "positions")
+        {
+            orders = market.RecentOrders(500);
+            positions = orders.GroupBy(o => o.Symbol).Select(g =>
+            {
+                int net = g.Sum(o => o.Side.StartsWith("b", StringComparison.OrdinalIgnoreCase) ? 1 : -1); double avg = g.Average(o => o.Price);
+                double last = quotes.FirstOrDefault(q => q.Symbol == g.Key).Last; return (g.Key, net, avg, last, net * (last - avg));
+            }).OrderBy(p => p.Key).ToList();
+        }
+        if (Kind is "strategies") status = market.Status();
+        if (Win is not null) Probe.Report(Win, new JsonObject { ["kind"] = "panel", ["panel"] = Kind, ["rows"] = Kind == "strategies" ? status.Count : quotes.Count, ["orders"] = orders.Count });
+    }
+    public void Dispose() { cts.Cancel(); WindowHost.Changed -= Refresh; if (Win is not null) Probe.Forget(Win); }
+}

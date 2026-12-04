@@ -70,6 +70,13 @@ export class KlineAdapter {
           const added = await self.host.pageBefore(Math.max(2000, (self.host.lastView?.to - self.host.lastView?.from) * 4 || 2000));
           for (const i of self.inds) i.cache.full = true;
           callback(self._rows(0, added), { forward: self.store.start > 0, backward: false });
+          // KLineChart never evicts: past maxRetained bars, re-centre the window on what the user is looking at
+          if (self.store.n > (self.opts.maxRetained || 20000)) {
+            const v = self.host.lastView, mid = v ? Math.round((v.from + v.to) / 2) : 0;
+            const t = self.store.at(0, Math.max(0, Math.min(self.store.n - 1, mid)));
+            self.recenters = (self.recenters || 0) + 1;
+            setTimeout(() => self.host.dotnet.invokeMethodAsync('RecenterAt', t).catch(() => { }), 0);
+          }
           return;
         }
         callback([], { forward: false, backward: false });

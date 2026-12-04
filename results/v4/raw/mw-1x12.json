@@ -1,0 +1,162 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "config": {
+    "windows": 1,
+    "chartsPerWindow": 12,
+    "cols": 4,
+    "ind": 4,
+    "sym": "diff",
+    "secs": 20,
+    "w": 0,
+    "h": 0
+  },
+  "opened": [
+    {
+      "win": "w2",
+      "at": 25,
+      "proc": {
+        "rssMB": 241.7,
+        "managedMB": 36.1,
+        "cpuS": 0.4,
+        "threads": 37
+      }
+    }
+  ],
+  "allReadyMs": 532,
+  "serverReady": {
+    "circuits": 2,
+    "connected": 2,
+    "liveCharts": 12,
+    "series": 12,
+    "subscribers": 12,
+    "proc": {
+      "rssMB": 323.3,
+      "managedMB": 86.2,
+      "cpuS": 1.41,
+      "threads": 44
+    },
+    "subsBySeries": {
+      "AAPL/M5": 1,
+      "TSLA/M5": 1,
+      "NFLX/M5": 1,
+      "QQQ/M5": 1,
+      "JPM/M5": 1,
+      "AMD/M5": 1,
+      "META/M5": 1,
+      "NVDA/M5": 1,
+      "MSFT/M5": 1,
+      "GOOGL/M5": 1,
+      "SPY/M5": 1,
+      "AMZN/M5": 1
+    }
+  },
+  "goEpochMs": 1796398037317,
+  "serverCpuPct": 3.966070179116965,
+  "serverAllocMBps": 3.9454370721018943,
+  "doneEpochMs": 1796398057410,
+  "serverEnd": {
+    "circuits": 2,
+    "connected": 2,
+    "liveCharts": 12,
+    "series": 12,
+    "subscribers": 12,
+    "proc": {
+      "rssMB": 274.1,
+      "managedMB": 122.5,
+      "cpuS": 2.75,
+      "threads": 27
+    },
+    "subsBySeries": {
+      "AAPL/M5": 1,
+      "TSLA/M5": 1,
+      "NFLX/M5": 1,
+      "QQQ/M5": 1,
+      "JPM/M5": 1,
+      "AMD/M5": 1,
+      "META/M5": 1,
+      "NVDA/M5": 1,
+      "MSFT/M5": 1,
+      "GOOGL/M5": 1,
+      "SPY/M5": 1,
+      "AMZN/M5": 1
+    }
+  },
+  "windowsFinal": [
+    {
+      "Id": "w1",
+      "Route": "/p/idle",
+      "Title": "STS",
+      "Key": "start",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:27:14.598741Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/mwb?charts=12\u0026cols=4\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-1x12",
+      "Title": "mw0",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 33,
+        "W": 1470,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Maximized",
+      "Opened": "2026-12-04T15:27:14.781684Z"
+    }
+  ],
+  "release": {
+    "ok": true,
+    "ms": 102,
+    "server": {
+      "circuits": 1,
+      "connected": 1,
+      "liveCharts": 0,
+      "series": 12,
+      "subscribers": 0,
+      "proc": {
+        "rssMB": 281,
+        "managedMB": 116.8,
+        "cpuS": 2.77,
+        "threads": 28
+      },
+      "subsBySeries": {}
+    }
+  },
+  "afterClose": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 0,
+    "series": 12,
+    "subscribers": 0,
+    "proc": {
+      "rssMB": 283.9,
+      "managedMB": 117.1,
+      "cpuS": 2.95,
+      "threads": 29
+    },
+    "subsBySeries": {}
+  },
+  "ok": true,
+  "steps": [],
+  "events": [
+    "15:27:14.599 w1 open /p/idle frame 184,122 1102x720 (default)",
+    "15:27:14.733 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:27:14.781 w2 open /mwb?charts=12\u0026cols=4\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-1x12 frame 0,33 1470x923 (requested)",
+    "15:27:14.804 w2 placement requested 0,33 1470x923 got 0,928 1470x923 corrected 0,33 1470x923 (requested)",
+    "15:27:14.804 w2 placement exact 0,33 1470x923 (pre-show)",
+    "15:27:37.670 w2 closed"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

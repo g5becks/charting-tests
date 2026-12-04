@@ -1,0 +1,13 @@
+     0 RENDERED main shared=154c76 scoped=57630b thread=1
+  2355 OPEN ui-thread-child thread=1
+  2421 RENDERED ui-thread-child shared=154c76 scoped=063da3 thread=1
+  3009 ALIVE main ticks=3
+  5392 OPEN bg-thread-child thread=8
+  5393 bg-thread-child EXC InvalidOperationException: Photino windows must be created on the dispatcher thread.
+  5426 ALIVE ui-thread-child ticks=3
+  6013 ALIVE main ticks=6
+  8433 ALIVE ui-thread-child ticks=6
+  9016 ALIVE main ticks=9
+  9395 CLOSING main window
+ 11437 ALIVE ui-thread-child ticks=9
+ 12023 ALIVE main ticks=12

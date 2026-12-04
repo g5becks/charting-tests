@@ -1,0 +1,13 @@
+15:43:37.030 server http://127.0.0.1:49290 up in 266 ms
+15:43:37.039 w1 open /p/idle frame 184,122 1102x720 (default)
+15:43:37.280 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+15:43:37.381 w2 open /mwb?charts=4&cols=2&ind=4&sym=diff&secs=30&offset=0&wait=1&name=mw-1x4-ops frame 0,33 1470x923 (requested)
+15:43:37.431 w2 placement requested 0,33 1470x923 got 0,928 1470x923 corrected 0,33 1470x923 (requested)
+15:43:37.432 w2 placement exact 0,33 1470x923 (pre-show)
+15:43:51.299 w3 open /w/main frame 244,185 1102x738 (default)
+15:43:51.327 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)
+15:43:51.327 w3 placement exact 244,185 1102x738 (pre-show)
+15:43:53.711 w3 closed
+15:44:10.584 w2 closed
+15:44:13.944 w1 closed
+15:44:13.961 shutdown complete in 10 ms (exit 0, reason scenario)

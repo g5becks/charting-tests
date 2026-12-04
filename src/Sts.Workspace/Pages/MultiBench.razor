@@ -1,0 +1,87 @@
+@page "/mwb"
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IHostInfo HostInfo
+@inject UiProbe Probe
+@using System.Diagnostics
+@using System.Text.Json.Nodes
+@* Multi-window/multi-chart benchmark page: N engine-fed KLineCharts filling this window. Query: charts, cols, ind,
+   sym (same|tf|diff), secs, name, win, wait (start only when the probe sends "go"). *@
+<div class="mwb-grid" style="grid-template-columns:repeat(@cols,1fr);grid-template-rows:repeat(@rows,1fr)">
+    @for (int k = 0; k < charts; k++)
+    {
+        var i = k;
+        <div style="position:relative;min-width:0;min-height:0">
+            <StsChart @ref="refs[i]" Library="kline" Symbol="@SymbolOf(i)" Timeframe="@TfOf(i)" HistoryBars="20000" Window="5000" VisibleBars="150" Measure="true"
+                      StudyFactory="() => StudyCatalog.BenchSet(ind)" OnReady="c => OnReady()" Style="position:absolute;inset:0" Dark="true" />
+        </div>
+    }
+</div>
+@code {
+    [SupplyParameterFromQuery] public int? Charts { get; set; }
+    [SupplyParameterFromQuery] public int? Cols { get; set; }
+    [SupplyParameterFromQuery] public int? Ind { get; set; }
+    [SupplyParameterFromQuery] public string? Sym { get; set; }
+    [SupplyParameterFromQuery] public int? Secs { get; set; }
+    [SupplyParameterFromQuery] public int? Offset { get; set; }
+    [SupplyParameterFromQuery] public int? Wait { get; set; }
+    [SupplyParameterFromQuery(Name = "name")] public string? RunName { get; set; }
+    [SupplyParameterFromQuery(Name = "win")] public string? Win { get; set; }
+    int charts = 4, cols = 2, rows = 2, ind = 4, secs = 20, off; string sym = "diff";
+    StsChart?[] refs = []; int ready; IJSObjectReference? mod; readonly CancellationTokenSource cts = new();
+    readonly Stopwatch page = Stopwatch.StartNew(); TaskCompletionSource allReady = new(TaskCreationOptions.RunContinuationsAsynchronously), go = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    string SymbolOf(int i) => sym == "diff" ? MarketData.Symbols[(off + i) % MarketData.Symbols.Length] : "AAPL";
+    Timeframe TfOf(int i) => sym == "tf" ? (Timeframe)(i % 3) : Timeframe.M5;
+
+    protected override void OnInitialized()
+    {
+        charts = Math.Clamp(Charts ?? 4, 1, 16); cols = Math.Clamp(Cols ?? (int)Math.Ceiling(Math.Sqrt(charts)), 1, charts); rows = (charts + cols - 1) / cols;
+        ind = Ind ?? 4; secs = Secs ?? 20; sym = Sym ?? "diff"; off = Offset ?? 0; refs = new StsChart?[charts];
+        Probe.Command += OnCommand;
+        if ((Wait ?? 0) == 0) go.TrySetResult();
+    }
+    IJSObjectReference? bench;
+    void OnCommand(string win, string cmd, string arg)
+    {
+        if (win != Win) return;
+        if (cmd == "go") { go.TrySetResult(); return; }
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                var h = refs[0]?.Host; var ms = int.TryParse(arg, out var x) ? x : 2000;
+                var r = await mod!.InvokeAsync<JsonObject>("interactFor", h, cmd, ms);
+                r["cmd"] = cmd; Probe.Report(Win + ":op", r);
+            }
+            catch (Exception ex) { Probe.Report(Win + ":op", new JsonObject { ["cmd"] = cmd, ["error"] = ex.Message }); }
+        });
+    }
+    void OnReady() { if (++ready == charts) allReady.TrySetResult(); }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        var R = new JsonObject { ["win"] = Win, ["charts"] = charts, ["cols"] = cols, ["ind"] = ind, ["sym"] = sym, ["secs"] = secs };
+        try
+        {
+            mod = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Sts.Workspace/sts-ws.js");
+            await allReady.Task.WaitAsync(TimeSpan.FromSeconds(120), cts.Token);
+            R["readyMs"] = page.Elapsed.TotalMilliseconds;
+            if (Win is not null) Probe.Report(Win, new JsonObject { ["kind"] = "mwb", ["state"] = "ready", ["readyMs"] = page.Elapsed.TotalMilliseconds });
+            await go.Task.WaitAsync(TimeSpan.FromSeconds(300), cts.Token);
+            var hosts = refs.Select(r => r?.Host).ToArray();
+            var cpu0 = Process.GetCurrentProcess().TotalProcessorTime;
+            await mod.InvokeVoidAsync("mwStart", cts.Token, new object?[] { hosts });
+            await Task.Delay(secs * 1000, cts.Token);
+            R["result"] = await mod.InvokeAsync<JsonObject>("mwStop", cts.Token);
+            R["frames"] = new JsonArray(refs.Select(r => (JsonNode)(r?.Feed.Stats.FramesSent ?? 0)).ToArray());
+            R["ok"] = true;
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) { R["error"] = ex.Message; }
+        await HostInfo.WriteResultAsync((RunName ?? "mwb") + "_" + (Win ?? "w"), R.ToJsonString());
+        if (Win is not null) Probe.Report(Win, new JsonObject { ["kind"] = "mwb", ["state"] = R["error"] is null ? "done" : "error", ["error"] = R["error"]?.ToString() });
+        try { await mod!.InvokeVoidAsync("setTitle", R["error"] is null ? "MW_DONE" : "MW_ERROR"); } catch { }
+    }
+    public async ValueTask DisposeAsync() { Probe.Command -= OnCommand; cts.Cancel(); try { if (mod is not null) await mod.DisposeAsync(); } catch { } }
+}

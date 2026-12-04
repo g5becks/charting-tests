@@ -1,0 +1,12 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "error": "System.InvalidOperationException: Failed to schedule the callback on the dispatcher thread.\n   at Photino.NET.PhotinoDispatcher.Invoke[TResult](Func\u00601 callback)\n   at Sts.Desktop.DesktopWindowManager.get_Windows() in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/DesktopWindowManager.cs:line 211\n   at Sts.Desktop.Scenario.\u003C\u003Ec__DisplayClass20_0.\u003CGate\u003Eb__5() in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 88\n   at Sts.Desktop.Scenario.Until[T](Func\u00601 f, Double secs, String what) in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 63\n   at Sts.Desktop.Scenario.Gate(CancellationToken ct) in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 88\n   at Sts.Desktop.Scenario.ExecuteAsync(CancellationToken ct) in /Users/takinprofit/Dev/charts_test/src/Sts.Desktop/Scenario.cs:line 28",
+  "steps": [],
+  "events": [
+    "15:19:20.614 w1 open /w/main frame 184,122 1102x720 (default)"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

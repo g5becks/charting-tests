@@ -1,0 +1,21 @@
+15:23:26.335 server http://127.0.0.1:61910 up in 142 ms
+15:23:26.343 w1 open /w/main frame 184,122 1102x720 (saved-unverified)
+15:23:26.471 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (saved-unverified)
+15:23:26.473 w2 open /p/strategies frame 214,155 1102x738 (same-display)
+15:23:26.499 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+15:23:26.500 w2 placement exact 214,155 1102x738 (pre-show)
+15:23:26.502 w3 open /p/watchlist frame 274,215 1102x738 (same-display)
+15:23:26.523 w3 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (same-display)
+15:23:26.524 w3 placement exact 274,215 1102x738 (pre-show)
+15:23:26.528 w4 open /p/positions frame 304,218 1102x738 (same-display)
+15:23:26.549 w4 placement requested 304,218 1102x738 got 0,928 1102x738 corrected 304,218 1102x738 (same-display)
+15:23:26.549 w4 placement exact 304,218 1102x738 (pre-show)
+15:23:26.551 w5 open /w/ws81df14 frame 244,185 1102x738 (same-display)
+15:23:26.571 w5 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (same-display)
+15:23:26.572 w5 placement exact 244,185 1102x738 (pre-show)
+15:23:32.899 w5 closed
+15:23:32.914 w4 closed
+15:23:32.916 w3 closed
+15:23:32.917 w2 closed
+15:23:32.919 w1 closed
+15:23:32.927 shutdown complete in 6 ms (exit 0, reason scenario)

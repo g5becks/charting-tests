@@ -1,0 +1,701 @@
+{
+ "fixed": {
+  "managedThirdsMB": [
+   136,
+   209,
+   161
+  ],
+  "rssThirdsMB": [
+   229,
+   193,
+   184
+  ],
+  "webcontentThirdsMB": [
+   1172,
+   665,
+   685
+  ],
+  "gc": {
+   "gen0": 104,
+   "gen1": 15,
+   "gen2": 5,
+   "pauseMs": 294.566,
+   "heapStart": 107.3544921875,
+   "heapEnd": 177.94261932373047,
+   "fragEnd": 28.56397247314453
+  },
+  "strategyLagP99": {
+   "med": 2.1546000000089407,
+   "max": 27.470100000035018
+  },
+  "tickLagP99": {
+   "med": 2.7169999999459833,
+   "max": 33.508100000210106
+  },
+  "cpuAvgPct": 4.4,
+  "maxManaged": 256.9,
+  "minManaged": 91.3
+ },
+ "samples": [
+  {
+   "min": 0.5,
+   "hz": 5,
+   "rssMB": 261.3,
+   "managedMB": 91.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 1.5,
+   "hz": 5,
+   "rssMB": 211.2,
+   "managedMB": 95.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 4,
+   "ok": true
+  },
+  {
+   "min": 2.51,
+   "hz": 5,
+   "rssMB": 214,
+   "managedMB": 109.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 3.5,
+   "hz": 5,
+   "rssMB": 191.6,
+   "managedMB": 114.6,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 4.51,
+   "hz": 1,
+   "rssMB": 209.4,
+   "managedMB": 120.8,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 5.5,
+   "hz": 1,
+   "rssMB": 251.3,
+   "managedMB": 120.2,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 6.51,
+   "hz": 0.2,
+   "rssMB": 255.6,
+   "managedMB": 123.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 7.5,
+   "hz": 0.2,
+   "rssMB": 261.9,
+   "managedMB": 134.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 8.5,
+   "hz": 2,
+   "rssMB": 198.4,
+   "managedMB": 137.8,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 9.5,
+   "hz": 2,
+   "rssMB": 198.3,
+   "managedMB": 132.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 10.5,
+   "hz": 5,
+   "rssMB": 238.7,
+   "managedMB": 136.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 11.5,
+   "hz": 5,
+   "rssMB": 244.9,
+   "managedMB": 145.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 12.51,
+   "hz": 5,
+   "rssMB": 249.5,
+   "managedMB": 148.7,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 13.5,
+   "hz": 5,
+   "rssMB": 253.3,
+   "managedMB": 152,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 14.5,
+   "hz": 1,
+   "rssMB": 256.5,
+   "managedMB": 151.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 15.5,
+   "hz": 1,
+   "rssMB": 267.2,
+   "managedMB": 158.2,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 16.5,
+   "hz": 0.2,
+   "rssMB": 270,
+   "managedMB": 160.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 17.51,
+   "hz": 0.2,
+   "rssMB": 205.5,
+   "managedMB": 160.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 18.5,
+   "hz": 2,
+   "rssMB": 168.5,
+   "managedMB": 164.4,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 19.5,
+   "hz": 2,
+   "rssMB": 174.4,
+   "managedMB": 169.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 20.5,
+   "hz": 5,
+   "rssMB": 208.8,
+   "managedMB": 174.8,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 21.5,
+   "hz": 5,
+   "rssMB": 162,
+   "managedMB": 177.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 22.51,
+   "hz": 5,
+   "rssMB": 182.3,
+   "managedMB": 180.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 23.5,
+   "hz": 5,
+   "rssMB": 185.9,
+   "managedMB": 183.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 24.5,
+   "hz": 1,
+   "rssMB": 184.7,
+   "managedMB": 191.4,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 25.51,
+   "hz": 1,
+   "rssMB": 230.4,
+   "managedMB": 191.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 26.5,
+   "hz": 0.2,
+   "rssMB": 232.4,
+   "managedMB": 194.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 27.51,
+   "hz": 0.2,
+   "rssMB": 238,
+   "managedMB": 196.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 28.5,
+   "hz": 2,
+   "rssMB": 202.8,
+   "managedMB": 200.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 4,
+   "ok": true
+  },
+  {
+   "min": 29.51,
+   "hz": 2,
+   "rssMB": 195.8,
+   "managedMB": 208.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 30.5,
+   "hz": 5,
+   "rssMB": 233.3,
+   "managedMB": 215.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 31.51,
+   "hz": 5,
+   "rssMB": 242.1,
+   "managedMB": 219.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 32.5,
+   "hz": 5,
+   "rssMB": 150.7,
+   "managedMB": 216.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 33.5,
+   "hz": 5,
+   "rssMB": 160.5,
+   "managedMB": 217.6,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 34.51,
+   "hz": 1,
+   "rssMB": 178.1,
+   "managedMB": 226.6,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 35.5,
+   "hz": 1,
+   "rssMB": 222.6,
+   "managedMB": 229.1,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 36.51,
+   "hz": 0.2,
+   "rssMB": 225.5,
+   "managedMB": 233.4,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 37.5,
+   "hz": 0.2,
+   "rssMB": 132,
+   "managedMB": 236.8,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 38.5,
+   "hz": 2,
+   "rssMB": 144.6,
+   "managedMB": 235.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 39.51,
+   "hz": 2,
+   "rssMB": 140.6,
+   "managedMB": 242.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 40.51,
+   "hz": 5,
+   "rssMB": 151.6,
+   "managedMB": 248.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 41.5,
+   "hz": 5,
+   "rssMB": 172,
+   "managedMB": 251.7,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 42.5,
+   "hz": 5,
+   "rssMB": 166.5,
+   "managedMB": 248.8,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 43.51,
+   "hz": 5,
+   "rssMB": 154.1,
+   "managedMB": 254.8,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 44.5,
+   "hz": 1,
+   "rssMB": 155.5,
+   "managedMB": 256.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 45.51,
+   "hz": 1,
+   "rssMB": 221.1,
+   "managedMB": 102.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 46.5,
+   "hz": 0.2,
+   "rssMB": 225,
+   "managedMB": 108,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 47.5,
+   "hz": 0.2,
+   "rssMB": 229.4,
+   "managedMB": 112.7,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 48.51,
+   "hz": 2,
+   "rssMB": 211.4,
+   "managedMB": 119.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 49.5,
+   "hz": 2,
+   "rssMB": 179.2,
+   "managedMB": 119.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 50.51,
+   "hz": 5,
+   "rssMB": 204.6,
+   "managedMB": 127,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 51.5,
+   "hz": 5,
+   "rssMB": 208,
+   "managedMB": 124.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 52.5,
+   "hz": 5,
+   "rssMB": 185.6,
+   "managedMB": 128.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 53.5,
+   "hz": 5,
+   "rssMB": 147.1,
+   "managedMB": 133.7,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 54.5,
+   "hz": 1,
+   "rssMB": 162.6,
+   "managedMB": 137.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 55.5,
+   "hz": 1,
+   "rssMB": 213.8,
+   "managedMB": 142.3,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 56.5,
+   "hz": 0.2,
+   "rssMB": 161.7,
+   "managedMB": 143.2,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  },
+  {
+   "min": 57.51,
+   "hz": 0.2,
+   "rssMB": 170.6,
+   "managedMB": 149.5,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 58.5,
+   "hz": 2,
+   "rssMB": 182.2,
+   "managedMB": 148.9,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 6,
+   "ok": true
+  },
+  {
+   "min": 59.5,
+   "hz": 2,
+   "rssMB": 187.9,
+   "managedMB": 152,
+   "charts": 6,
+   "circuits": 4,
+   "connected": 4,
+   "subscribers": 5,
+   "ok": true
+  }
+ ]
+}

@@ -29,3 +29,20 @@ body { font-family: var(--font-sans, -apple-system, "Segoe UI", sans-serif); bac
 .sts-link { font-size: 13px; color: var(--muted-foreground); }
 .sts-page { padding: 24px; max-width: 640px; } .sts-card { margin: 16px 0; }
 .sts-stale { position: absolute; right: 72px; top: 8px; z-index: 6; font: 600 11px sans-serif; padding: 2px 6px; border-radius: 4px; background: #b45309; color: #fff; pointer-events: none; }
+
+/* v4 workspaces / panels / multi-window bench */
+.ws-root { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--background); color: var(--foreground); }
+.ws-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; font-size: 13px; }
+.ws-spacer { flex: 1; } .ws-muted { opacity: .6; font-size: 12px; }
+.ws-grid { position: relative; flex: 1; display: grid; gap: 2px; min-height: 0; }
+.ws-cell { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid transparent; }
+.ws-cell.active { border-color: var(--primary); }
+.ws-cell-bar { font-size: 11px; padding: 1px 6px; opacity: .8; }
+.ws-cell-body { position: relative; flex: 1; min-height: 0; }
+.ws-gutter { position: absolute; z-index: 5; background: transparent; }
+.ws-gutter:hover { background: color-mix(in oklab, var(--primary) 40%, transparent); }
+.ws-gutter-v { top: 0; bottom: 0; width: 6px; cursor: col-resize; } .ws-gutter-h { left: 0; right: 0; height: 6px; cursor: row-resize; }
+.ws-panel-body { overflow: auto; padding: 8px; }
+.ws-table { border-collapse: collapse; font: 12px ui-monospace, monospace; } .ws-table td, .ws-table th { padding: 2px 8px; text-align: right; }
+.ws-click { cursor: pointer; } .ws-click:hover { background: var(--muted); } .up { color: #22c55e; } .down { color: #ef4444; }
+.mwb-grid { position: fixed; inset: 0; display: grid; gap: 2px; background: #111; }

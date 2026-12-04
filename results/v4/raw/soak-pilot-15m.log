@@ -1,0 +1,26 @@
+16:03:15.845 server http://127.0.0.1:58025 up in 560 ms
+16:03:15.859 w1 open /w/main frame 184,122 1102x720 (default)
+16:03:16.114 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+16:03:18.968 w2 open /w/ws32247f frame 214,155 1102x738 (default)
+16:03:18.994 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)
+16:03:18.994 w2 placement exact 214,155 1102x738 (pre-show)
+16:03:19.000 w3 open /p/watchlist frame 244,185 1102x738 (default)
+16:03:19.024 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)
+16:03:19.024 w3 placement exact 244,185 1102x738 (pre-show)
+16:03:19.032 w4 open /p/positions frame 274,215 1102x738 (default)
+16:03:19.056 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)
+16:03:19.056 w4 placement exact 274,215 1102x738 (pre-show)
+16:08:21.915 w2 closed
+16:08:24.766 w5 open /w/ws32247f frame 214,155 1102x738 (same-display)
+16:08:24.787 w5 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+16:08:24.787 w5 placement exact 214,155 1102x738 (pre-show)
+16:13:21.498 w5 closed
+16:13:24.349 w6 open /w/ws32247f frame 214,155 1102x738 (same-display)
+16:13:24.370 w6 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+16:13:24.370 w6 placement exact 214,155 1102x738 (pre-show)
+16:18:24.351 STEP soak-end-streaming: PASS {"minutes":15,"samples":15,"churn":2,"badPresentedSamples":0,"final":{"circuits":4,"connected":4,"liveCharts":6,"series":18,"subscribers":6,"proc":{"rssMB":195.9,"managedMB":155,"cpuS":42.84,"threads":33},"subsBySeries":{"AMZN/M5":2,"QQQ/M5":1,"SPY/M5":1,"MSFT/M5":1,"AMZN/H1":1}}}
+16:18:24.860 w6 closed
+16:18:24.865 w4 closed
+16:18:24.867 w3 closed
+16:18:24.869 w1 closed
+16:18:24.879 shutdown complete in 7 ms (exit 0, reason scenario)

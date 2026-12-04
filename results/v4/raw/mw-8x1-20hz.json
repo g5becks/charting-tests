@@ -1,0 +1,357 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "config": {
+    "windows": 8,
+    "chartsPerWindow": 1,
+    "cols": 1,
+    "ind": 4,
+    "sym": "diff",
+    "secs": 12,
+    "w": 0,
+    "h": 0
+  },
+  "opened": [
+    {
+      "win": "w2",
+      "at": 42,
+      "proc": {
+        "rssMB": 240.3,
+        "managedMB": 36.2,
+        "cpuS": 0.47,
+        "threads": 35
+      }
+    },
+    {
+      "win": "w3",
+      "at": 85,
+      "proc": {
+        "rssMB": 244.9,
+        "managedMB": 36.2,
+        "cpuS": 0.51,
+        "threads": 35
+      }
+    },
+    {
+      "win": "w4",
+      "at": 126,
+      "proc": {
+        "rssMB": 246.6,
+        "managedMB": 36.3,
+        "cpuS": 0.57,
+        "threads": 35
+      }
+    },
+    {
+      "win": "w5",
+      "at": 169,
+      "proc": {
+        "rssMB": 251.9,
+        "managedMB": 39.5,
+        "cpuS": 0.66,
+        "threads": 36
+      }
+    },
+    {
+      "win": "w6",
+      "at": 208,
+      "proc": {
+        "rssMB": 254.6,
+        "managedMB": 40,
+        "cpuS": 0.74,
+        "threads": 38
+      }
+    },
+    {
+      "win": "w7",
+      "at": 247,
+      "proc": {
+        "rssMB": 256.8,
+        "managedMB": 40.5,
+        "cpuS": 0.83,
+        "threads": 40
+      }
+    },
+    {
+      "win": "w8",
+      "at": 315,
+      "proc": {
+        "rssMB": 264.9,
+        "managedMB": 38.8,
+        "cpuS": 0.97,
+        "threads": 47
+      }
+    },
+    {
+      "win": "w9",
+      "at": 378,
+      "proc": {
+        "rssMB": 270.1,
+        "managedMB": 40.2,
+        "cpuS": 1.13,
+        "threads": 52
+      }
+    }
+  ],
+  "allReadyMs": 1127,
+  "serverReady": {
+    "circuits": 9,
+    "connected": 9,
+    "liveCharts": 8,
+    "series": 12,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 323.9,
+      "managedMB": 78.6,
+      "cpuS": 2.49,
+      "threads": 57
+    },
+    "subsBySeries": {
+      "AMZN/M5": 1,
+      "AAPL/M5": 1,
+      "QQQ/M5": 1,
+      "NVDA/M5": 1,
+      "SPY/M5": 1,
+      "META/M5": 1,
+      "TSLA/M5": 1,
+      "MSFT/M5": 1
+    }
+  },
+  "goEpochMs": 1796398521405,
+  "serverCpuPct": 17.02349095412736,
+  "serverAllocMBps": 0.7887576377953797,
+  "doneEpochMs": 1796398533471,
+  "serverEnd": {
+    "circuits": 9,
+    "connected": 9,
+    "liveCharts": 8,
+    "series": 12,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 356.8,
+      "managedMB": 131.1,
+      "cpuS": 5.32,
+      "threads": 46
+    },
+    "subsBySeries": {
+      "AMZN/M5": 1,
+      "AAPL/M5": 1,
+      "QQQ/M5": 1,
+      "NVDA/M5": 1,
+      "SPY/M5": 1,
+      "META/M5": 1,
+      "TSLA/M5": 1,
+      "MSFT/M5": 1
+    }
+  },
+  "windowsFinal": [
+    {
+      "Id": "w1",
+      "Route": "/p/idle",
+      "Title": "STS",
+      "Key": "start",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.072801Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=0\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw0",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 33,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.273285Z"
+    },
+    {
+      "Id": "w3",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=1\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw1",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 33,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.322801Z"
+    },
+    {
+      "Id": "w4",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=2\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw2",
+      "Key": null,
+      "Frame": {
+        "X": 980,
+        "Y": 33,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.360213Z"
+    },
+    {
+      "Id": "w5",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=3\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw3",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 340,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.403585Z"
+    },
+    {
+      "Id": "w6",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=4\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw4",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 340,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.445883Z"
+    },
+    {
+      "Id": "w7",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=5\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw5",
+      "Key": null,
+      "Frame": {
+        "X": 980,
+        "Y": 340,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.484172Z"
+    },
+    {
+      "Id": "w8",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=6\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw6",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 647,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.546785Z"
+    },
+    {
+      "Id": "w9",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=7\u0026wait=1\u0026name=mw-8x1-20hz",
+      "Title": "mw7",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 647,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:35:18.603701Z"
+    }
+  ],
+  "release": {
+    "ok": true,
+    "ms": 822,
+    "server": {
+      "circuits": 1,
+      "connected": 1,
+      "liveCharts": 0,
+      "series": 12,
+      "subscribers": 0,
+      "proc": {
+        "rssMB": 358.8,
+        "managedMB": 133,
+        "cpuS": 5.5,
+        "threads": 45
+      },
+      "subsBySeries": {}
+    }
+  },
+  "afterClose": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 0,
+    "series": 12,
+    "subscribers": 0,
+    "proc": {
+      "rssMB": 360.3,
+      "managedMB": 133.1,
+      "cpuS": 5.79,
+      "threads": 48
+    },
+    "subsBySeries": {}
+  },
+  "ok": true,
+  "steps": [],
+  "events": [
+    "15:35:18.073 w1 open /p/idle frame 184,122 1102x720 (default)",
+    "15:35:18.222 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:35:18.273 w2 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=0\u0026wait=1\u0026name=mw-8x1-20hz frame 0,33 490x307 (requested)",
+    "15:35:18.305 w2 placement requested 0,33 490x307 got 0,928 490x307 corrected 0,33 490x307 (requested)",
+    "15:35:18.306 w2 placement exact 0,33 490x307 (pre-show)",
+    "15:35:18.322 w3 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=1\u0026wait=1\u0026name=mw-8x1-20hz frame 490,33 490x307 (requested)",
+    "15:35:18.354 w3 placement requested 490,33 490x307 got 0,928 490x307 corrected 490,33 490x307 (requested)",
+    "15:35:18.354 w3 placement exact 490,33 490x307 (pre-show)",
+    "15:35:18.360 w4 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=2\u0026wait=1\u0026name=mw-8x1-20hz frame 980,33 490x307 (requested)",
+    "15:35:18.391 w4 placement requested 980,33 490x307 got 0,928 490x307 corrected 980,33 490x307 (requested)",
+    "15:35:18.391 w4 placement exact 980,33 490x307 (pre-show)",
+    "15:35:18.403 w5 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=3\u0026wait=1\u0026name=mw-8x1-20hz frame 0,340 490x307 (requested)",
+    "15:35:18.438 w5 placement requested 0,340 490x307 got 0,928 490x307 corrected 0,340 490x307 (requested)",
+    "15:35:18.438 w5 placement exact 0,340 490x307 (pre-show)",
+    "15:35:18.445 w6 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=4\u0026wait=1\u0026name=mw-8x1-20hz frame 490,340 490x307 (requested)",
+    "15:35:18.477 w6 placement requested 490,340 490x307 got 0,928 490x307 corrected 490,340 490x307 (requested)",
+    "15:35:18.477 w6 placement exact 490,340 490x307 (pre-show)",
+    "15:35:18.484 w7 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=5\u0026wait=1\u0026name=mw-8x1-20hz frame 980,340 490x307 (requested)",
+    "15:35:18.516 w7 placement requested 980,340 490x307 got 0,928 490x307 corrected 980,340 490x307 (requested)",
+    "15:35:18.517 w7 placement exact 980,340 490x307 (pre-show)",
+    "15:35:18.546 w8 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=6\u0026wait=1\u0026name=mw-8x1-20hz frame 0,647 490x307 (requested)",
+    "15:35:18.583 w8 placement requested 0,647 490x307 got 0,928 490x307 corrected 0,647 490x307 (requested)",
+    "15:35:18.584 w8 placement exact 0,647 490x307 (pre-show)",
+    "15:35:18.603 w9 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=12\u0026offset=7\u0026wait=1\u0026name=mw-8x1-20hz frame 490,647 490x307 (requested)",
+    "15:35:18.646 w9 placement requested 490,647 490x307 got 0,928 490x307 corrected 490,647 490x307 (requested)",
+    "15:35:18.647 w9 placement exact 490,647 490x307 (pre-show)",
+    "15:35:33.783 w2 closed",
+    "15:35:33.884 w3 closed",
+    "15:35:33.987 w4 closed",
+    "15:35:34.089 w5 closed",
+    "15:35:34.191 w6 closed",
+    "15:35:34.298 w7 closed",
+    "15:35:34.341 w8 closed",
+    "15:35:34.447 w9 closed"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

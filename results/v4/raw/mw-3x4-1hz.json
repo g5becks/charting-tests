@@ -1,0 +1,220 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "config": {
+    "windows": 3,
+    "chartsPerWindow": 4,
+    "cols": 2,
+    "ind": 4,
+    "sym": "diff",
+    "secs": 20,
+    "w": 0,
+    "h": 0
+  },
+  "opened": [
+    {
+      "win": "w2",
+      "at": 66,
+      "proc": {
+        "rssMB": 243.5,
+        "managedMB": 36.1,
+        "cpuS": 1,
+        "threads": 34
+      }
+    },
+    {
+      "win": "w3",
+      "at": 132,
+      "proc": {
+        "rssMB": 246.1,
+        "managedMB": 36.3,
+        "cpuS": 1.08,
+        "threads": 34
+      }
+    },
+    {
+      "win": "w4",
+      "at": 191,
+      "proc": {
+        "rssMB": 246.6,
+        "managedMB": 36.3,
+        "cpuS": 1.14,
+        "threads": 34
+      }
+    }
+  ],
+  "allReadyMs": 1380,
+  "serverReady": {
+    "circuits": 4,
+    "connected": 4,
+    "liveCharts": 12,
+    "series": 12,
+    "subscribers": 12,
+    "proc": {
+      "rssMB": 325,
+      "managedMB": 90.6,
+      "cpuS": 3,
+      "threads": 44
+    },
+    "subsBySeries": {
+      "NVDA/M5": 1,
+      "QQQ/M5": 1,
+      "META/M5": 1,
+      "JPM/M5": 1,
+      "SPY/M5": 1,
+      "NFLX/M5": 1,
+      "GOOGL/M5": 1,
+      "AMZN/M5": 1,
+      "AAPL/M5": 1,
+      "MSFT/M5": 1,
+      "AMD/M5": 1,
+      "TSLA/M5": 1
+    }
+  },
+  "goEpochMs": 1796398450117,
+  "serverCpuPct": 7.429880589584621,
+  "serverAllocMBps": 3.7320507262051543,
+  "doneEpochMs": 1796398470155,
+  "serverEnd": {
+    "circuits": 4,
+    "connected": 4,
+    "liveCharts": 12,
+    "series": 12,
+    "subscribers": 12,
+    "proc": {
+      "rssMB": 371.8,
+      "managedMB": 120,
+      "cpuS": 4.75,
+      "threads": 34
+    },
+    "subsBySeries": {
+      "NVDA/M5": 1,
+      "QQQ/M5": 1,
+      "META/M5": 1,
+      "JPM/M5": 1,
+      "SPY/M5": 1,
+      "NFLX/M5": 1,
+      "GOOGL/M5": 1,
+      "AMZN/M5": 1,
+      "AAPL/M5": 1,
+      "MSFT/M5": 1,
+      "AMD/M5": 1,
+      "TSLA/M5": 1
+    }
+  },
+  "windowsFinal": [
+    {
+      "Id": "w1",
+      "Route": "/p/idle",
+      "Title": "STS",
+      "Key": "start",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:34:06.321296Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-3x4-1hz",
+      "Title": "mw0",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 33,
+        "W": 490,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:34:06.735286Z"
+    },
+    {
+      "Id": "w3",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-3x4-1hz",
+      "Title": "mw1",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 33,
+        "W": 490,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:34:06.812366Z"
+    },
+    {
+      "Id": "w4",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=8\u0026wait=1\u0026name=mw-3x4-1hz",
+      "Title": "mw2",
+      "Key": null,
+      "Frame": {
+        "X": 980,
+        "Y": 33,
+        "W": 490,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:34:06.871754Z"
+    }
+  ],
+  "release": {
+    "ok": true,
+    "ms": 306,
+    "server": {
+      "circuits": 1,
+      "connected": 1,
+      "liveCharts": 0,
+      "series": 12,
+      "subscribers": 0,
+      "proc": {
+        "rssMB": 373.2,
+        "managedMB": 120.8,
+        "cpuS": 4.81,
+        "threads": 34
+      },
+      "subsBySeries": {}
+    }
+  },
+  "afterClose": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 0,
+    "series": 12,
+    "subscribers": 0,
+    "proc": {
+      "rssMB": 376,
+      "managedMB": 121.1,
+      "cpuS": 5.15,
+      "threads": 34
+    },
+    "subsBySeries": {}
+  },
+  "ok": true,
+  "steps": [],
+  "events": [
+    "15:34:06.323 w1 open /p/idle frame 184,122 1102x720 (default)",
+    "15:34:06.629 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:34:06.735 w2 open /mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-3x4-1hz frame 0,33 490x923 (requested)",
+    "15:34:06.795 w2 placement requested 0,33 490x923 got 0,928 490x923 corrected 0,33 490x923 (requested)",
+    "15:34:06.796 w2 placement exact 0,33 490x923 (pre-show)",
+    "15:34:06.812 w3 open /mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-3x4-1hz frame 490,33 490x923 (requested)",
+    "15:34:06.862 w3 placement requested 490,33 490x923 got 0,928 490x923 corrected 490,33 490x923 (requested)",
+    "15:34:06.862 w3 placement exact 490,33 490x923 (pre-show)",
+    "15:34:06.871 w4 open /mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=8\u0026wait=1\u0026name=mw-3x4-1hz frame 980,33 490x923 (requested)",
+    "15:34:06.920 w4 placement requested 980,33 490x923 got 0,928 490x923 corrected 980,33 490x923 (requested)",
+    "15:34:06.921 w4 placement exact 980,33 490x923 (pre-show)",
+    "15:34:30.470 w2 closed",
+    "15:34:30.516 w3 closed",
+    "15:34:30.619 w4 closed"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

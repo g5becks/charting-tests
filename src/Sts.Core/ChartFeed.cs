@@ -1,48 +1,48 @@
-using System.Buffers.Binary;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using ChartEval.Engine;
 namespace Sts.Core;
 
-public enum FrameKind { Load = 1, Prepend = 2, Tail = 3, AppendAfter = 4, ReplaceCols = 5 }
-
 public sealed class FeedStats
 {
-    public long TicksGenerated, TicksApplied, FramesSent, TailFrames, CoalescedTicks, BytesEncoded, EncodeTicks, EncodeAllocBytes, HistoryRequests;
-    public double EncodeMsTotal;
+    public long TicksGenerated, TicksApplied, FramesSent, TailFrames, CoalescedTicks, BytesEncoded, RawBytes, EncodeTicks, EncodeAllocBytes, HistoryRequests;
 }
 
-/// <summary>Server-side state of one chart: full history + studies + annotations in .NET; only a bounded window is mirrored
-/// to the JS renderer as columnar float64 frames. One instance per chart component; not thread-safe (driven from the
-/// component's dispatcher).</summary>
+/// <summary>Server-side state of one chart. Standalone mode owns its own series (benchmarks); shared mode reads an
+/// engine-owned series (ISharedSource) and only keeps per-user state: window, hidden studies, user drawings, cursors.
+/// Not thread-safe: driven from the component's dispatcher; shared data is read under the source's read lock.</summary>
 public sealed class ChartFeed
 {
-    public const int HeaderBytes = 64, Magic = 0x31535453;
+    public const int HeaderBytes = FrameCodec.HeaderBytes;
     public string Symbol { get; private set; } = "AAPL";
     public Timeframe Timeframe { get; private set; } = Timeframe.M5;
     public OhlcvSeries Bars { get; private set; } = new(16);
     public List<Study> Studies { get; } = new();
+    public HashSet<string> Hidden { get; } = new();
+    /// <summary>User drawings (and, in standalone mode, the studies' annotations).</summary>
     public AnnotationSet Ann { get; private set; } = new();
-    public int WindowSize { get; set; }           // 0 = mirror the full history
+    public ISharedSource? Shared { get; private set; }
+    public FrameOptions Options { get; set; } = new();
+    public int WindowSize { get; set; }
     public int Lo { get; private set; }
     public int Hi { get; private set; }
     public bool Live => _live;
-    bool _live = true;
     public int TicksPerBar { get; set; } = 20;
     public FeedStats Stats { get; } = new();
     public int Seq { get; private set; }
+    bool _live = true;
     Rng _rng = new(7); double _vol = 0.002; int _tickInBar;
-    int _dirtyFrom = int.MaxValue; int _pendingTicks; double _oldestStamp;
-    readonly List<string> _colIds = new();   // column order beyond OHLCV, shared with JS
+    int _dirtyFrom = int.MaxValue; int _pendingTicks; double _oldestStamp; long _sharedAnnCursor;
 
     public IEnumerable<StudyOutput> Outputs => Studies.SelectMany(s => s.Outputs);
     public int ColumnCount => 6 + Outputs.Sum(o => o.Columns);
+    IDisposable? Lock() => Shared?.ReadLock();
 
+    /// <summary>Standalone: generate and own the series.</summary>
     public void Load(string symbol, Timeframe tf, int bars, IEnumerable<Study>? studies = null)
     {
-        Symbol = symbol; Timeframe = tf;
+        Shared = null; Symbol = symbol; Timeframe = tf;
         Bars = MarketData.Generate(symbol, tf, bars);
         _rng = new Rng(MarketData.Seed(symbol, tf) ^ 0xABCDEF);
         _vol = tf == Timeframe.D1 ? 0.012 : tf == Timeframe.H1 ? 0.004 : 0.002;
@@ -51,14 +51,31 @@ public sealed class ChartFeed
         Ann = new AnnotationSet();
         foreach (var s in Studies) s.ComputeAll(Bars, Ann);
         Ann.ClearPending();
+        ResetWindow();
+    }
+
+    /// <summary>Shared: attach to an engine-owned series; identical study configurations are computed once by the engine.</summary>
+    public void Attach(ISharedSource source, IEnumerable<Study>? studies = null)
+    {
+        var wanted = (studies ?? Studies.ToList()).ToList();
+        Shared = source; Symbol = source.Symbol; Timeframe = source.Timeframe; Bars = source.Bars;
+        Studies.Clear();
+        foreach (var s in wanted) Studies.Add(source.GetOrAddStudy(s));
+        Ann = new AnnotationSet();   // user drawings are per symbol/timeframe view
+        using (Lock()) { ResetWindow(); _sharedAnnCursor = source.Annotations.Sequence; }
+    }
+
+    void ResetWindow()
+    {
         Hi = Bars.Count; Lo = WindowSize > 0 ? Math.Max(0, Hi - WindowSize) : 0; _live = true;
         _dirtyFrom = int.MaxValue; _pendingTicks = 0;
     }
 
     // ---------- streaming ----------
-    /// <summary>One market-data update (the forming bar changes; every TicksPerBar-th tick opens a new bar).</summary>
+    /// <summary>Standalone: one market update applied to the owned series.</summary>
     public bool Tick(double stampMs)
     {
+        if (Shared is not null) throw new InvalidOperationException("shared feeds are ticked by the engine");
         Stats.TicksGenerated++;
         var b = Bars; bool appended = false;
         if (++_tickInBar >= TicksPerBar)
@@ -77,13 +94,18 @@ public sealed class ChartFeed
         }
         foreach (var s in Studies) s.UpdateTail(b, Ann, appended);
         Stats.TicksApplied++;
-        if (_live)
-        {
-            int from = appended ? b.Count - 2 : b.Count - 1;
-            if (from < _dirtyFrom) _dirtyFrom = from;
-            if (_pendingTicks++ == 0) _oldestStamp = stampMs;
-        }
+        MarkDirty(appended ? b.Count - 2 : b.Count - 1, stampMs);
         return appended;
+    }
+
+    /// <summary>Shared: the engine applied an update (called on the chart's dispatcher).</summary>
+    public void OnSharedChanged(int firstChanged, double stampMs) { Stats.TicksApplied++; MarkDirty(firstChanged, stampMs); }
+
+    void MarkDirty(int from, double stamp)
+    {
+        if (!_live) return;
+        if (from < _dirtyFrom) _dirtyFrom = from;
+        if (_pendingTicks++ == 0) _oldestStamp = stamp;
     }
 
     public bool HasPendingTail => _pendingTicks > 0;
@@ -92,81 +114,101 @@ public sealed class ChartFeed
     public byte[]? TakeTail()
     {
         if (_pendingTicks == 0) return null;
-        int from = Math.Max(Lo, Math.Min(_dirtyFrom, Bars.Count - 1));
-        var f = Encode(FrameKind.Tail, from, Bars.Count, ticks: _pendingTicks, stamp: _oldestStamp);
-        Stats.TailFrames++; Stats.CoalescedTicks += _pendingTicks - 1;
-        Hi = Bars.Count; _dirtyFrom = int.MaxValue; _pendingTicks = 0;
-        return f;
+        using (Lock())
+        {
+            int count = Bars.Count, from = Math.Max(Lo, Math.Min(_dirtyFrom, count - 1));
+            var f = Encode(FrameKind.Tail, from, count, ticks: _pendingTicks, stamp: _oldestStamp);
+            Stats.TailFrames++; Stats.CoalescedTicks += _pendingTicks - 1;
+            Hi = count; _dirtyFrom = int.MaxValue; _pendingTicks = 0;
+            return f;
+        }
     }
 
     // ---------- windowing ----------
-    public byte[] LoadFrame() => Encode(FrameKind.Load, Lo, Hi);
+    public byte[] LoadFrame() { using (Lock()) return Encode(FrameKind.Load, Lo, Hi); }
 
-    /// <summary>Older history before the window. Evicts the newest bars when the window would exceed its bound
-    /// (never closer than keepAtLeastTo, the last visible bar + margin, supplied by the renderer).</summary>
+    /// <summary>Most recent bars first (progressive load): the newest 'count' bars of the window; older ones follow via LoadBefore.</summary>
+    public byte[] LoadFrameNewest(int count)
+    {
+        using (Lock()) { Lo = Math.Max(Lo, Hi - count); return Encode(FrameKind.Load, Lo, Hi); }
+    }
+
     public byte[] LoadBefore(int count, int visibleTo)
     {
         Stats.HistoryRequests++;
-        int newLo = Math.Max(0, Lo - count);
-        int keepHi = Hi;
-        if (WindowSize > 0 && keepHi - newLo > WindowSize) keepHi = (int)Math.Max(Math.Min(Bars.Count, (long)visibleTo + count / 2), newLo + WindowSize);
-        if (keepHi > Hi) keepHi = Hi;
-        var f = Encode(FrameKind.Prepend, newLo, Lo, keepLo: newLo, keepHi: keepHi);
-        Lo = newLo;
-        if (keepHi < Hi) { Hi = keepHi; _live = false; _dirtyFrom = int.MaxValue; _pendingTicks = 0; }
-        return f;
+        using (Lock())
+        {
+            int newLo = Math.Max(0, Lo - count), keepHi = Hi;
+            if (WindowSize > 0 && keepHi - newLo > WindowSize) keepHi = (int)Math.Max(Math.Min(Bars.Count, (long)visibleTo + count / 2), newLo + WindowSize);
+            if (keepHi > Hi) keepHi = Hi;
+            var f = Encode(FrameKind.Prepend, newLo, Lo, keepLo: newLo, keepHi: keepHi);
+            Lo = newLo;
+            if (keepHi < Hi) { Hi = keepHi; _live = false; _dirtyFrom = int.MaxValue; _pendingTicks = 0; }
+            return f;
+        }
     }
 
     public byte[] LoadAfter(int count, int visibleFrom)
     {
         Stats.HistoryRequests++;
-        int newHi = Math.Min(Bars.Count, Hi + count);
-        int keepLo = Lo;
-        if (WindowSize > 0 && newHi - keepLo > WindowSize) keepLo = Math.Min(Math.Max(0, visibleFrom - count / 2), newHi - WindowSize);
-        if (keepLo < Lo) keepLo = Lo;
-        var f = Encode(FrameKind.AppendAfter, Hi, newHi, keepLo: keepLo, keepHi: newHi);
-        Hi = newHi; Lo = keepLo;
-        if (Hi >= Bars.Count) { _live = true; _dirtyFrom = int.MaxValue; _pendingTicks = 0; }
-        return f;
+        using (Lock())
+        {
+            int newHi = Math.Min(Bars.Count, Hi + count), keepLo = Lo;
+            if (WindowSize > 0 && newHi - keepLo > WindowSize) keepLo = Math.Min(Math.Max(0, visibleFrom - count / 2), newHi - WindowSize);
+            if (keepLo < Lo) keepLo = Lo;
+            var f = Encode(FrameKind.AppendAfter, Hi, newHi, keepLo: keepLo, keepHi: newHi);
+            Hi = newHi; Lo = keepLo;
+            if (Hi >= Bars.Count) { _live = true; _dirtyFrom = int.MaxValue; _pendingTicks = 0; }
+            return f;
+        }
     }
 
-    /// <summary>Re-center the window on a timestamp (navigate to date) or on the latest bar (t = null).</summary>
     public byte[] Recenter(long? t)
     {
-        int span = WindowSize > 0 ? WindowSize : Bars.Count;
-        if (t is null) { Hi = Bars.Count; Lo = Math.Max(0, Hi - span); _live = true; }
-        else
+        using (Lock())
         {
-            int i = Bars.IndexOf(t.Value);
-            Lo = Math.Max(0, i - span / 2); Hi = Math.Min(Bars.Count, Lo + span); Lo = Math.Max(0, Hi - span);
-            _live = Hi >= Bars.Count;
+            int span = WindowSize > 0 ? WindowSize : Bars.Count;
+            if (t is null) { Hi = Bars.Count; Lo = Math.Max(0, Hi - span); _live = true; }
+            else
+            {
+                int i = Bars.IndexOf(t.Value);
+                Lo = Math.Max(0, i - span / 2); Hi = Math.Min(Bars.Count, Lo + span); Lo = Math.Max(0, Hi - span);
+                _live = Hi >= Bars.Count;
+            }
+            _dirtyFrom = int.MaxValue; _pendingTicks = 0;
+            return Encode(FrameKind.Load, Lo, Hi);
         }
-        _dirtyFrom = int.MaxValue; _pendingTicks = 0;
-        return LoadFrame();
     }
 
     // ---------- studies ----------
     public (Study[] added, byte[] frame) AddStudies(IEnumerable<Study> studies)
     {
-        var list = studies.ToArray();
+        var list = new List<Study>();
         int colOffset = ColumnCount;
-        foreach (var s in list) { s.ComputeAll(Bars, Ann); Studies.Add(s); }
-        return (list, EncodeColumns(list.SelectMany(s => s.Outputs), colOffset));
+        foreach (var s in studies)
+        {
+            var st = Shared is not null ? Shared.GetOrAddStudy(s) : s;
+            if (Shared is null) st.ComputeAll(Bars, Ann);
+            if (Studies.Contains(st)) continue;   // the same configuration is already on this chart
+            Studies.Add(st); list.Add(st);
+        }
+        using (Lock()) return (list.ToArray(), EncodeColumns(list.SelectMany(s => s.Outputs), colOffset));
     }
 
     public void RemoveStudy(string id)
     {
         var s = Studies.FirstOrDefault(x => x.Id == id); if (s is null) return;
-        Studies.Remove(s); Ann.RemoveOwner(s.Id);
-        foreach (var d in Studies.OfType<DivergenceStudy>().Where(d => d.Rsi == s).ToList()) { Studies.Remove(d); Ann.RemoveOwner(d.Id); }
+        Studies.Remove(s); Hidden.Remove(id);
+        if (Shared is null) Ann.RemoveOwner(s.Id);
+        foreach (var d in Studies.OfType<DivergenceStudy>().Where(d => d.Rsi == s).ToList()) { Studies.Remove(d); if (Shared is null) Ann.RemoveOwner(d.Id); }
     }
 
-    /// <summary>Parameter change that rewrites historical outputs: re-sends only that study's columns for the window.</summary>
+    /// <summary>Parameter change rewriting historical outputs (standalone mode; shared studies are immutable configurations).</summary>
     public byte[] TweakStudy(string id)
     {
         var s = Studies.First(x => x.Id == id);
-        s.Tweak(Bars, Ann);
-        return EncodeColumns(s.Outputs, ColumnOffsetOf(s));
+        if (Shared is null) s.Tweak(Bars, Ann);
+        using (Lock()) return EncodeColumns(s.Outputs, ColumnOffsetOf(s));
     }
 
     public int ColumnOffsetOf(Study target)
@@ -180,7 +222,7 @@ public sealed class ChartFeed
     {
         var cols = new List<double[]>();
         foreach (var o in outs) { cols.Add(o.A.RawArray); if (o.B is not null) cols.Add(o.B.RawArray); }
-        return EncodeRaw(FrameKind.ReplaceCols, Lo, Hi, cols, colOffset, 0, 0, -1, -1);
+        return Build(new FrameHeader(FrameKind.ReplaceCols, Hi - Lo, cols.Count, Lo, Bars.Count, ++Seq, 0, -1, -1, colOffset, 0, NowMs()), default, cols, Lo);
     }
 
     // ---------- encoding ----------
@@ -188,42 +230,20 @@ public sealed class ChartFeed
     {
         var cols = new List<double[]>(ColumnCount) { Bars.Open.RawArray, Bars.High.RawArray, Bars.Low.RawArray, Bars.Close.RawArray, Bars.Volume.RawArray };
         foreach (var o in Outputs) { cols.Add(o.A.RawArray); if (o.B is not null) cols.Add(o.B.RawArray); }
-        return EncodeRaw(kind, lo, hi, cols, 0, ticks, stamp, keepLo, keepHi, withTime: true);
+        int n = Math.Max(0, hi - lo);
+        return Build(new FrameHeader(kind, n, cols.Count + 1, lo, Bars.Count, ++Seq, ticks, keepLo, keepHi, 0, stamp, NowMs()), Bars.Time.RawArray, cols, lo);
     }
 
-    byte[] EncodeRaw(FrameKind kind, int lo, int hi, List<double[]> cols, int colOffset, int ticks, double stamp, int keepLo, int keepHi, bool withTime = false)
+    byte[] Build(FrameHeader h, ReadOnlySpan<long> time, List<double[]> cols, int lo)
     {
         long a0 = GC.GetAllocatedBytesForCurrentThread(); long t0 = Stopwatch.GetTimestamp();
-        int n = Math.Max(0, hi - lo), nc = cols.Count + (withTime ? 1 : 0);
-        var buf = GC.AllocateUninitializedArray<byte>(HeaderBytes + n * nc * 8);
-        var h = buf.AsSpan();
-        BinaryPrimitives.WriteInt32LittleEndian(h[0..], Magic);
-        BinaryPrimitives.WriteInt32LittleEndian(h[4..], (int)kind);
-        BinaryPrimitives.WriteInt32LittleEndian(h[8..], n);
-        BinaryPrimitives.WriteInt32LittleEndian(h[12..], nc);
-        BinaryPrimitives.WriteInt32LittleEndian(h[16..], lo);
-        BinaryPrimitives.WriteInt32LittleEndian(h[20..], Bars.Count);
-        BinaryPrimitives.WriteInt32LittleEndian(h[24..], ++Seq);
-        BinaryPrimitives.WriteInt32LittleEndian(h[28..], ticks);
-        BinaryPrimitives.WriteInt32LittleEndian(h[32..], keepLo);
-        BinaryPrimitives.WriteInt32LittleEndian(h[36..], keepHi);
-        BinaryPrimitives.WriteInt32LittleEndian(h[40..], colOffset);
-        BinaryPrimitives.WriteDoubleLittleEndian(h[48..], stamp);
-        BinaryPrimitives.WriteDoubleLittleEndian(h[56..], NowMs());
-        int off = HeaderBytes;
-        if (withTime)
-        {
-            var dst = MemoryMarshal.Cast<byte, double>(h.Slice(off, n * 8)); var t = Bars.Time.RawArray;
-            for (int i = 0; i < n; i++) dst[i] = t[lo + i];
-            off += n * 8;
-        }
-        foreach (var c in cols) { MemoryMarshal.AsBytes(c.AsSpan(lo, n)).CopyTo(h.Slice(off)); off += n * 8; }
-        Stats.FramesSent++; Stats.BytesEncoded += buf.Length;
+        var buf = FrameCodec.Build(h, time, cols, lo, Options);
+        Stats.FramesSent++; Stats.BytesEncoded += buf.Length; Stats.RawBytes += HeaderBytes + (long)h.Rows * h.Cols * 8;
         Stats.EncodeTicks += Stopwatch.GetTimestamp() - t0; Stats.EncodeAllocBytes += GC.GetAllocatedBytesForCurrentThread() - a0;
         return buf;
     }
 
-    public static double NowMs() => (DateTime.UtcNow - DateTime.UnixEpoch).TotalMilliseconds; // same clock as JS Date.now()/performance.timeOrigin
+    public static double NowMs() => (DateTime.UtcNow - DateTime.UnixEpoch).TotalMilliseconds;
 
     // ---------- JSON (hand-written: trim-safe, no reflection) ----------
     public string SchemaJson()
@@ -247,10 +267,10 @@ public sealed class ChartFeed
         return Encoding.UTF8.GetString(ms.ToArray());
     }
 
-    static void WriteStudy(Utf8JsonWriter w, Study s)
+    void WriteStudy(Utf8JsonWriter w, Study s)
     {
         w.WriteStartObject();
-        w.WriteString("id", s.Id); w.WriteString("type", s.Type); w.WriteString("title", s.Title); w.WriteBoolean("visible", s.Visible);
+        w.WriteString("id", s.Id); w.WriteString("type", s.Type); w.WriteString("title", s.Title); w.WriteBoolean("visible", !Hidden.Contains(s.Id));
         w.WriteStartArray("outputs");
         foreach (var o in s.Outputs)
         {
@@ -265,6 +285,25 @@ public sealed class ChartFeed
         foreach (var (pane, v, c) in s.Levels) { w.WriteStartObject(); w.WriteString("pane", pane); w.WriteNumber("value", v); w.WriteString("color", c); w.WriteEndObject(); }
         w.WriteEndArray();
         w.WriteEndObject();
+    }
+
+    /// <summary>Annotation changes pending for this chart: user drawings + (shared mode) engine annotations since our cursor.</summary>
+    public bool HasPendingAnnotations => Ann.HasPending || (Shared is not null && Shared.Annotations.Sequence != _sharedAnnCursor);
+
+    public string? DrainAnnotationsJson()
+    {
+        var changes = Ann.HasPending ? Ann.Drain() : new List<AnnChange>();
+        if (Shared is not null)
+        {
+            using (Lock())
+            {
+                var shared = Shared.Annotations.ChangesSince(_sharedAnnCursor, out long now);
+                _sharedAnnCursor = now;
+                if (shared is null) return AllAnnotationsJson();   // fell behind the bounded log: full resend
+                changes.AddRange(shared);
+            }
+        }
+        return changes.Count == 0 ? null : AnnotationsJson(changes);
     }
 
     public string AnnotationsJson(IEnumerable<AnnChange> changes)
@@ -283,7 +322,15 @@ public sealed class ChartFeed
         return Encoding.UTF8.GetString(ms.ToArray());
     }
 
-    public string AllAnnotationsJson() => AnnotationsJson(Ann.Items.Select(a => new AnnChange(a.Id, a)));
+    public string AllAnnotationsJson()
+    {
+        using (Lock())
+        {
+            var all = Ann.Items.Select(a => new AnnChange(a.Id, a));
+            if (Shared is not null) { all = all.Concat(Shared.Annotations.Items.Select(a => new AnnChange(a.Id, a))).ToList(); _sharedAnnCursor = Shared.Annotations.Sequence; }
+            return AnnotationsJson(all);
+        }
+    }
 
     void WriteAnn(Utf8JsonWriter w, Annotation a)
     {
@@ -301,9 +348,9 @@ public sealed class ChartFeed
         if (id.Length is 0 or > 64 || !Enum.TryParse<AnnKind>(kind, out var k)) return null;
         if (!double.IsFinite(p1) || !double.IsFinite(p2) || Ann.Count > 5000) return null;
         if (pane.Length > 16 || color.Length > 32) return null;
-        if (Ann.Get(id) is { Owner: not "user" }) return null; // engine annotations are read-only for the client
+        if (Ann.Get(id) is { Owner: not "user" }) return null;
         var a = new Annotation(id, k, pane, t1, p1, t2, p2, color, Owner: "user");
-        Ann.Upsert(a); Ann.Drain(); // the client already shows it; do not echo
+        Ann.Upsert(a); Ann.Drain();
         return a;
     }
 
@@ -312,15 +359,19 @@ public sealed class ChartFeed
     /// <summary>Order-independent checksum of the mirrored window (and of its last bars) to verify JS state == .NET state.</summary>
     public (double all, double tail) Checksum(int lo, int hi, int tailBars = 50)
     {
-        double all = 0, tail = 0;
-        var cols = new List<double[]> { Bars.Open.RawArray, Bars.High.RawArray, Bars.Low.RawArray, Bars.Close.RawArray, Bars.Volume.RawArray };
-        foreach (var o in Outputs) { cols.Add(o.A.RawArray); if (o.B is not null) cols.Add(o.B.RawArray); }
-        for (int i = lo; i < hi; i++)
+        using (Lock())
         {
-            double r = Bars.Time[i] * 1e-9;
-            for (int c = 0; c < cols.Count; c++) { double v = cols[c][i]; if (double.IsFinite(v)) r += v * (1 + (c % 7) * 0.01); }
-            all += r; if (i >= hi - tailBars) tail += r;
+            double all = 0, tail = 0;
+            var cols = new List<double[]> { Bars.Open.RawArray, Bars.High.RawArray, Bars.Low.RawArray, Bars.Close.RawArray, Bars.Volume.RawArray };
+            foreach (var o in Outputs) { cols.Add(o.A.RawArray); if (o.B is not null) cols.Add(o.B.RawArray); }
+            hi = Math.Min(hi, Bars.Count);
+            for (int i = lo; i < hi; i++)
+            {
+                double r = Bars.Time[i] * 1e-9;
+                for (int c = 0; c < cols.Count; c++) { double v = cols[c][i]; if (double.IsFinite(v)) r += v * (1 + (c % 7) * 0.01); }
+                all += r; if (i >= hi - tailBars) tail += r;
+            }
+            return (all, tail);
         }
-        return (all, tail);
     }
 }

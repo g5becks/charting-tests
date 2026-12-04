@@ -15,7 +15,8 @@
         {
             <div style="position:relative;min-width:0;min-height:0;width:100%;height:100%">
                 <StsChart @ref="refs[i]" Library="@lib" Symbol="@MarketData.Symbols[i]" HistoryBars="@n" Window="@win" VisibleBars="@vis" Measure="true"
-                          StudyFactory="() => StudyCatalog.BenchSet(ind)" OnReady="c => OnReady(i)" Style="position:absolute;inset:0" />
+                          StudyFactory="() => StudyCatalog.BenchSet(ind)" OnReady="c => OnReady(i)" Style="position:absolute;inset:0"
+                          UseEngine="@(Engine == 1)" InitialBars="@(Initial ?? 0)" FrameOptions="@frameOptions" />
             </div>
         }
     }
@@ -36,6 +37,10 @@
     [SupplyParameterFromQuery] public int? Secs { get; set; }
     [SupplyParameterFromQuery] public int? Minutes { get; set; }
     [SupplyParameterFromQuery(Name = "name")] public string? RunName { get; set; }
+    [SupplyParameterFromQuery] public int? Engine { get; set; }
+    [SupplyParameterFromQuery] public int? Initial { get; set; }
+    [SupplyParameterFromQuery] public string? Codec { get; set; }
+    FrameOptions? frameOptions => Codec is "deflate" or "deflate-noshuffle" ? new FrameOptions { Compression = FrameCompression.Deflate, Precondition = Codec == "deflate" } : null;
 
     string lib = "lwc", mode = "standard", status = "starting"; int n = 10000, win = 0, ind = 4, vis = 500, charts = 1, secs = 6;
     bool show = true, dialogOpen; readonly StsChart?[] refs = new StsChart?[4]; int ready; IJSObjectReference? b;

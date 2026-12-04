@@ -1,0 +1,290 @@
+{
+ "name": "proxy-v3-4m-1",
+ "shape": "proxy",
+ "rate": "4mbit",
+ "owdMs": 50,
+ "gotoErr": null,
+ "loadMs": 1192,
+ "title": "BENCH_DONE",
+ "elapsedMs": 25441,
+ "ws": [
+  {
+   "url": "ws://127.0.0.1:7000/_blazor?id=8bpV9YG-A5JItqwSawU5lg",
+   "opened": 1516,
+   "in": 2671847,
+   "out": 13432,
+   "inN": 114,
+   "maxIn": 480099,
+   "closed": null,
+   "gapsOver5s": 0,
+   "last": 1796400855025
+  }
+ ],
+ "nav": {
+  "load": 1166.5,
+  "resources": [
+   {
+    "n": "theme.css",
+    "ms": 247,
+    "kb": 2
+   },
+   {
+    "n": "blazorblueprint.css",
+    "ms": 246,
+    "kb": 20
+   },
+   {
+    "n": "sts.css",
+    "ms": 244,
+    "kb": 1
+   },
+   {
+    "n": "theme-init.js",
+    "ms": 246,
+    "kb": 2
+   },
+   {
+    "n": "blazor.web.js",
+    "ms": 424,
+    "kb": 57
+   },
+   {
+    "n": "initializers",
+    "ms": 125,
+    "kb": 0
+   },
+   {
+    "n": "negotiate?negotiateVersion=1",
+    "ms": 160,
+    "kb": 1
+   },
+   {
+    "n": "sts-bench.js",
+    "ms": 162,
+    "kb": 4
+   },
+   {
+    "n": "sts-chart.js",
+    "ms": 142,
+    "kb": 1
+   },
+   {
+    "n": "bb-primitives.js?assets=5&v=4.2.0%2B51ba",
+    "ms": 138,
+    "kb": 2
+   },
+   {
+    "n": "sts-core.js",
+    "ms": 136,
+    "kb": 7
+   },
+   {
+    "n": "click-outside.js",
+    "ms": 264,
+    "kb": 3
+   },
+   {
+    "n": "element-utils.js",
+    "ms": 286,
+    "kb": 3
+   },
+   {
+    "n": "focus-trap.js?rev=1",
+    "ms": 259,
+    "kb": 2
+   },
+   {
+    "n": "escape-keydown.js",
+    "ms": 273,
+    "kb": 1
+   },
+   {
+    "n": "keyboard-nav.js",
+    "ms": 264,
+    "kb": 1
+   },
+   {
+    "n": "keyboard-shortcuts.js",
+    "ms": 286,
+    "kb": 1
+   },
+   {
+    "n": "match-trigger-width.js",
+    "ms": 397,
+    "kb": 1
+   },
+   {
+    "n": "native-dialog.js",
+    "ms": 397,
+    "kb": 2
+   },
+   {
+    "n": "menu-keyboard.js",
+    "ms": 397,
+    "kb": 3
+   },
+   {
+    "n": "overlay.js",
+    "ms": 403,
+    "kb": 6
+   },
+   {
+    "n": "portal.js",
+    "ms": 398,
+    "kb": 2
+   },
+   {
+    "n": "positioning.js",
+    "ms": 468,
+    "kb": 5
+   },
+   {
+    "n": "scroll-area.js",
+    "ms": 522,
+    "kb": 2
+   },
+   {
+    "n": "select.js",
+    "ms": 512,
+    "kb": 4
+   },
+   {
+    "n": "slider.js",
+    "ms": 533,
+    "kb": 1
+   },
+   {
+    "n": "signature-pad.js",
+    "ms": 535,
+    "kb": 6
+   },
+   {
+    "n": "sortable.js",
+    "ms": 534,
+    "kb": 3
+   },
+   {
+    "n": "swipe-area.js",
+    "ms": 591,
+    "kb": 2
+   },
+   {
+    "n": "table-row-nav.js",
+    "ms": 628,
+    "kb": 3
+   },
+   {
+    "n": "tree-keyboard.js?rev=2",
+    "ms": 640,
+    "kb": 3
+   },
+   {
+    "n": "unique-id.js",
+    "ms": 366,
+    "kb": 1
+   },
+   {
+    "n": "kline.js",
+    "ms": 367,
+    "kb": 5
+   },
+   {
+    "n": "theme-scope.js",
+    "ms": 229,
+    "kb": 1
+   },
+   {
+    "n": "floating-ui-dom.esm.min.js",
+    "ms": 249,
+    "kb": 7
+   },
+   {
+    "n": "drag-updates.js",
+    "ms": 188,
+    "kb": 1
+   },
+   {
+    "n": "sortable-keyboard.js",
+    "ms": 219,
+    "kb": 2
+   },
+   {
+    "n": "sortable-overlay.js",
+    "ms": 228,
+    "kb": 1
+   },
+   {
+    "n": "sortable-transfer.js",
+    "ms": 229,
+    "kb": 1
+   },
+   {
+    "n": "klinecharts-10.1.1.min.js",
+    "ms": 226,
+    "kb": 51
+   }
+  ]
+ },
+ "proxyLog": [
+  {
+   "id": 0,
+   "opened": 1796400829846,
+   "bytesDown": 21285,
+   "bytesUp": 5042,
+   "maxQueueMs": 11.41796875,
+   "closed": 1796400855152
+  },
+  {
+   "id": 1,
+   "opened": 1796400830508,
+   "bytesDown": 36744,
+   "bytesUp": 6091,
+   "maxQueueMs": 40.971923828125,
+   "closed": 1796400855153
+  },
+  {
+   "id": 2,
+   "opened": 1796400830509,
+   "bytesDown": 11082,
+   "bytesUp": 5295,
+   "maxQueueMs": 5.6279296875,
+   "closed": 1796400855152
+  },
+  {
+   "id": 3,
+   "opened": 1796400830509,
+   "bytesDown": 20813,
+   "bytesUp": 5165,
+   "maxQueueMs": 15.318115234375,
+   "closed": 1796400855152
+  },
+  {
+   "id": 4,
+   "opened": 1796400830510,
+   "bytesDown": 128782,
+   "bytesUp": 9400,
+   "maxQueueMs": 105.676025390625,
+   "closed": 1796400855153
+  },
+  {
+   "id": 5,
+   "opened": 1796400831314,
+   "bytesDown": 2306034,
+   "bytesUp": 6696,
+   "maxQueueMs": 811.958984375,
+   "closed": 1796400855144
+  },
+  {
+   "id": 6,
+   "opened": 1796400832660,
+   "bytesDown": 11613,
+   "bytesUp": 4443,
+   "maxQueueMs": 8.110107421875,
+   "closed": 1796400855152
+  }
+ ],
+ "log": [
+  "1327 info: [2026-12-04T16:13:51.128Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:7000/_blazor'.",
+  "1634 info: [2026-12-04T16:13:51.441Z] Information: WebSocket connected to ws://127.0.0.1:7000/_blazor?id=8bpV9YG-A5JItqwSawU5lg."
+ ]
+}

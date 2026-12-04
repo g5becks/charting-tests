@@ -1,0 +1,12 @@
+     0 RENDERED main shared=6168cb scoped=abc0f2 thread=1
+  2366 OPEN ui-thread-child thread=1
+  2418 RUN-RETURNED ui-thread-child
+  2454 RENDERED ui-thread-child shared=4a4963 scoped=9ff65e thread=1
+  3008 ALIVE main ticks=3
+  5461 ALIVE ui-thread-child ticks=3
+  6015 ALIVE main ticks=6
+  8468 ALIVE ui-thread-child ticks=6
+  9023 ALIVE main ticks=9
+  9423 CLOSING main window
+ 11476 ALIVE ui-thread-child ticks=9
+ 12032 ALIVE main ticks=12

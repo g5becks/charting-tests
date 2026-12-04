@@ -1,0 +1,41 @@
+@implements IDisposable
+@inject DrawingStore Drawings
+@inject WorkspaceStore Store
+@* One chart of a workspace. Configuration comes from the shared ChartDoc; viewport/drawings are restored when the chart
+   moves between windows. *@
+<StsChart @ref="Chart" Library="kline" Symbol="@Doc.Symbol" Timeframe="@Doc.Tf" HistoryBars="20000" Window="5000" VisibleBars="@(Doc.ViewBars ?? 150)"
+          Measure="@Measure" Dark="@Dark" StudyFactory="() => StudyCatalog.BenchSet(Doc.Indicators)" Style="position:absolute;inset:0"
+          OnLoaded="Loaded" OnWindowState="ViewChanged" OnUserDrawing="Drew" OnUserDrawingRemoved="Removed" />
+@code {
+    [Parameter, EditorRequired] public ChartDoc Doc { get; set; } = default!;
+    [Parameter] public string WorkspaceId { get; set; } = "";
+    [Parameter] public bool Measure { get; set; }
+    [Parameter] public bool Dark { get; set; }
+    [Parameter] public EventCallback<ChartCell> OnLoadedCell { get; set; }
+    public StsChart? Chart;
+    string? appliedScope;
+    string Scope => Doc.ShareDrawings ? "sym:" + Doc.Symbol : "chart:" + Doc.Id + ":" + Doc.Symbol;
+
+    protected override void OnInitialized() => Drawings.Changed += OnDrawing;
+    async Task Loaded(StsChart c)
+    {
+        var scope = Scope;
+        if (scope != appliedScope) { appliedScope = scope; foreach (var a in Drawings.Get(scope)) await c.ApplyDrawingAsync(a); }
+        if (!Doc.ViewLive && Doc.ViewRight is { } t) await c.JumpAsync(DateTimeOffset.FromUnixTimeSeconds((long)t).UtcDateTime);
+        await OnLoadedCell.InvokeAsync(this);
+    }
+    void ViewChanged(ChartWindowState s)
+    {
+        double? right = null;
+        try { var b = Chart!.Feed.Bars; int i = Math.Clamp(s.Start + s.Count - 1, 0, b.Count - 1); if (b.Count > 0) right = b.Time[i]; } catch { }
+        Store.UpdateChart(WorkspaceId, Doc.Id, d => { d.ViewLive = s.Live; d.ViewBars = Math.Clamp(s.Count, 20, 2000); d.ViewRight = right; }, notify: false);
+    }
+    void Drew(Annotation a) => Drawings.Put(Scope, a, Doc.Id);
+    void Removed(string id) => Drawings.Remove(Scope, id, Doc.Id);
+    void OnDrawing(string scope, string id, Annotation? a, string source)
+    {
+        if (source == Doc.Id || scope != Scope) return;
+        _ = InvokeAsync(async () => { try { if (Chart is null) return; if (a is null) await Chart.RemoveDrawingAsync(id); else await Chart.ApplyDrawingAsync(a); } catch { } });
+    }
+    public void Dispose() => Drawings.Changed -= OnDrawing;
+}

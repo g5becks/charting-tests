@@ -1,0 +1,183 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "config": {
+    "windows": 2,
+    "chartsPerWindow": 4,
+    "cols": 2,
+    "ind": 10,
+    "sym": "diff",
+    "secs": 20,
+    "w": 0,
+    "h": 0
+  },
+  "opened": [
+    {
+      "win": "w2",
+      "at": 26,
+      "proc": {
+        "rssMB": 242,
+        "managedMB": 36.1,
+        "cpuS": 0.42,
+        "threads": 37
+      }
+    },
+    {
+      "win": "w3",
+      "at": 56,
+      "proc": {
+        "rssMB": 245.2,
+        "managedMB": 36.2,
+        "cpuS": 0.45,
+        "threads": 37
+      }
+    }
+  ],
+  "allReadyMs": 565,
+  "serverReady": {
+    "circuits": 3,
+    "connected": 3,
+    "liveCharts": 8,
+    "series": 12,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 345.8,
+      "managedMB": 111.8,
+      "cpuS": 1.69,
+      "threads": 46
+    },
+    "subsBySeries": {
+      "MSFT/M5": 1,
+      "NVDA/M5": 1,
+      "QQQ/M5": 1,
+      "SPY/M5": 1,
+      "TSLA/M5": 1,
+      "AMZN/M5": 1,
+      "META/M5": 1,
+      "AAPL/M5": 1
+    }
+  },
+  "goEpochMs": 1796398361782,
+  "serverCpuPct": 4.151335659993066,
+  "serverAllocMBps": 5.69760078912008,
+  "doneEpochMs": 1796398381886,
+  "serverEnd": {
+    "circuits": 3,
+    "connected": 3,
+    "liveCharts": 8,
+    "series": 12,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 400.8,
+      "managedMB": 186.6,
+      "cpuS": 3.05,
+      "threads": 32
+    },
+    "subsBySeries": {
+      "MSFT/M5": 1,
+      "NVDA/M5": 1,
+      "QQQ/M5": 1,
+      "SPY/M5": 1,
+      "TSLA/M5": 1,
+      "AMZN/M5": 1,
+      "META/M5": 1,
+      "AAPL/M5": 1
+    }
+  },
+  "windowsFinal": [
+    {
+      "Id": "w1",
+      "Route": "/p/idle",
+      "Title": "STS",
+      "Key": "start",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:32:39.036294Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=10\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-2x4-ind10",
+      "Title": "mw0",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 33,
+        "W": 735,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:32:39.215437Z"
+    },
+    {
+      "Id": "w3",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=10\u0026sym=diff\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-2x4-ind10",
+      "Title": "mw1",
+      "Key": null,
+      "Frame": {
+        "X": 735,
+        "Y": 33,
+        "W": 735,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:32:39.246676Z"
+    }
+  ],
+  "release": {
+    "ok": true,
+    "ms": 206,
+    "server": {
+      "circuits": 1,
+      "connected": 1,
+      "liveCharts": 0,
+      "series": 12,
+      "subscribers": 0,
+      "proc": {
+        "rssMB": 401.8,
+        "managedMB": 187.2,
+        "cpuS": 3.1,
+        "threads": 32
+      },
+      "subsBySeries": {}
+    }
+  },
+  "afterClose": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 0,
+    "series": 12,
+    "subscribers": 0,
+    "proc": {
+      "rssMB": 403.7,
+      "managedMB": 187.4,
+      "cpuS": 3.56,
+      "threads": 32
+    },
+    "subsBySeries": {}
+  },
+  "ok": true,
+  "steps": [],
+  "events": [
+    "15:32:39.037 w1 open /p/idle frame 184,122 1102x720 (default)",
+    "15:32:39.166 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:32:39.215 w2 open /mwb?charts=4\u0026cols=2\u0026ind=10\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-2x4-ind10 frame 0,33 735x923 (requested)",
+    "15:32:39.239 w2 placement requested 0,33 735x923 got 0,928 735x923 corrected 0,33 735x923 (requested)",
+    "15:32:39.239 w2 placement exact 0,33 735x923 (pre-show)",
+    "15:32:39.246 w3 open /mwb?charts=4\u0026cols=2\u0026ind=10\u0026sym=diff\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-2x4-ind10 frame 735,33 735x923 (requested)",
+    "15:32:39.268 w3 placement requested 735,33 735x923 got 0,928 735x923 corrected 735,33 735x923 (requested)",
+    "15:32:39.269 w3 placement exact 735,33 735x923 (pre-show)",
+    "15:33:02.149 w2 closed",
+    "15:33:02.253 w3 closed"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

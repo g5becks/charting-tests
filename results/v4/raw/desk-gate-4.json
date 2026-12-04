@@ -1,0 +1,593 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "displays": [
+    {
+      "Index": 0,
+      "Key": "0,0,1470x956@2",
+      "Primary": true,
+      "Bounds": {
+        "X": 0,
+        "Y": 0,
+        "W": 1470,
+        "H": 956
+      },
+      "WorkArea": {
+        "X": 0,
+        "Y": 33,
+        "W": 1470,
+        "H": 923
+      },
+      "Scale": 2
+    }
+  ],
+  "baseline": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 4,
+    "series": 13,
+    "subscribers": 4,
+    "proc": {
+      "rssMB": 209.4,
+      "managedMB": 63.9,
+      "cpuS": 1.31,
+      "threads": 40
+    },
+    "subsBySeries": {
+      "MSFT/M5": 1,
+      "NVDA/H1": 1,
+      "SPY/M5": 1,
+      "AAPL/M5": 1
+    }
+  },
+  "final": {
+    "circuits": 5,
+    "connected": 5,
+    "liveCharts": 6,
+    "series": 14,
+    "subscribers": 7,
+    "proc": {
+      "rssMB": 250.4,
+      "managedMB": 94.6,
+      "cpuS": 4.98,
+      "threads": 32
+    },
+    "subsBySeries": {
+      "QQQ/M5": 1,
+      "TSLA/M5": 3,
+      "TSLA/H1": 1,
+      "MSFT/M5": 1,
+      "SPY/M5": 1
+    }
+  },
+  "windows": [
+    {
+      "Id": "w1",
+      "Route": "/w/main",
+      "Title": "STS \u2014 Main",
+      "Key": "main",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:22:59.877754Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/p/strategies",
+      "Title": "Strategies",
+      "Key": "p:strategies",
+      "Frame": {
+        "X": 214,
+        "Y": 155,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:23:02.373139Z"
+    },
+    {
+      "Id": "w4",
+      "Route": "/p/watchlist",
+      "Title": "watchlist",
+      "Key": "p:watchlist",
+      "Frame": {
+        "X": 274,
+        "Y": 215,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:23:04.641984Z"
+    },
+    {
+      "Id": "w5",
+      "Route": "/p/positions",
+      "Title": "positions",
+      "Key": "p:positions",
+      "Frame": {
+        "X": 304,
+        "Y": 218,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:23:04.74417Z"
+    },
+    {
+      "Id": "w7",
+      "Route": "/w/ws81df14",
+      "Title": "reopened",
+      "Key": "ws81df14",
+      "Frame": {
+        "X": 244,
+        "Y": 185,
+        "W": 1102,
+        "H": 738
+      },
+      "Display": 0,
+      "State": "Minimized",
+      "Opened": "2026-12-04T15:23:17.848256Z"
+    }
+  ],
+  "workspaces": [
+    {
+      "Id": "main",
+      "Name": "Main",
+      "charts": [
+        "TSLA/M5#A",
+        "TSLA/H1#A",
+        "SPY/M5"
+      ]
+    },
+    {
+      "Id": "ws81df14",
+      "Name": "Workspace 1",
+      "charts": [
+        "TSLA/M5#A",
+        "QQQ/M5",
+        "MSFT/M5"
+      ]
+    },
+    {
+      "Id": "ws8cb4f5",
+      "Name": "MSFT (detached)",
+      "charts": []
+    }
+  ],
+  "ok": true,
+  "steps": [
+    {
+      "step": "main-window-streaming",
+      "pass": true,
+      "t": 2.58,
+      "data": {
+        "win": "w1",
+        "report": {
+          "dpr": 2,
+          "w": 1102,
+          "h": 692,
+          "screenX": 0,
+          "screenY": 956,
+          "visible": "visible",
+          "focus": true,
+          "rafHz": 58.8235294117647,
+          "canvases": 56,
+          "backingPixels": 4796672,
+          "charts": [
+            {
+              "n": 5000,
+              "close": 275.2413185941593,
+              "time": 551007300,
+              "shownClose": 275.2413185941593,
+              "shownTime": 551007300000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5000,
+              "close": 245.55771449556997,
+              "time": 551007300,
+              "shownClose": 245.55771449556997,
+              "shownTime": 551007300000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5000,
+              "close": 460.8167340002913,
+              "time": 1337351400,
+              "shownClose": 460.8167340002913,
+              "shownTime": 1337351400000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5000,
+              "close": 216.78907478843126,
+              "time": 551007300,
+              "shownClose": 216.78907478843126,
+              "shownTime": 551007300000,
+              "changed": true,
+              "presentedMatch": true
+            }
+          ],
+          "jsHeap": null,
+          "ws": "main",
+          "kind": "workspace",
+          "chartIds": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "symbols": [
+            "AAPL",
+            "MSFT",
+            "NVDA",
+            "SPY"
+          ],
+          "loadedSymbols": [
+            "AAPL",
+            "MSFT",
+            "NVDA",
+            "SPY"
+          ],
+          "at": "2026-12-04T15:23:02.3120150Z"
+        },
+        "server": {
+          "circuits": 1,
+          "connected": 1,
+          "liveCharts": 4,
+          "series": 13,
+          "subscribers": 4,
+          "proc": {
+            "rssMB": 209.1,
+            "managedMB": 63.9,
+            "cpuS": 1.31,
+            "threads": 40
+          },
+          "subsBySeries": {
+            "MSFT/M5": 1,
+            "NVDA/H1": 1,
+            "SPY/M5": 1,
+            "AAPL/M5": 1
+          }
+        }
+      }
+    },
+    {
+      "step": "open-from-service",
+      "pass": true,
+      "t": 2.71,
+      "data": {
+        "win": "w2",
+        "ms": 132,
+        "thread": "threadpool"
+      }
+    },
+    {
+      "step": "open-from-razor",
+      "pass": true,
+      "t": 4.85,
+      "data": {
+        "win": "w3",
+        "ws": "ws81df14",
+        "msToStreaming": 2136,
+        "server": {
+          "circuits": 3,
+          "connected": 3,
+          "liveCharts": 6,
+          "series": 13,
+          "subscribers": 6,
+          "proc": {
+            "rssMB": 264.5,
+            "managedMB": 106.8,
+            "cpuS": 2.31,
+            "threads": 42
+          },
+          "subsBySeries": {
+            "QQQ/M5": 1,
+            "MSFT/M5": 1,
+            "NVDA/H1": 1,
+            "SPY/M5": 1,
+            "AAPL/M5": 1,
+            "AMD/M5": 1
+          }
+        }
+      }
+    },
+    {
+      "step": "panels",
+      "pass": true,
+      "t": 5.05,
+      "data": {
+        "watchlist": "w4",
+        "positions": "w5",
+        "rows": 12,
+        "orders": 3
+      }
+    },
+    {
+      "step": "link-group-sync",
+      "pass": true,
+      "t": 5.57,
+      "data": {
+        "mainBefore": [
+          "AAPL",
+          "MSFT",
+          "NVDA",
+          "SPY"
+        ],
+        "mainAfter": [
+          "TSLA",
+          "MSFT",
+          "TSLA",
+          "SPY"
+        ],
+        "ws2After": [
+          "AMD",
+          "QQQ"
+        ]
+      }
+    },
+    {
+      "step": "detach-chart",
+      "pass": true,
+      "t": 9.21,
+      "data": {
+        "win": "w6",
+        "msftSubscribersBefore": 1,
+        "msftSubscribersAfter": 1,
+        "mainCharts": 3
+      }
+    },
+    {
+      "step": "move-chart-between-windows",
+      "pass": true,
+      "t": 12.34,
+      "data": {
+        "ws2Symbols": [
+          "TSLA",
+          "QQQ",
+          "MSFT"
+        ],
+        "msftSubscribers": 1,
+        "detachedWsCharts": 0
+      }
+    },
+    {
+      "step": "close-one-window",
+      "pass": true,
+      "t": 18.05,
+      "data": {
+        "circuitClosedMs": 100,
+        "liveChartsBefore": 6,
+        "liveChartsAfter": 3,
+        "mainStillStreaming": "5/5",
+        "serverBefore": {
+          "circuits": 5,
+          "connected": 5,
+          "liveCharts": 6,
+          "series": 14,
+          "subscribers": 7,
+          "proc": {
+            "rssMB": 246.5,
+            "managedMB": 93.6,
+            "cpuS": 4.01,
+            "threads": 36
+          },
+          "subsBySeries": {
+            "QQQ/M5": 1,
+            "TSLA/M5": 3,
+            "TSLA/H1": 1,
+            "MSFT/M5": 1,
+            "SPY/M5": 1
+          }
+        },
+        "serverAfter": {
+          "circuits": 4,
+          "connected": 4,
+          "liveCharts": 3,
+          "series": 14,
+          "subscribers": 4,
+          "proc": {
+            "rssMB": 248.7,
+            "managedMB": 94.6,
+            "cpuS": 4.37,
+            "threads": 37
+          },
+          "subsBySeries": {
+            "TSLA/M5": 2,
+            "TSLA/H1": 1,
+            "SPY/M5": 1
+          }
+        }
+      }
+    },
+    {
+      "step": "reopen-closed-workspace",
+      "pass": true,
+      "t": 20.22,
+      "data": {
+        "frameAtClose": "244,185 1102x738",
+        "frameReopened": "244,185 1102x738",
+        "symbols": [
+          "TSLA",
+          "QQQ",
+          "MSFT"
+        ],
+        "msToStreaming": 2164
+      }
+    },
+    {
+      "step": "offscreen-rescue",
+      "pass": true,
+      "t": 20.22,
+      "data": {
+        "forcedTo": "-860,33 900x600",
+        "rescued": 1,
+        "now": "244,185 1102x738",
+        "displays": [
+          {
+            "Index": 0,
+            "Key": "0,0,1470x956@2",
+            "Primary": true,
+            "Bounds": {
+              "X": 0,
+              "Y": 0,
+              "W": 1470,
+              "H": 956
+            },
+            "WorkArea": {
+              "X": 0,
+              "Y": 33,
+              "W": 1470,
+              "H": 923
+            },
+            "Scale": 2
+          }
+        ]
+      }
+    },
+    {
+      "step": "move-to-display",
+      "pass": true,
+      "t": 20.22,
+      "data": {
+        "displays": 1,
+        "frame": "244,185 1102x738",
+        "saved": {
+          "DisplayKey": "0,0,1470x956@2",
+          "DisplayIndex": 0,
+          "DisplayBounds": {
+            "X": 0,
+            "Y": 0,
+            "W": 1470,
+            "H": 956
+          },
+          "Relative": {
+            "X": 244,
+            "Y": 185,
+            "W": 1102,
+            "H": 738
+          },
+          "State": "Normal"
+        }
+      }
+    },
+    {
+      "step": "minimise-restore",
+      "pass": true,
+      "t": 24.23,
+      "data": {
+        "whileMinimised": {
+          "dpr": 2,
+          "w": 1102,
+          "h": 710,
+          "screenX": 0,
+          "screenY": 956,
+          "visible": "hidden",
+          "focus": false,
+          "rafHz": 58.8235294117647,
+          "canvases": 42,
+          "backingPixels": 3715872,
+          "charts": [
+            {
+              "n": 5001,
+              "close": 514.7190352213785,
+              "time": 551008800,
+              "shownClose": 514.7190352213785,
+              "shownTime": 551008800000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5001,
+              "close": 462.5177611018826,
+              "time": 551008800,
+              "shownClose": 462.5177611018826,
+              "shownTime": 551008800000,
+              "changed": true,
+              "presentedMatch": true
+            },
+            {
+              "n": 5001,
+              "close": 245.96137069861282,
+              "time": 551008800,
+              "shownClose": 245.96137069861282,
+              "shownTime": 551008800000,
+              "changed": true,
+              "presentedMatch": true
+            }
+          ],
+          "jsHeap": null,
+          "ws": "ws81df14",
+          "kind": "workspace",
+          "chartIds": [
+            "c5",
+            "c6",
+            "c2"
+          ],
+          "symbols": [
+            "TSLA",
+            "QQQ",
+            "MSFT"
+          ],
+          "loadedSymbols": [
+            "TSLA",
+            "QQQ",
+            "MSFT"
+          ],
+          "at": "2026-12-04T15:23:23.1044170Z"
+        },
+        "mainStreaming": true
+      }
+    },
+    {
+      "step": "navigation-guard",
+      "pass": true,
+      "t": 25.73,
+      "data": {
+        "blocked": 1,
+        "mainStillStreaming": true
+      }
+    }
+  ],
+  "events": [
+    "15:22:59.878 w1 open /w/main frame 184,122 1102x720 (default)",
+    "15:23:00.005 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:23:02.373 w2 open /p/strategies frame 214,155 1102x738 (default)",
+    "15:23:02.399 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)",
+    "15:23:02.400 w2 placement exact 214,155 1102x738 (pre-show)",
+    "15:23:02.505 w3 open /w/ws81df14 frame 244,185 1102x738 (default)",
+    "15:23:02.530 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)",
+    "15:23:02.530 w3 placement exact 244,185 1102x738 (pre-show)",
+    "15:23:04.642 w4 open /p/watchlist frame 274,215 1102x738 (default)",
+    "15:23:04.663 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)",
+    "15:23:04.664 w4 placement exact 274,215 1102x738 (pre-show)",
+    "15:23:04.744 w5 open /p/positions frame 304,218 1102x738 (default)",
+    "15:23:04.765 w5 placement requested 304,218 1102x738 got 0,928 1102x738 corrected 304,218 1102x738 (default)",
+    "15:23:04.765 w5 placement exact 304,218 1102x738 (pre-show)",
+    "15:23:05.365 w6 open /w/ws8cb4f5 frame 334,218 1102x738 (default)",
+    "15:23:05.386 w6 placement requested 334,218 1102x738 got 0,928 1102x738 corrected 334,218 1102x738 (default)",
+    "15:23:05.386 w6 placement exact 334,218 1102x738 (pre-show)",
+    "15:23:12.392 w6 closed",
+    "15:23:12.491 w3 closed",
+    "15:23:17.848 w7 open /w/ws81df14 frame 244,185 1102x738 (same-display)",
+    "15:23:17.877 w7 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (same-display)",
+    "15:23:17.877 w7 placement exact 244,185 1102x738 (pre-show)",
+    "15:23:20.015 w7 rescued from -860,33 900x600 to 244,185 1102x738",
+    "15:23:24.025 w1 blocked navigation https://example.com/"
+  ],
+  "navigationsBlocked": 1,
+  "rescues": 1
+}

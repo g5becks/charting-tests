@@ -1,0 +1,17 @@
+15:21:24.281 server http://127.0.0.1:60992 up in 134 ms
+15:21:24.288 w1 open /w/main frame 184,122 1102x720 (default)
+15:21:24.408 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+15:21:24.409 w2 open /p/strategies frame 214,155 1102x738 (same-display)
+15:21:24.437 w2 placement requested 214,155 1102x738 got 0,218 1102x738 corrected 214,155 1102x738 (same-display)
+15:21:24.438 w3 open /p/watchlist frame 274,215 1102x738 (same-display)
+15:21:24.465 w3 placement requested 274,215 1102x738 got 0,218 1102x738 corrected 274,215 1102x738 (same-display)
+15:21:24.465 w4 open /p/positions frame 304,218 1102x738 (same-display)
+15:21:24.487 w4 placement requested 304,218 1102x738 got 0,218 1102x738 corrected 304,218 1102x738 (same-display)
+15:21:24.488 w5 open /w/wsedaaa1 frame 244,185 1102x738 (same-display)
+15:21:24.514 w5 placement requested 244,185 1102x738 got 0,218 1102x738 corrected 244,185 1102x738 (same-display)
+15:21:32.844 w5 closed
+15:21:32.853 w4 closed
+15:21:32.855 w3 closed
+15:21:32.856 w2 closed
+15:21:32.858 w1 closed
+15:21:32.871 shutdown complete in 6 ms (exit 0, reason scenario)

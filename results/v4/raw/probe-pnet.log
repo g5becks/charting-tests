@@ -1,0 +1,10 @@
+     0 OPEN ui-thread-child (Invoke)
+    37 WaitForClose returned for child
+  1142 main alive 3
+  3072 ui-thread-child alive 3
+  4145 main alive 6
+  6041 CLOSE main
+  6042 CLOSING main
+  6076 ui-thread-child alive 6
+  8123 main alive 9
+  9089 ui-thread-child alive 9

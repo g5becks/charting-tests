@@ -1,0 +1,233 @@
+{
+ "name": "net-1m-deflate",
+ "shape": "netem",
+ "rate": "1mbit",
+ "owdMs": 75,
+ "gotoErr": null,
+ "loadMs": 2489,
+ "title": "BENCH_DONE",
+ "elapsedMs": 46404,
+ "ws": [
+  {
+   "url": "ws://sts-srv:5000/_blazor?id=7kISgpNy0nxei5f-7--rgw",
+   "opened": 3095,
+   "in": 2200567,
+   "out": 24076,
+   "inN": 249,
+   "maxIn": 153733,
+   "closed": null,
+   "gapsOver5s": 0,
+   "last": 1796400591159
+  }
+ ],
+ "nav": {
+  "load": 2465.300000011921,
+  "resources": [
+   {
+    "n": "theme.css",
+    "ms": 233,
+    "kb": 2
+   },
+   {
+    "n": "blazorblueprint.css",
+    "ms": 654,
+    "kb": 25
+   },
+   {
+    "n": "sts.css",
+    "ms": 671,
+    "kb": 2
+   },
+   {
+    "n": "theme-init.js",
+    "ms": 690,
+    "kb": 2
+   },
+   {
+    "n": "blazor.web.js",
+    "ms": 1312,
+    "kb": 67
+   },
+   {
+    "n": "initializers",
+    "ms": 205,
+    "kb": 0
+   },
+   {
+    "n": "negotiate?negotiateVersion=1",
+    "ms": 215,
+    "kb": 1
+   },
+   {
+    "n": "sts-bench.js",
+    "ms": 220,
+    "kb": 4
+   },
+   {
+    "n": "sts-chart.js",
+    "ms": 245,
+    "kb": 1
+   },
+   {
+    "n": "bb-primitives.js?assets=5&v=4.2.0%2B51ba",
+    "ms": 232,
+    "kb": 2
+   },
+   {
+    "n": "sts-core.js",
+    "ms": 233,
+    "kb": 8
+   },
+   {
+    "n": "click-outside.js",
+    "ms": 507,
+    "kb": 3
+   },
+   {
+    "n": "element-utils.js",
+    "ms": 426,
+    "kb": 4
+   },
+   {
+    "n": "escape-keydown.js",
+    "ms": 439,
+    "kb": 1
+   },
+   {
+    "n": "focus-trap.js?rev=1",
+    "ms": 462,
+    "kb": 2
+   },
+   {
+    "n": "keyboard-nav.js",
+    "ms": 481,
+    "kb": 1
+   },
+   {
+    "n": "keyboard-shortcuts.js",
+    "ms": 429,
+    "kb": 2
+   },
+   {
+    "n": "match-trigger-width.js",
+    "ms": 592,
+    "kb": 1
+   },
+   {
+    "n": "menu-keyboard.js",
+    "ms": 627,
+    "kb": 4
+   },
+   {
+    "n": "native-dialog.js",
+    "ms": 649,
+    "kb": 2
+   },
+   {
+    "n": "overlay.js",
+    "ms": 706,
+    "kb": 7
+   },
+   {
+    "n": "portal.js",
+    "ms": 727,
+    "kb": 3
+   },
+   {
+    "n": "positioning.js",
+    "ms": 776,
+    "kb": 6
+   },
+   {
+    "n": "scroll-area.js",
+    "ms": 782,
+    "kb": 2
+   },
+   {
+    "n": "select.js",
+    "ms": 817,
+    "kb": 5
+   },
+   {
+    "n": "signature-pad.js",
+    "ms": 883,
+    "kb": 7
+   },
+   {
+    "n": "slider.js",
+    "ms": 892,
+    "kb": 2
+   },
+   {
+    "n": "sortable.js",
+    "ms": 916,
+    "kb": 3
+   },
+   {
+    "n": "swipe-area.js",
+    "ms": 959,
+    "kb": 3
+   },
+   {
+    "n": "table-row-nav.js",
+    "ms": 987,
+    "kb": 3
+   },
+   {
+    "n": "tree-keyboard.js?rev=2",
+    "ms": 1013,
+    "kb": 3
+   },
+   {
+    "n": "kline.js",
+    "ms": 594,
+    "kb": 6
+   },
+   {
+    "n": "unique-id.js",
+    "ms": 605,
+    "kb": 1
+   },
+   {
+    "n": "theme-scope.js",
+    "ms": 417,
+    "kb": 1
+   },
+   {
+    "n": "floating-ui-dom.esm.min.js",
+    "ms": 421,
+    "kb": 8
+   },
+   {
+    "n": "drag-updates.js",
+    "ms": 308,
+    "kb": 2
+   },
+   {
+    "n": "sortable-keyboard.js",
+    "ms": 313,
+    "kb": 3
+   },
+   {
+    "n": "sortable-transfer.js",
+    "ms": 347,
+    "kb": 1
+   },
+   {
+    "n": "sortable-overlay.js",
+    "ms": 363,
+    "kb": 1
+   },
+   {
+    "n": "klinecharts-10.1.1.min.js",
+    "ms": 740,
+    "kb": 61
+   }
+  ]
+ },
+ "proxyLog": [],
+ "log": [
+  "2685 info: [2026-12-04T16:09:07.549Z] Information: Normalizing '_blazor' to 'http://sts-srv:5000/_blazor'.",
+  "3359 info: [2026-12-04T16:09:08.229Z] Information: WebSocket connected to ws://sts-srv:5000/_blazor?id=7kISgpNy0nxei5f-7--rgw."
+ ]
+}

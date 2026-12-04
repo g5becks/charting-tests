@@ -1,0 +1,37 @@
+15:35:18.068 server http://127.0.0.1:64342 up in 133 ms
+15:35:18.073 w1 open /p/idle frame 184,122 1102x720 (default)
+15:35:18.222 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+15:35:18.273 w2 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=0&wait=1&name=mw-8x1-20hz frame 0,33 490x307 (requested)
+15:35:18.306 w2 placement requested 0,33 490x307 got 0,928 490x307 corrected 0,33 490x307 (requested)
+15:35:18.306 w2 placement exact 0,33 490x307 (pre-show)
+15:35:18.322 w3 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=1&wait=1&name=mw-8x1-20hz frame 490,33 490x307 (requested)
+15:35:18.354 w3 placement requested 490,33 490x307 got 0,928 490x307 corrected 490,33 490x307 (requested)
+15:35:18.354 w3 placement exact 490,33 490x307 (pre-show)
+15:35:18.360 w4 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=2&wait=1&name=mw-8x1-20hz frame 980,33 490x307 (requested)
+15:35:18.391 w4 placement requested 980,33 490x307 got 0,928 490x307 corrected 980,33 490x307 (requested)
+15:35:18.391 w4 placement exact 980,33 490x307 (pre-show)
+15:35:18.403 w5 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=3&wait=1&name=mw-8x1-20hz frame 0,340 490x307 (requested)
+15:35:18.438 w5 placement requested 0,340 490x307 got 0,928 490x307 corrected 0,340 490x307 (requested)
+15:35:18.438 w5 placement exact 0,340 490x307 (pre-show)
+15:35:18.445 w6 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=4&wait=1&name=mw-8x1-20hz frame 490,340 490x307 (requested)
+15:35:18.477 w6 placement requested 490,340 490x307 got 0,928 490x307 corrected 490,340 490x307 (requested)
+15:35:18.477 w6 placement exact 490,340 490x307 (pre-show)
+15:35:18.484 w7 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=5&wait=1&name=mw-8x1-20hz frame 980,340 490x307 (requested)
+15:35:18.516 w7 placement requested 980,340 490x307 got 0,928 490x307 corrected 980,340 490x307 (requested)
+15:35:18.517 w7 placement exact 980,340 490x307 (pre-show)
+15:35:18.546 w8 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=6&wait=1&name=mw-8x1-20hz frame 0,647 490x307 (requested)
+15:35:18.583 w8 placement requested 0,647 490x307 got 0,928 490x307 corrected 0,647 490x307 (requested)
+15:35:18.584 w8 placement exact 0,647 490x307 (pre-show)
+15:35:18.603 w9 open /mwb?charts=1&cols=1&ind=4&sym=diff&secs=12&offset=7&wait=1&name=mw-8x1-20hz frame 490,647 490x307 (requested)
+15:35:18.646 w9 placement requested 490,647 490x307 got 0,928 490x307 corrected 490,647 490x307 (requested)
+15:35:18.647 w9 placement exact 490,647 490x307 (pre-show)
+15:35:33.783 w2 closed
+15:35:33.884 w3 closed
+15:35:33.987 w4 closed
+15:35:34.089 w5 closed
+15:35:34.191 w6 closed
+15:35:34.298 w7 closed
+15:35:34.341 w8 closed
+15:35:34.447 w9 closed
+15:35:37.806 w1 closed
+15:35:37.854 shutdown complete in 38 ms (exit 0, reason scenario)

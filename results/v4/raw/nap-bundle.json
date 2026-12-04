@@ -1,0 +1,543 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "napStartEpochMs": 1796401233086,
+  "napEndEpochMs": 1796401353111,
+  "duringNap": [
+    {
+      "t": 10,
+      "visible": "hidden",
+      "at": "2026-12-04T16:20:43.0534450Z",
+      "charts": [
+        {
+          "n": 5006,
+          "close": 275.0962601500169,
+          "time": 551009100,
+          "shownClose": 275.0962601500169,
+          "shownTime": 551009100000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5006,
+          "close": 245.90425870595058,
+          "time": 551009100,
+          "shownClose": 245.90425870595058,
+          "shownTime": 551009100000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5006,
+          "close": 461.1364960709521,
+          "time": 1337607000,
+          "shownClose": 461.1364960709521,
+          "shownTime": 1337607000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5006,
+          "close": 216.38301617301465,
+          "time": 551009100,
+          "shownClose": 216.38301617301465,
+          "shownTime": 551009100000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 20,
+      "visible": "hidden",
+      "at": "2026-12-04T16:20:53.0540710Z",
+      "charts": [
+        {
+          "n": 5009,
+          "close": 274.5702403225807,
+          "time": 551010000,
+          "shownClose": 274.5702403225807,
+          "shownTime": 551010000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5009,
+          "close": 246.17065475722643,
+          "time": 551010000,
+          "shownClose": 246.17065475722643,
+          "shownTime": 551010000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5009,
+          "close": 463.8598741379797,
+          "time": 1337679000,
+          "shownClose": 463.8598741379797,
+          "shownTime": 1337679000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5009,
+          "close": 217.08613181895208,
+          "time": 551010000,
+          "shownClose": 217.08613181895208,
+          "shownTime": 551010000000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 30,
+      "visible": "hidden",
+      "at": "2026-12-04T16:21:03.0524790Z",
+      "charts": [
+        {
+          "n": 5011,
+          "close": 274.9983493401692,
+          "time": 551010600,
+          "shownClose": 274.9983493401692,
+          "shownTime": 551010600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5011,
+          "close": 245.90452498765003,
+          "time": 551010600,
+          "shownClose": 245.90452498765003,
+          "shownTime": 551010600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5011,
+          "close": 467.85307467363555,
+          "time": 1337686200,
+          "shownClose": 467.85307467363555,
+          "shownTime": 1337686200000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5011,
+          "close": 217.42488054769038,
+          "time": 551010600,
+          "shownClose": 217.42488054769038,
+          "shownTime": 551010600000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 40,
+      "visible": "hidden",
+      "at": "2026-12-04T16:21:13.0536050Z",
+      "charts": [
+        {
+          "n": 5014,
+          "close": 274.94850604036947,
+          "time": 551011500,
+          "shownClose": 274.94850604036947,
+          "shownTime": 551011500000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5014,
+          "close": 246.02236836786963,
+          "time": 551011500,
+          "shownClose": 246.02236836786963,
+          "shownTime": 551011500000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5014,
+          "close": 467.6033678002726,
+          "time": 1337697000,
+          "shownClose": 467.6033678002726,
+          "shownTime": 1337697000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5014,
+          "close": 217.24436290449376,
+          "time": 551011500,
+          "shownClose": 217.24436290449376,
+          "shownTime": 551011500000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 50,
+      "visible": "hidden",
+      "at": "2026-12-04T16:21:23.0557240Z",
+      "charts": [
+        {
+          "n": 5016,
+          "close": 275.34603648251573,
+          "time": 551012100,
+          "shownClose": 275.34603648251573,
+          "shownTime": 551012100000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5016,
+          "close": 244.91456293679045,
+          "time": 551012100,
+          "shownClose": 244.91456293679045,
+          "shownTime": 551012100000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5016,
+          "close": 467.31465657527986,
+          "time": 1337765400,
+          "shownClose": 467.31465657527986,
+          "shownTime": 1337765400000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5016,
+          "close": 217.29568349054608,
+          "time": 551012100,
+          "shownClose": 217.29568349054608,
+          "shownTime": 551012100000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 60,
+      "visible": "hidden",
+      "at": "2026-12-04T16:21:33.0558340Z",
+      "charts": [
+        {
+          "n": 5019,
+          "close": 275.52726635565386,
+          "time": 551013000,
+          "shownClose": 275.52726635565386,
+          "shownTime": 551013000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5019,
+          "close": 245.73652483959157,
+          "time": 551013000,
+          "shownClose": 245.73652483959157,
+          "shownTime": 551013000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5019,
+          "close": 469.91182590581866,
+          "time": 1337776200,
+          "shownClose": 469.91182590581866,
+          "shownTime": 1337776200000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5019,
+          "close": 216.68283278143352,
+          "time": 551013000,
+          "shownClose": 216.68283278143352,
+          "shownTime": 551013000000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 70,
+      "visible": "hidden",
+      "at": "2026-12-04T16:21:43.0611730Z",
+      "charts": [
+        {
+          "n": 5021,
+          "close": 276.40448624813524,
+          "time": 551013600,
+          "shownClose": 276.40448624813524,
+          "shownTime": 551013600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5021,
+          "close": 245.12606778329973,
+          "time": 551013600,
+          "shownClose": 245.12606778329973,
+          "shownTime": 551013600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5021,
+          "close": 470.424736269285,
+          "time": 1337783400,
+          "shownClose": 470.424736269285,
+          "shownTime": 1337783400000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5021,
+          "close": 216.31446386129872,
+          "time": 551013600,
+          "shownClose": 216.31446386129872,
+          "shownTime": 551013600000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 80,
+      "visible": "hidden",
+      "at": "2026-12-04T16:21:52.1394060Z",
+      "charts": [
+        {
+          "n": 5024,
+          "close": 275.85685954324214,
+          "time": 551014500,
+          "shownClose": 275.85685954324214,
+          "shownTime": 551014500000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5024,
+          "close": 245.21534189759262,
+          "time": 551014500,
+          "shownClose": 245.21534189759262,
+          "shownTime": 551014500000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5024,
+          "close": 469.9122159479176,
+          "time": 1337855400,
+          "shownClose": 469.9122159479176,
+          "shownTime": 1337855400000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5024,
+          "close": 216.95997279717542,
+          "time": 551014500,
+          "shownClose": 216.95997279717542,
+          "shownTime": 551014500000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 90,
+      "visible": "hidden",
+      "at": "2026-12-04T16:22:03.0538030Z",
+      "charts": [
+        {
+          "n": 5026,
+          "close": 276.4736159404773,
+          "time": 551015100,
+          "shownClose": 276.4736159404773,
+          "shownTime": 551015100000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5026,
+          "close": 245.87415074043884,
+          "time": 551015100,
+          "shownClose": 245.87415074043884,
+          "shownTime": 551015100000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5026,
+          "close": 473.299641965337,
+          "time": 1337862600,
+          "shownClose": 473.299641965337,
+          "shownTime": 1337862600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5026,
+          "close": 216.54088807874626,
+          "time": 551015100,
+          "shownClose": 216.54088807874626,
+          "shownTime": 551015100000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 100,
+      "visible": "hidden",
+      "at": "2026-12-04T16:22:12.0563610Z",
+      "charts": [
+        {
+          "n": 5029,
+          "close": 276.3216835219735,
+          "time": 551016000,
+          "shownClose": 276.3216835219735,
+          "shownTime": 551016000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5029,
+          "close": 246.58611274291547,
+          "time": 551016000,
+          "shownClose": 246.58611274291547,
+          "shownTime": 551016000000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5029,
+          "close": 471.9772189386569,
+          "time": 1337873400,
+          "shownClose": 471.9772189386569,
+          "shownTime": 1337873400000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5029,
+          "close": 216.4942242163297,
+          "time": 551016000,
+          "shownClose": 216.4942242163297,
+          "shownTime": 551016000000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 110,
+      "visible": "hidden",
+      "at": "2026-12-04T16:22:23.0559600Z",
+      "charts": [
+        {
+          "n": 5031,
+          "close": 276.68543682827385,
+          "time": 551016600,
+          "shownClose": 276.68543682827385,
+          "shownTime": 551016600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5031,
+          "close": 246.34251065350136,
+          "time": 551016600,
+          "shownClose": 246.34251065350136,
+          "shownTime": 551016600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5031,
+          "close": 471.1475459344273,
+          "time": 1337941800,
+          "shownClose": 471.1475459344273,
+          "shownTime": 1337941800000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5031,
+          "close": 216.5121176012768,
+          "time": 551016600,
+          "shownClose": 216.5121176012768,
+          "shownTime": 551016600000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    },
+    {
+      "t": 120,
+      "visible": "hidden",
+      "at": "2026-12-04T16:22:32.0586860Z",
+      "charts": [
+        {
+          "n": 5034,
+          "close": 276.4914130506339,
+          "time": 551017500,
+          "shownClose": 276.4914130506339,
+          "shownTime": 551017500000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5034,
+          "close": 245.94683512901017,
+          "time": 551017500,
+          "shownClose": 245.94683512901017,
+          "shownTime": 551017500000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5034,
+          "close": 476.43195627033015,
+          "time": 1337952600,
+          "shownClose": 476.43195627033015,
+          "shownTime": 1337952600000,
+          "changed": true,
+          "presentedMatch": true
+        },
+        {
+          "n": 5034,
+          "close": 216.83819896037468,
+          "time": 551017500,
+          "shownClose": 216.83819896037468,
+          "shownTime": 551017500000,
+          "changed": true,
+          "presentedMatch": true
+        }
+      ]
+    }
+  ],
+  "ok": true,
+  "steps": [
+    {
+      "step": "nap-restore",
+      "pass": true,
+      "t": 137.92,
+      "data": {
+        "napSec": 120,
+        "msToLiveAfterRestore": 0
+      }
+    }
+  ],
+  "events": [
+    "16:20:15.294 w1 open /w/main frame 184,122 1102x720 (default)",
+    "16:20:15.488 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

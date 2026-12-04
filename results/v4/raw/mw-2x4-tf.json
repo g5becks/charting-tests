@@ -1,0 +1,173 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "config": {
+    "windows": 2,
+    "chartsPerWindow": 4,
+    "cols": 2,
+    "ind": 4,
+    "sym": "tf",
+    "secs": 20,
+    "w": 0,
+    "h": 0
+  },
+  "opened": [
+    {
+      "win": "w2",
+      "at": 65,
+      "proc": {
+        "rssMB": 242.5,
+        "managedMB": 36.3,
+        "cpuS": 1,
+        "threads": 35
+      }
+    },
+    {
+      "win": "w3",
+      "at": 128,
+      "proc": {
+        "rssMB": 245.5,
+        "managedMB": 36.3,
+        "cpuS": 1.07,
+        "threads": 35
+      }
+    }
+  ],
+  "allReadyMs": 1042,
+  "serverReady": {
+    "circuits": 3,
+    "connected": 3,
+    "liveCharts": 8,
+    "series": 14,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 297.1,
+      "managedMB": 64.1,
+      "cpuS": 2.34,
+      "threads": 43
+    },
+    "subsBySeries": {
+      "AAPL/M15": 2,
+      "AAPL/M5": 4,
+      "AAPL/H1": 2
+    }
+  },
+  "goEpochMs": 1796398420966,
+  "serverCpuPct": 7.4935978841988256,
+  "serverAllocMBps": 1.1183811510899038,
+  "doneEpochMs": 1796398441031,
+  "serverEnd": {
+    "circuits": 3,
+    "connected": 3,
+    "liveCharts": 8,
+    "series": 14,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 316.2,
+      "managedMB": 87,
+      "cpuS": 4.44,
+      "threads": 32
+    },
+    "subsBySeries": {
+      "AAPL/M15": 2,
+      "AAPL/M5": 4,
+      "AAPL/H1": 2
+    }
+  },
+  "windowsFinal": [
+    {
+      "Id": "w1",
+      "Route": "/p/idle",
+      "Title": "STS",
+      "Key": "start",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:33:37.52274Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=tf\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-2x4-tf",
+      "Title": "mw0",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 33,
+        "W": 735,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:33:37.923235Z"
+    },
+    {
+      "Id": "w3",
+      "Route": "/mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=tf\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-2x4-tf",
+      "Title": "mw1",
+      "Key": null,
+      "Frame": {
+        "X": 735,
+        "Y": 33,
+        "W": 735,
+        "H": 923
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:33:37.996373Z"
+    }
+  ],
+  "release": {
+    "ok": true,
+    "ms": 207,
+    "server": {
+      "circuits": 1,
+      "connected": 1,
+      "liveCharts": 0,
+      "series": 14,
+      "subscribers": 0,
+      "proc": {
+        "rssMB": 319.6,
+        "managedMB": 67.1,
+        "cpuS": 4.51,
+        "threads": 33
+      },
+      "subsBySeries": {}
+    }
+  },
+  "afterClose": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 0,
+    "series": 14,
+    "subscribers": 0,
+    "proc": {
+      "rssMB": 321,
+      "managedMB": 67.3,
+      "cpuS": 4.88,
+      "threads": 33
+    },
+    "subsBySeries": {}
+  },
+  "ok": true,
+  "steps": [],
+  "events": [
+    "15:33:37.525 w1 open /p/idle frame 184,122 1102x720 (default)",
+    "15:33:37.810 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:33:37.923 w2 open /mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=tf\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-2x4-tf frame 0,33 735x923 (requested)",
+    "15:33:37.981 w2 placement requested 0,33 735x923 got 0,928 735x923 corrected 0,33 735x923 (requested)",
+    "15:33:37.982 w2 placement exact 0,33 735x923 (pre-show)",
+    "15:33:37.996 w3 open /mwb?charts=4\u0026cols=2\u0026ind=4\u0026sym=tf\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-2x4-tf frame 735,33 735x923 (requested)",
+    "15:33:38.045 w3 placement requested 735,33 735x923 got 0,928 735x923 corrected 735,33 735x923 (requested)",
+    "15:33:38.046 w3 placement exact 735,33 735x923 (pre-show)",
+    "15:34:01.298 w2 closed",
+    "15:34:01.397 w3 closed"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Thin native shell: PhotinoX windows around the one Interactive Server app (Sts.AppHost) hosted in this process on
+       loopback. No Blazor-in-WebView hosting (PhotinoX.Blazor is not used). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Sts.Desktop</RootNamespace>
+    <AssemblyName>Sts.Desktop</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- no .razor files in this project: ask for the framework web assets (blazor.web.js) explicitly -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="PhotinoX" Version="5.5.0" />
+    <ProjectReference Include="..\Sts.AppHost\Sts.AppHost.csproj" />
+  </ItemGroup>
+</Project>

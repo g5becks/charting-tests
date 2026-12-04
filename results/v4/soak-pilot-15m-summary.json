@@ -1,0 +1,52 @@
+{
+ "samples": [
+  "0.5m hz=5 rss=343.7 managed=90.2 charts=6 circ=4 subs=6 ok=true",
+  "1.5m hz=5 rss=267.9 managed=94 charts=6 circ=4 subs=4 ok=true",
+  "2.51m hz=5 rss=260.9 managed=109 charts=6 circ=4 subs=5 ok=true",
+  "3.5m hz=5 rss=267.6 managed=113.7 charts=6 circ=4 subs=6 ok=true",
+  "4.51m hz=1 rss=271.7 managed=119.9 charts=6 circ=4 subs=6 ok=true",
+  "5.5m hz=1 rss=263.8 managed=119 charts=6 circ=4 subs=5 ok=true",
+  "6.51m hz=0.2 rss=214.5 managed=121.9 charts=6 circ=4 subs=6 ok=true",
+  "7.5m hz=0.2 rss=201.9 managed=131.5 charts=6 circ=4 subs=6 ok=true",
+  "8.5m hz=2 rss=201.8 managed=135.1 charts=6 circ=4 subs=6 ok=true",
+  "9.51m hz=2 rss=212.1 managed=130.4 charts=6 circ=4 subs=5 ok=true",
+  "10.5m hz=5 rss=236.3 managed=134.9 charts=6 circ=4 subs=5 ok=true",
+  "11.51m hz=5 rss=177.6 managed=144.7 charts=6 circ=4 subs=6 ok=true",
+  "12.5m hz=5 rss=193.6 managed=147.7 charts=6 circ=4 subs=5 ok=true",
+  "13.51m hz=5 rss=202.2 managed=150.8 charts=6 circ=4 subs=5 ok=true",
+  "14.5m hz=1 rss=178.2 managed=150.7 charts=6 circ=4 subs=6 ok=true"
+ ],
+ "procStart": {
+  "gpu": 59.546875,
+  "webcontent": 522.375,
+  "net": 17.671875
+ },
+ "procMid": {
+  "gpu": 64.34375,
+  "webcontent": 491.1875,
+  "net": 17.796875
+ },
+ "procEnd": {
+  "gpu": 63.578125,
+  "webcontent": 775.5625,
+  "net": 13.859375
+ },
+ "gc": {
+  "gen0": 28,
+  "gen1": 7,
+  "gen2": 4,
+  "pauseMs": 104.123,
+  "heapStart": 106.3652114868164,
+  "heapEnd": 148.59458923339844,
+  "fragEnd": 0.95709228515625
+ },
+ "strategyLagP99": {
+  "med": 2.601699999999255,
+  "max": 13.063100000028498
+ },
+ "tickLagP99": {
+  "med": 2.1185000000114087,
+  "max": 15.12769999995362
+ },
+ "cpuAvgPct": 4.7
+}

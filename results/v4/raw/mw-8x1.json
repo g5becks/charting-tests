@@ -1,0 +1,357 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "config": {
+    "windows": 8,
+    "chartsPerWindow": 1,
+    "cols": 1,
+    "ind": 4,
+    "sym": "diff",
+    "secs": 20,
+    "w": 0,
+    "h": 0
+  },
+  "opened": [
+    {
+      "win": "w2",
+      "at": 27,
+      "proc": {
+        "rssMB": 240.3,
+        "managedMB": 36.1,
+        "cpuS": 0.39,
+        "threads": 38
+      }
+    },
+    {
+      "win": "w3",
+      "at": 57,
+      "proc": {
+        "rssMB": 244.4,
+        "managedMB": 36.1,
+        "cpuS": 0.43,
+        "threads": 38
+      }
+    },
+    {
+      "win": "w4",
+      "at": 82,
+      "proc": {
+        "rssMB": 245.3,
+        "managedMB": 36.3,
+        "cpuS": 0.46,
+        "threads": 38
+      }
+    },
+    {
+      "win": "w5",
+      "at": 108,
+      "proc": {
+        "rssMB": 250.2,
+        "managedMB": 39.4,
+        "cpuS": 0.52,
+        "threads": 39
+      }
+    },
+    {
+      "win": "w6",
+      "at": 133,
+      "proc": {
+        "rssMB": 253.9,
+        "managedMB": 39.9,
+        "cpuS": 0.57,
+        "threads": 40
+      }
+    },
+    {
+      "win": "w7",
+      "at": 159,
+      "proc": {
+        "rssMB": 256.1,
+        "managedMB": 40.6,
+        "cpuS": 0.64,
+        "threads": 42
+      }
+    },
+    {
+      "win": "w8",
+      "at": 188,
+      "proc": {
+        "rssMB": 261.6,
+        "managedMB": 38.2,
+        "cpuS": 0.7,
+        "threads": 44
+      }
+    },
+    {
+      "win": "w9",
+      "at": 217,
+      "proc": {
+        "rssMB": 263.9,
+        "managedMB": 39.3,
+        "cpuS": 0.79,
+        "threads": 49
+      }
+    }
+  ],
+  "allReadyMs": 625,
+  "serverReady": {
+    "circuits": 9,
+    "connected": 9,
+    "liveCharts": 8,
+    "series": 12,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 323.8,
+      "managedMB": 81.2,
+      "cpuS": 1.73,
+      "threads": 55
+    },
+    "subsBySeries": {
+      "AAPL/M5": 1,
+      "SPY/M5": 1,
+      "AMZN/M5": 1,
+      "TSLA/M5": 1,
+      "META/M5": 1,
+      "NVDA/M5": 1,
+      "MSFT/M5": 1,
+      "QQQ/M5": 1
+    }
+  },
+  "goEpochMs": 1796398238569,
+  "serverCpuPct": 8.930094621725134,
+  "serverAllocMBps": 2.655956664624509,
+  "doneEpochMs": 1796398258598,
+  "serverEnd": {
+    "circuits": 9,
+    "connected": 9,
+    "liveCharts": 8,
+    "series": 12,
+    "subscribers": 8,
+    "proc": {
+      "rssMB": 204.2,
+      "managedMB": 128.4,
+      "cpuS": 4.05,
+      "threads": 43
+    },
+    "subsBySeries": {
+      "AAPL/M5": 1,
+      "SPY/M5": 1,
+      "AMZN/M5": 1,
+      "TSLA/M5": 1,
+      "META/M5": 1,
+      "NVDA/M5": 1,
+      "MSFT/M5": 1,
+      "QQQ/M5": 1
+    }
+  },
+  "windowsFinal": [
+    {
+      "Id": "w1",
+      "Route": "/p/idle",
+      "Title": "STS",
+      "Key": "start",
+      "Frame": {
+        "X": 184,
+        "Y": 122,
+        "W": 1102,
+        "H": 720
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:35.772739Z"
+    },
+    {
+      "Id": "w2",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw0",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 33,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:35.94168Z"
+    },
+    {
+      "Id": "w3",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=1\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw1",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 33,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:35.974408Z"
+    },
+    {
+      "Id": "w4",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=2\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw2",
+      "Key": null,
+      "Frame": {
+        "X": 980,
+        "Y": 33,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:36.000496Z"
+    },
+    {
+      "Id": "w5",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=3\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw3",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 340,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:36.02611Z"
+    },
+    {
+      "Id": "w6",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw4",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 340,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:36.052242Z"
+    },
+    {
+      "Id": "w7",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=5\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw5",
+      "Key": null,
+      "Frame": {
+        "X": 980,
+        "Y": 340,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:36.076624Z"
+    },
+    {
+      "Id": "w8",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=6\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw6",
+      "Key": null,
+      "Frame": {
+        "X": 0,
+        "Y": 647,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:36.102497Z"
+    },
+    {
+      "Id": "w9",
+      "Route": "/mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=7\u0026wait=1\u0026name=mw-8x1",
+      "Title": "mw7",
+      "Key": null,
+      "Frame": {
+        "X": 490,
+        "Y": 647,
+        "W": 490,
+        "H": 307
+      },
+      "Display": 0,
+      "State": "Normal",
+      "Opened": "2026-12-04T15:30:36.132225Z"
+    }
+  ],
+  "release": {
+    "ok": true,
+    "ms": 822,
+    "server": {
+      "circuits": 1,
+      "connected": 1,
+      "liveCharts": 0,
+      "series": 12,
+      "subscribers": 0,
+      "proc": {
+        "rssMB": 222.4,
+        "managedMB": 130.2,
+        "cpuS": 4.28,
+        "threads": 42
+      },
+      "subsBySeries": {}
+    }
+  },
+  "afterClose": {
+    "circuits": 1,
+    "connected": 1,
+    "liveCharts": 0,
+    "series": 12,
+    "subscribers": 0,
+    "proc": {
+      "rssMB": 222.7,
+      "managedMB": 130.2,
+      "cpuS": 4.57,
+      "threads": 46
+    },
+    "subsBySeries": {}
+  },
+  "ok": true,
+  "steps": [],
+  "events": [
+    "15:30:35.773 w1 open /p/idle frame 184,122 1102x720 (default)",
+    "15:30:35.899 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "15:30:35.941 w2 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=0\u0026wait=1\u0026name=mw-8x1 frame 0,33 490x307 (requested)",
+    "15:30:35.965 w2 placement requested 0,33 490x307 got 0,928 490x307 corrected 0,33 490x307 (requested)",
+    "15:30:35.965 w2 placement exact 0,33 490x307 (pre-show)",
+    "15:30:35.974 w3 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=1\u0026wait=1\u0026name=mw-8x1 frame 490,33 490x307 (requested)",
+    "15:30:35.994 w3 placement requested 490,33 490x307 got 0,928 490x307 corrected 490,33 490x307 (requested)",
+    "15:30:35.994 w3 placement exact 490,33 490x307 (pre-show)",
+    "15:30:36.000 w4 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=2\u0026wait=1\u0026name=mw-8x1 frame 980,33 490x307 (requested)",
+    "15:30:36.020 w4 placement requested 980,33 490x307 got 0,928 490x307 corrected 980,33 490x307 (requested)",
+    "15:30:36.021 w4 placement exact 980,33 490x307 (pre-show)",
+    "15:30:36.026 w5 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=3\u0026wait=1\u0026name=mw-8x1 frame 0,340 490x307 (requested)",
+    "15:30:36.046 w5 placement requested 0,340 490x307 got 0,928 490x307 corrected 0,340 490x307 (requested)",
+    "15:30:36.046 w5 placement exact 0,340 490x307 (pre-show)",
+    "15:30:36.052 w6 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=4\u0026wait=1\u0026name=mw-8x1 frame 490,340 490x307 (requested)",
+    "15:30:36.071 w6 placement requested 490,340 490x307 got 0,928 490x307 corrected 490,340 490x307 (requested)",
+    "15:30:36.072 w6 placement exact 490,340 490x307 (pre-show)",
+    "15:30:36.076 w7 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=5\u0026wait=1\u0026name=mw-8x1 frame 980,340 490x307 (requested)",
+    "15:30:36.097 w7 placement requested 980,340 490x307 got 0,928 490x307 corrected 980,340 490x307 (requested)",
+    "15:30:36.098 w7 placement exact 980,340 490x307 (pre-show)",
+    "15:30:36.102 w8 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=6\u0026wait=1\u0026name=mw-8x1 frame 0,647 490x307 (requested)",
+    "15:30:36.122 w8 placement requested 0,647 490x307 got 0,928 490x307 corrected 0,647 490x307 (requested)",
+    "15:30:36.122 w8 placement exact 0,647 490x307 (pre-show)",
+    "15:30:36.132 w9 open /mwb?charts=1\u0026cols=1\u0026ind=4\u0026sym=diff\u0026secs=20\u0026offset=7\u0026wait=1\u0026name=mw-8x1 frame 490,647 490x307 (requested)",
+    "15:30:36.156 w9 placement requested 490,647 490x307 got 0,928 490x307 corrected 490,647 490x307 (requested)",
+    "15:30:36.156 w9 placement exact 490,647 490x307 (pre-show)",
+    "15:30:58.912 w2 closed",
+    "15:30:59.016 w3 closed",
+    "15:30:59.119 w4 closed",
+    "15:30:59.221 w5 closed",
+    "15:30:59.323 w6 closed",
+    "15:30:59.425 w7 closed",
+    "15:30:59.473 w8 closed",
+    "15:30:59.576 w9 closed"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

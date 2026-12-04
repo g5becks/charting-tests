@@ -5,20 +5,65 @@ export const K = { Load: 1, Prepend: 2, Tail: 3, AppendAfter: 4, ReplaceCols: 5 
 
 export const counters = { framesIn: 0, bytesIn: 0, interopCallsIn: 0, alignedViews: 0, alignCopies: 0, storeReallocs: 0, decodeMs: 0, storeMs: 0, adapterMs: 0, ticksIn: 0, tailFrames: 0, historyLoads: 0, historyMs: [] };
 
-/** Decode a binary frame. Columns are Float64Array VIEWS over the received buffer when it is 8-byte aligned (no copy). */
-export function decode(u8) {
+export const LIMITS = { maxRows: 4_000_000, maxCols: 512, maxPayload: 256 << 20 };
+const FLAG_DEFLATE = 1, FLAG_SHUFFLED = 2, FLAG_TIMEDELTA = 4;
+
+/** Validate a frame header (format v2). Throws on anything malformed; never trusts sizes from the wire. */
+export function header(u8) {
   if (!(u8 instanceof Uint8Array)) u8 = new Uint8Array(u8.buffer ?? u8, u8.byteOffset ?? 0, u8.byteLength);
-  const t0 = performance.now();
+  if (u8.byteLength < HDR) throw new Error('frame: shorter than header');
   const dv = new DataView(u8.buffer, u8.byteOffset, HDR);
-  if (dv.getInt32(0, true) !== 0x31535453) throw new Error('bad frame magic');
-  const f = { kind: dv.getInt32(4, true), n: dv.getInt32(8, true), nc: dv.getInt32(12, true), start: dv.getInt32(16, true), total: dv.getInt32(20, true),
+  if (dv.getInt32(0, true) !== 0x31535453) throw new Error('frame: bad magic');
+  const version = dv.getUint16(44, true), flags = dv.getUint16(46, true);
+  if (version !== 2) throw new Error('frame: unsupported version ' + version);
+  if (flags & ~(FLAG_DEFLATE | FLAG_SHUFFLED | FLAG_TIMEDELTA)) throw new Error('frame: unknown flags');
+  const f = { u8, version, flags, kind: dv.getInt32(4, true), n: dv.getInt32(8, true), nc: dv.getInt32(12, true), start: dv.getInt32(16, true), total: dv.getInt32(20, true),
     seq: dv.getInt32(24, true), ticks: dv.getInt32(28, true), keepLo: dv.getInt32(32, true), keepHi: dv.getInt32(36, true), colOffset: dv.getInt32(40, true),
     stamp: dv.getFloat64(48, true), sentAt: dv.getFloat64(56, true), bytes: u8.byteLength, copied: false, cols: [] };
+  if (f.kind < 1 || f.kind > 5) throw new Error('frame: bad kind');
+  if (f.n < 0 || f.nc < 0 || f.n > LIMITS.maxRows || f.nc > LIMITS.maxCols) throw new Error('frame: bad dimensions');
+  if (f.start < 0 || f.total < 0 || f.keepLo < -1 || f.keepHi < -1 || f.colOffset < 0) throw new Error('frame: bad header field');
+  f.payload = f.n * f.nc * 8;   // ≤ 4e6 × 512 × 8 < 2^53: exact
+  if (f.payload > LIMITS.maxPayload) throw new Error('frame: payload too large');
+  if (!(flags & FLAG_DEFLATE) && u8.byteLength !== HDR + f.payload) throw new Error('frame: length mismatch');
+  return f;
+}
+function views(f, buf, base) { for (let i = 0; i < f.nc; i++) f.cols.push(new Float64Array(buf, base + i * f.n * 8, f.n)); return f; }
+
+/** Decode an uncompressed frame. Columns are Float64Array VIEWS over the received buffer when it is 8-byte aligned (no copy). */
+export function decode(u8) {
+  const t0 = performance.now();
+  const f = header(u8); u8 = f.u8;
+  if (f.flags & FLAG_DEFLATE) throw new Error('frame: compressed frame needs decodeAsync');
   let buf = u8.buffer, base = u8.byteOffset + HDR;
   if (base % 8 !== 0) { buf = u8.slice(HDR).buffer; base = 0; f.copied = true; counters.alignCopies++; } else counters.alignedViews++;
-  for (let i = 0; i < f.nc; i++) f.cols.push(new Float64Array(buf, base + i * f.n * 8, f.n));
+  views(f, buf, base);
   counters.framesIn++; counters.bytesIn += u8.byteLength; counters.decodeMs += performance.now() - t0;
   return f;
+}
+
+/** Decode any frame; compressed frames use the browser's native DecompressionStream('deflate-raw') with a hard size limit. */
+export async function decodeAsync(u8) {
+  const f = header(u8); if (!(f.flags & FLAG_DEFLATE)) return decode(f.u8);
+  const t0 = performance.now();
+  const out = new Uint8Array(f.payload); let got = 0;
+  const reader = new Blob([f.u8.subarray(HDR)]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    if (got + value.byteLength > f.payload) { reader.cancel(); throw new Error('frame: decompressed size exceeds header'); }
+    out.set(value, got); got += value.byteLength;
+  }
+  if (got !== f.payload) throw new Error('frame: decompressed size mismatch');
+  let bytes = out;
+  if (f.flags & FLAG_SHUFFLED) { bytes = new Uint8Array(f.payload); unshuffle(out, bytes, f.n, f.nc); }
+  views(f, bytes.buffer, 0);
+  if (f.flags & FLAG_TIMEDELTA) { const t = f.cols[0]; let acc = 0; for (let i = 0; i < f.n; i++) { acc += t[i]; t[i] = acc; } }
+  counters.framesIn++; counters.bytesIn += f.u8.byteLength; counters.inflatedBytes = (counters.inflatedBytes || 0) + f.payload;
+  counters.decodeMs += performance.now() - t0;
+  return f;
+}
+export function unshuffle(src, dst, n, nc) {
+  for (let c = 0; c < nc; c++) { const s0 = c * n * 8; for (let b = 0; b < 8; b++) { const p = s0 + b * n; for (let i = 0; i < n; i++) dst[s0 + i * 8 + b] = src[p + i]; } }
 }
 
 /** Windowed columnar store: one Float64Array per column with head/tail headroom. col 0 = time (s), 1..5 = OHLCV, 6.. = outputs.
@@ -166,7 +211,7 @@ export class ChartHost {
     if (this.chunks.length > 1) { u8 = new Uint8Array(this.chunkBytes); let o = 0; for (const c of this.chunks) { u8.set(c, o); o += c.byteLength; } }
     this.chunks = [];
     const t0 = performance.now();
-    const f = decode(u8); this.minSeq = f.seq;
+    const f = await decodeAsync(u8); this.minSeq = f.seq;
     this.schema = JSON.parse(schemaJson); this.lay = layout(this.schema.studies);
     const t1 = performance.now();
     this.store.load(f); counters.storeMs += performance.now() - t1;
@@ -184,6 +229,7 @@ export class ChartHost {
   frame(u8, annsJson) {
     counters.interopCallsIn++;
     const recv = nowEpoch(); this.lastFrameAt = performance.now();
+    if (u8 && (header(u8).flags & FLAG_DEFLATE || header(u8).kind === K.Prepend)) return this._historyFrame(u8, annsJson);
     if (u8) {
       const f = decode(u8);
       if (f.seq <= this.minSeq) { counters.staleFramesIgnored = (counters.staleFramesIgnored || 0) + 1; return; }
@@ -202,6 +248,18 @@ export class ChartHost {
     }
     if (annsJson) this.applyAnns(JSON.parse(annsJson));
   }
+  /** Server-pushed history (progressive loading) or compressed replace-columns frame. */
+  async _historyFrame(u8, annsJson) {
+    const f = await decodeAsync(u8);
+    if (f.seq <= this.minSeq) { counters.staleFramesIgnored = (counters.staleFramesIgnored || 0) + 1; return; }
+    if (f.kind === K.Prepend) {
+      if (f.start + f.n !== this.store.start) { counters.droppedHistory = (counters.droppedHistory || 0) + 1; return; }   // superseded window
+      const ev = this.store.prepend(f); this.adapter.prepended(f.n, ev); counters.historyLoads++;
+      if (this.adapter.historyPushed) this.adapter.historyPushed(f.n);
+    } else if (f.kind === K.ReplaceCols) { this.store.replaceCols(f); this.adapter.columnsChanged(); }
+    if (annsJson) this.applyAnns(JSON.parse(annsJson));
+    this.notifyState();
+  }
   _measureApply(f, recv) {
     const rec = { seq: f.seq, ticks: f.ticks, stamp: f.stamp, sentAt: f.sentAt, recv, applied: nowEpoch() };
     afterPaint().then(() => { rec.presented = nowEpoch(); if (this.applyLat.length < 20000) this.applyLat.push(rec); });
@@ -212,11 +270,12 @@ export class ChartHost {
   }
   applyAnnsJson(json) { this.applyAnns(JSON.parse(json)); }
   setStudies(schemaJson) { this.schema = JSON.parse(schemaJson); this.lay = layout(this.schema.studies); }
-  addStudies(studiesJson, u8, annsJson) {
+  async addStudies(studiesJson, u8, annsJson) {
     counters.interopCallsIn++;
+    const f = await decodeAsync(u8);
     const add = JSON.parse(studiesJson);
     this.schema.studies.push(...add); this.lay = layout(this.schema.studies);
-    const f = decode(u8); this.store.replaceCols(f);
+    this.store.replaceCols(f);
     if (annsJson) for (const a of JSON.parse(annsJson)) { if (a.rm) this.anns.delete(a.id); else this.anns.set(a.id, a); }
     this.adapter.studiesChanged();
   }
@@ -249,7 +308,7 @@ export class ChartHost {
     try {
       const u8 = await this.dotnet.invokeMethodAsync(dir === 'before' ? 'LoadBefore' : 'LoadAfter', Math.round(count), Math.round(this.store.start + edge));
       if (this.disposed) return;
-      const f = decode(u8);
+      const f = await decodeAsync(u8);
       if (f.kind === K.Prepend) { const ev = this.store.prepend(f); this.live = this.store.end >= this.store.total; this.adapter.prepended(f.n, ev); }
       else { const ev = this.store.appendAfter(f); this.live = this.store.end >= this.store.total; this.adapter.appended(f.n, ev); }
       counters.historyLoads++; counters.historyMs.push(performance.now() - t0);
@@ -261,7 +320,7 @@ export class ChartHost {
     if (this.store.start <= 0) return 0;
     const t0 = performance.now();
     const u8 = await this.dotnet.invokeMethodAsync('LoadBefore', Math.round(count), 2147483000);
-    const f = decode(u8); this.store.prepend(f);
+    const f = await decodeAsync(u8); this.store.prepend(f);
     counters.historyLoads++; counters.historyMs.push(performance.now() - t0);
     this.notifyState();
     return f.n;
@@ -270,7 +329,7 @@ export class ChartHost {
   async resync(u8, annsJson) {
     counters.interopCallsIn++; counters.resyncs = (counters.resyncs || 0) + 1;
     const view = this.adapter.visible?.(); const startBefore = this.store.start;
-    const f = decode(u8); this.minSeq = f.seq; this.store.load(f); this.live = this.store.end >= f.total; this.lastFrameAt = performance.now();
+    const f = await decodeAsync(u8); this.minSeq = f.seq; this.store.load(f); this.live = this.store.end >= f.total; this.lastFrameAt = performance.now();
     this.anns.clear(); for (const a of JSON.parse(annsJson)) this.anns.set(a.id, a);
     const shift = startBefore - this.store.start;
     this.ready = false;
@@ -278,9 +337,9 @@ export class ChartHost {
     this.ready = true; this.notifyState();
   }
   /** .NET re-centered the window (go to date / jump to latest): full reload keeping the schema. */
-  reload(u8, annsJson, focusTime, visibleBars) {
+  async reload(u8, annsJson, focusTime, visibleBars) {
     counters.interopCallsIn++;
-    const f = decode(u8); this.minSeq = f.seq; this.store.load(f); this.live = this.store.end >= f.total;
+    const f = await decodeAsync(u8); this.minSeq = f.seq; this.store.load(f); this.live = this.store.end >= f.total;
     if (annsJson) { this.anns.clear(); for (const a of JSON.parse(annsJson)) this.anns.set(a.id, a); }
     this.ready = false;
     return Promise.resolve(this.adapter.load(visibleBars, null, focusTime)).then(() => { this.ready = true; this.notifyState(); });

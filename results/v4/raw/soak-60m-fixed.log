@@ -1,0 +1,62 @@
+17:39:29.721 server http://127.0.0.1:58976 up in 197 ms
+17:39:29.726 w1 open /w/main frame 184,122 1102x720 (default)
+17:39:29.890 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)
+17:39:32.526 w2 open /w/ws42ee46 frame 214,155 1102x738 (default)
+17:39:32.553 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)
+17:39:32.554 w2 placement exact 214,155 1102x738 (pre-show)
+17:39:32.559 w3 open /p/watchlist frame 244,185 1102x738 (default)
+17:39:32.579 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)
+17:39:32.579 w3 placement exact 244,185 1102x738 (pre-show)
+17:39:32.590 w4 open /p/positions frame 274,215 1102x738 (default)
+17:39:32.609 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)
+17:39:32.610 w4 placement exact 274,215 1102x738 (pre-show)
+17:44:35.497 w2 closed
+17:44:38.346 w5 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+17:44:38.387 w5 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+17:44:38.387 w5 placement exact 214,155 1102x738 (pre-show)
+17:49:35.386 w5 closed
+17:49:38.234 w6 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+17:49:38.278 w6 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+17:49:38.279 w6 placement exact 214,155 1102x738 (pre-show)
+17:54:35.356 w6 closed
+17:54:38.205 w7 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+17:54:38.234 w7 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+17:54:38.234 w7 placement exact 214,155 1102x738 (pre-show)
+17:59:35.261 w7 closed
+17:59:38.113 w8 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+17:59:38.176 w8 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+17:59:38.177 w8 placement exact 214,155 1102x738 (pre-show)
+18:04:35.296 w8 closed
+18:04:38.145 w9 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:04:38.167 w9 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:04:38.167 w9 placement exact 214,155 1102x738 (pre-show)
+18:09:35.428 w9 closed
+18:09:38.279 w10 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:09:38.315 w10 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:09:38.316 w10 placement exact 214,155 1102x738 (pre-show)
+18:14:35.499 w10 closed
+18:14:38.347 w11 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:14:38.382 w11 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:14:38.383 w11 placement exact 214,155 1102x738 (pre-show)
+18:19:35.082 w11 closed
+18:19:37.931 w12 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:19:37.968 w12 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:19:37.968 w12 placement exact 214,155 1102x738 (pre-show)
+18:24:35.171 w12 closed
+18:24:38.020 w13 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:24:38.052 w13 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:24:38.052 w13 placement exact 214,155 1102x738 (pre-show)
+18:29:35.165 w13 closed
+18:29:38.015 w14 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:29:38.052 w14 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:29:38.053 w14 placement exact 214,155 1102x738 (pre-show)
+18:34:35.325 w14 closed
+18:34:38.172 w15 open /w/ws42ee46 frame 214,155 1102x738 (same-display)
+18:34:38.192 w15 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)
+18:34:38.192 w15 placement exact 214,155 1102x738 (pre-show)
+18:39:38.108 STEP soak-end-streaming: PASS {"minutes":60,"samples":60,"churn":11,"badPresentedSamples":0,"final":{"circuits":4,"connected":4,"liveCharts":6,"series":18,"subscribers":6,"proc":{"rssMB":190,"managedMB":152.6,"cpuS":157.93,"threads":30},"subsBySeries":{"MSFT/M5":1,"AMZN/H1":1,"AMZN/M5":2,"SPY/M5":1,"QQQ/M5":1}}}
+18:39:38.617 w15 closed
+18:39:38.619 w4 closed
+18:39:38.620 w3 closed
+18:39:38.621 w1 closed
+18:39:38.636 shutdown complete in 7 ms (exit 0, reason scenario)

@@ -1,0 +1,437 @@
+{
+  "host": "PhotinoX 5.5.0 thin shell",
+  "os": "Unix 27.2.1",
+  "closeViaBlank": true,
+  "soakSamples": [
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 14,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 343.7,
+        "managedMB": 90.2,
+        "cpuS": 5.25,
+        "threads": 36
+      },
+      "subsBySeries": {
+        "SPY/M5": 1,
+        "QQQ/M5": 1,
+        "AAPL/M5": 2,
+        "AAPL/H1": 1,
+        "MSFT/M5": 1
+      },
+      "min": 0.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 15,
+      "subscribers": 4,
+      "proc": {
+        "rssMB": 267.9,
+        "managedMB": 94,
+        "cpuS": 8.54,
+        "threads": 34
+      },
+      "subsBySeries": {
+        "SPY/M5": 1,
+        "NVDA/H1": 1,
+        "QQQ/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 1.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 17,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 260.9,
+        "managedMB": 109,
+        "cpuS": 11.33,
+        "threads": 32
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1
+      },
+      "min": 2.51,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 267.6,
+        "managedMB": 113.7,
+        "cpuS": 13.81,
+        "threads": 34
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "AAPL/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AAPL/H1": 1
+      },
+      "min": 3.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 271.7,
+        "managedMB": 119.9,
+        "cpuS": 16.57,
+        "threads": 31
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "NVDA/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "NVDA/H1": 1
+      },
+      "min": 4.51,
+      "hz": 1,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 0
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 263.8,
+        "managedMB": 119,
+        "cpuS": 18.96,
+        "threads": 35
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AMZN/H1": 1
+      },
+      "min": 5.5,
+      "hz": 1,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 214.5,
+        "managedMB": 121.9,
+        "cpuS": 21.3,
+        "threads": 32
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "AAPL/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AAPL/H1": 1
+      },
+      "min": 6.51,
+      "hz": 0.2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 201.9,
+        "managedMB": 131.5,
+        "cpuS": 23.16,
+        "threads": 32
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "NVDA/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "NVDA/H1": 1
+      },
+      "min": 7.5,
+      "hz": 0.2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 201.8,
+        "managedMB": 135.1,
+        "cpuS": 25.63,
+        "threads": 34
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AMZN/H1": 1
+      },
+      "min": 8.5,
+      "hz": 2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 212.1,
+        "managedMB": 130.4,
+        "cpuS": 28.1,
+        "threads": 32
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "AAPL/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AAPL/H1": 1
+      },
+      "min": 9.51,
+      "hz": 2,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 1
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 236.3,
+        "managedMB": 134.9,
+        "cpuS": 30.39,
+        "threads": 35
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "NVDA/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "NVDA/H1": 1
+      },
+      "min": 10.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 177.6,
+        "managedMB": 144.7,
+        "cpuS": 33.55,
+        "threads": 31
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AMZN/H1": 1
+      },
+      "min": 11.51,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 193.6,
+        "managedMB": 147.7,
+        "cpuS": 36.32,
+        "threads": 34
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "AAPL/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AAPL/H1": 1
+      },
+      "min": 12.5,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 5,
+      "proc": {
+        "rssMB": 202.2,
+        "managedMB": 150.8,
+        "cpuS": 39.17,
+        "threads": 31
+      },
+      "subsBySeries": {
+        "QQQ/M5": 1,
+        "NVDA/M5": 2,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "NVDA/H1": 1
+      },
+      "min": 13.51,
+      "hz": 5,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    },
+    {
+      "circuits": 4,
+      "connected": 4,
+      "liveCharts": 6,
+      "series": 18,
+      "subscribers": 6,
+      "proc": {
+        "rssMB": 178.2,
+        "managedMB": 150.7,
+        "cpuS": 41.81,
+        "threads": 34
+      },
+      "subsBySeries": {
+        "AMZN/M5": 2,
+        "QQQ/M5": 1,
+        "SPY/M5": 1,
+        "MSFT/M5": 1,
+        "AMZN/H1": 1
+      },
+      "min": 14.5,
+      "hz": 1,
+      "windows": 4,
+      "presentedMatch": true,
+      "churn": 2
+    }
+  ],
+  "ok": true,
+  "steps": [
+    {
+      "step": "soak-end-streaming",
+      "pass": true,
+      "t": 908.76,
+      "data": {
+        "minutes": 15,
+        "samples": 15,
+        "churn": 2,
+        "badPresentedSamples": 0,
+        "final": {
+          "circuits": 4,
+          "connected": 4,
+          "liveCharts": 6,
+          "series": 18,
+          "subscribers": 6,
+          "proc": {
+            "rssMB": 195.9,
+            "managedMB": 155,
+            "cpuS": 42.84,
+            "threads": 33
+          },
+          "subsBySeries": {
+            "AMZN/M5": 2,
+            "QQQ/M5": 1,
+            "SPY/M5": 1,
+            "MSFT/M5": 1,
+            "AMZN/H1": 1
+          }
+        }
+      }
+    }
+  ],
+  "events": [
+    "16:03:15.859 w1 open /w/main frame 184,122 1102x720 (default)",
+    "16:03:16.114 w1 placement requested 184,122 1102x720 got 0,236 1102x720 corrected 184,122 1102x720 (default)",
+    "16:03:18.968 w2 open /w/ws32247f frame 214,155 1102x738 (default)",
+    "16:03:18.994 w2 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (default)",
+    "16:03:18.994 w2 placement exact 214,155 1102x738 (pre-show)",
+    "16:03:19.000 w3 open /p/watchlist frame 244,185 1102x738 (default)",
+    "16:03:19.024 w3 placement requested 244,185 1102x738 got 0,928 1102x738 corrected 244,185 1102x738 (default)",
+    "16:03:19.024 w3 placement exact 244,185 1102x738 (pre-show)",
+    "16:03:19.032 w4 open /p/positions frame 274,215 1102x738 (default)",
+    "16:03:19.056 w4 placement requested 274,215 1102x738 got 0,928 1102x738 corrected 274,215 1102x738 (default)",
+    "16:03:19.056 w4 placement exact 274,215 1102x738 (pre-show)",
+    "16:08:21.915 w2 closed",
+    "16:08:24.766 w5 open /w/ws32247f frame 214,155 1102x738 (same-display)",
+    "16:08:24.787 w5 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)",
+    "16:08:24.787 w5 placement exact 214,155 1102x738 (pre-show)",
+    "16:13:21.498 w5 closed",
+    "16:13:24.349 w6 open /w/ws32247f frame 214,155 1102x738 (same-display)",
+    "16:13:24.370 w6 placement requested 214,155 1102x738 got 0,928 1102x738 corrected 214,155 1102x738 (same-display)",
+    "16:13:24.370 w6 placement exact 214,155 1102x738 (pre-show)"
+  ],
+  "navigationsBlocked": 0,
+  "rescues": 0
+}

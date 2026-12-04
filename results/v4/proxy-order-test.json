@@ -1,0 +1,176 @@
+[
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 43620,
+   "got": 45150
+  }
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 6,
+  "firstBad": {
+   "at": 6160,
+   "got": 8035
+  }
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 43620,
+   "got": 45150
+  }
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 43620,
+   "got": 45150
+  }
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 6421,
+   "got": 8035
+  }
+ },
+ {
+  "rateKbps": 4000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 20106,
+   "got": 22068
+  }
+ },
+ {
+  "rateKbps": 4000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 31965,
+   "got": 33711
+  }
+ },
+ {
+  "rateKbps": 4000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 4000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 9,
+  "firstBad": {
+   "at": 6421,
+   "got": 8035
+  }
+ },
+ {
+  "rateKbps": 4000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 6,
+  "firstBad": {
+   "at": 6421,
+   "got": 8035
+  }
+ },
+ {
+  "rateKbps": 4000,
+  "owdMs": 50,
+  "fixed": false,
+  "numbers": 60400,
+  "outOfOrder": 3,
+  "firstBad": {
+   "at": 8043,
+   "got": 9921
+  }
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": true,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": true,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": true,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": true,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": true,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ },
+ {
+  "rateKbps": 1000,
+  "owdMs": 50,
+  "fixed": true,
+  "numbers": 60400,
+  "outOfOrder": 0,
+  "firstBad": null
+ }
+]

@@ -1,996 +1,871 @@
-# STS — Financial charting and Blazor client architecture (final study, v3)
+# STS — Final Client Infrastructure, Desktop Hosting and Transport Investigation (v4)
 
-_2026-12-04 · Apple M5 (10-core), 24 GB, macOS 27.2.1 · .NET SDK 11.0.100 · MAUI 11.0.100.1 · Xcode 27.2 · Mac Catalyst arm64 · Chrome 158 (Playwright, headed) · Playwright WebKit · Photino.Blazor 4.0.13 (WKWebView) · Release builds everywhere · 60 Hz display, DPR 2._
-
-Previous studies are preserved:
-* [docs/report-v2-scottplot-vs-livecharts.md](docs/report-v2-scottplot-vs-livecharts.md): ScottPlot vs LiveCharts2, Architecture A reference.
-* [docs/report-v1-library-survey.md](docs/report-v1-library-survey.md): first library survey.
-
-Raw data for this study is in `results/v3/`.
-
-## Executive summary
-
-**Recommendation:**
-* **Library: KLineChart 10.1.1**, with Lightweight Charts 5.3.0 as the documented fallback.
-* **Client: one shared Razor client.** Interactive Server in the browser with no WebAssembly runtime; MAUI Blazor Hybrid on the desktop. Every chart is a DOM canvas driven by a small ES module; all data, indicators and drawings live in .NET.
-* **ScottPlot's performance advantage no longer pays for its architecture.**
-
-What the measurements show:
-
-1. **All three JavaScript libraries meet the interaction targets in every host when the renderer holds a bounded window (2k–10k bars).**
-   * Pan, wheel zoom and crosshair are presented on the next frame: p50 17 ms, p95 ≤ 20 ms.
-   * Library JS cost per pointer move is 0.6–3.5 ms.
-   * 10 Hz streaming lands on screen in 10–15 ms at a steady 60 fps.
-   * The same holds with four charts streaming at once and while dragging during streaming.
-   * After paging, eviction and reconnects, the data in the renderer is checksum-identical to .NET.
-2. **The libraries differ in how they scale and in how much you have to build.**
-
-| | Lightweight Charts | uPlot | KLineChart |
-|---|---|---|---|
-| Scaling with fully mirrored history | **cost per update grows with points × series**: 100k bars → 8 fps at 10 Hz; 25k bars × 25 indicators → 12 fps; 250k bars failed (main thread saturated). The library does this on its own too (§9.2). | flat: 250k bars × 10 indicators still 60 fps at 30 Hz, 176 MB JS heap | moderate: 100k → 57 fps at 10 Hz; 250k → 30 fps at 30 Hz |
-| With a 2k–10k window | 60 fps at 30 Hz, 19–105 MB heap | 60 fps, 6–11 MB heap | 60 fps, 11–22 MB heap |
-| Built-in financial features | strong core (panes, series types, markers, price lines, crosshair, log scale); **no drawing tools, no gaps in line series** | plotting engine only: candles, volume, panes, axes, touch and drawings are all custom | most complete: **drawing tools with select/drag/magnet**, tooltips, panes, axes, log scale, history DataLoader |
-| External indicator integration | native (any series takes any values) | native (typed arrays straight in) | via one generic indicator template; per-bar objects; library re-runs calc on every update (cache added) |
-| Custom JS in this prototype | 207 adapter + 132 drawing tools + 298 shared core | 263 + 132 + 298 | 217 + 298 (no drawing module) |
-| Project | TradingView, 18k★, Apache-2.0 **with mandatory attribution link** | single maintainer, MIT, last release 03/2025 | small team around one maintainer, Apache-2.0, very active, **v10 is a recent major rewrite** |
-| Weighted score (§19) | 4.00 | 3.80 | **4.15** |
-
-3. **The JavaScript architecture removes ScottPlot's structural problems.** All verified in prototypes:
-   * HTML overlays (Blueprint dropdowns, popovers, tooltips, modal dialogs, context menus, command palette) draw over the charts in Chrome, WebKit, Photino and MAUI.
-   * A native ScottPlot view in MAUI hides every one of them and swallows the clicks; the v2 workaround hides the chart instead (screenshots in §5).
-   * The browser client needs no WebAssembly, no chart-data API and no market-data hub. Everything goes through the authenticated circuit as binary interop (Interactive Server sends byte[] as binary, 1.0× on the wire).
-   * New for Architecture A: **the ScottPlot WebAssembly client does not run at all without AOT.** The .NET 11 Mono interpreter asserts in `ScottPlot.Blazor.BlazorPlot..ctor`. The v2 crash attributed to LiveCharts happens with ScottPlot alone.
-4. **Interactive Server holds up remotely.**
-   * Chart interaction is local: pan stays at 17 ms from 0 to 200 ms RTT.
-   * Server updates arrive in one-way latency + ~10 ms (RTT 200 → 113–119 ms), with frames pipelined.
-   * During a network cut the chart keeps panning and zooming locally and shows DISCONNECTED. It resynchronises on reconnect; after a server restart it shows STALE until the page reloads.
-   * No lost or duplicated bars and no leaked chart instances.
-   * Weak point: large window loads at very low bandwidth. 4 Mbit/s works; **1 Mbit/s runs failed** (§12).
-5. **Photino works and starts faster** (≈450 vs ≈580 ms warm). **MAUI is the better production desktop host:**
-   * equal rendering;
-   * MAUI's packaging, signing, native APIs and maintenance are first-class;
-   * Photino.Blazor had no release since 01/2025 and pins the .NET 9 WebView package.
-
-**The compromise you accept with KLineChart:**
-* its indicator API is object-per-bar;
-* it pages history only at the left edge (no prefetch, no eviction);
-* its newest major version is young;
-* its community is far smaller than TradingView's.
-
-**The compromise with Lightweight Charts (the fallback):** you build and own a drawing-tool system and must keep the renderer windowed. If ecosystem maturity is weighted above ≈12 %, Lightweight Charts wins (§19.3).
-
-## Contents
-1. Scope, environment, method · 2. Verified compatibility matrix · 3. What was built · 4. Representative workspace and Blazor Blueprint ·
-5. Overlay and composition · 6. Performance (full history, windowed, indicators, viewport, multi-chart, hosts, stress) · 7. Custom indicator integration ·
-8. Financial functionality and drawing tools · 9. Data transfer and serialisation · 10. Historical windowing · 11. Memory and stability ·
-12. Interactive Server and remote responsiveness · 13. API surface and security · 14. Photino vs MAUI · 15. Code reuse and complexity ·
-16. Deployment · 17. Licensing and project health · 18. Architecture A reference (ScottPlot) · 19. Decision framework, weighted matrix, sensitivity ·
-20. Recommendations · 21. Per-library summary · 22. Answers to the final questions · 23. Known limitations and risks · 24. Reusable components · 25. Reproduction
+Branch `v4-infra` · December 2026 · .NET 11.0.100 SDK · macOS 27.2 (Apple M5, 10 cores, 24 GB) and a Contabo VPS (Ubuntu 24.04, 6 vCPU, 12 GB, rootless Docker).
+The v3 report (JS charting decision) is archived at [docs/report-v3-js-charting.md](docs/report-v3-js-charting.md). v3 decisions were not reopened: KLineChart (LWC fallback), Blazor Blueprint, RCLs, Interactive Server everywhere, local JS rendering, binary interop, no chart API/hub, no WASM.
 
 ---
 
-## 1. Scope, environment and method
+## 0. Recommendation in one page
 
-**Candidates.** All pinned (bench/package.json, *.csproj):
-* Lightweight Charts 5.3.0 (standalone ESM)
-* uPlot 1.6.32 (IIFE min)
-* KLineChart 10.1.1 (UMD min)
-* ScottPlot 5.1.59: reference only, from v2 plus a targeted rerun
-* Blazor Blueprint 4.2.0 (+ Lucide icons 2.0.2)
-* Photino.Blazor 4.0.13 with Microsoft.AspNetCore.Components.WebView 11.0.0 pinned
-
-Out of scope, as instructed: NativeAOT, WebAssembly AOT work, other libraries and frameworks.
-
-**Hosts.**
-* *Architecture B (browser):* Blazor Web App, Interactive Server, prerender off, Chrome and Playwright WebKit.
-* *Architecture B (desktop):* Photino.
-* *Architecture C:* MAUI Blazor Hybrid on Mac Catalyst.
-* *Architecture A:* the v2 prototypes; one new MAUI page puts the v2 native ScottPlot view under the same Blueprint overlays.
-
-**Identical workload for every library.** Same synthetic market data (5-minute bars, 09:30–16:00 Mon–Fri sessions) and the same .NET-computed studies:
-* 4 indicators: SMA 20, SMA 50, Bollinger band + basis, RSI 14;
-* 10 indicators: adds MACD, session VWAP, 2 EMAs, ROC area, SMA 100;
-* 25 indicators: adds 15 more overlays and RSI variants.
-
-Indicator computation is excluded from renderer timings; .NET compute is reported separately (`computeMs`).
-
-**Chart size.** 1200 × 700 CSS px (DPR 2) for single charts; 4 charts tile the same area.
-
-**What "presented" means.** An operation's time runs until:
-1. the library has no pending animation-frame work (rAF calls are wrapped and counted); then
-2. one more frame is produced (rAF + post-frame task).
-
-This is the best available proxy for "on screen". At 60 Hz, 17 ms = the next frame and 33 ms = two frames. Returning from an API call is never treated as presented.
-
-**JS cost.** "JS cost" / "busy" = synchronous handler time + time spent inside the library's rAF callbacks.
-
-**Input.** Benchmark gestures are synthetic MouseEvent/WheelEvent dispatched to the element under the pointer; they go through each library's real handlers (isTrusted = false). To check this, the workspace was also driven with **trusted input** (Playwright CDP / WebKit native events) and measured from the OS event timestamp to the presented frame:
-* Chrome p50 11–12 ms, p95 13–17 ms;
-* WebKit p50 5–7 ms, p95 12–16 ms.
-
-The desktop WebViews (Photino, MAUI) could not be driven with trusted input; synthetic only.
-
-**Streaming.** Ticks are timestamped in .NET when generated. The browser records receipt, application and presentation against the same machine clock (`performance.timeOrigin`). Each phase runs 5 s at 1, 5, 10 and 30 Hz. Every 20th tick opens a new bar; the others update the forming bar. Afterwards the full window is checksummed in .NET and in JS: every bar and indicator value.
-
-**Process accounting.** Every 250 ms `ps` samples RSS and CPU of:
-* the .NET host;
-* the browser renderer, GPU and other processes (Chrome);
-* WebContent, GPU and Networking (WKWebView).
-
-JS heap (`performance.memory`) exists only in Chrome.
-
-**Runs.** 80 matrix runs plus 50 targeted runs. One matrix run failed: the LWC 250k stress run. It is included, not excluded.
-
-**Two builds.** The scale/window/indicator/viewport/stress/multi/host matrix ran on build A. A review of the remote results led to build B, which pipelines streaming frames (up to 4 unacknowledged instead of 1) and loads windows ≤ 1 MiB in one call instead of three. Build B was used for the remote, bandwidth, persistence, transfer, outage, UI and soak runs. Local rendering paths are identical. Build B is faster for symbol switches (e.g. uPlot 25k: 310 → 66 ms) and much faster remotely. Build-A latencies in §6 are therefore conservative; the superseded remote runs are kept in `results/v3/raw/superseded/`.
-
-## 2. Verified compatibility matrix
-
-✅ verified at runtime in this study · ⚠️ works with a stated caveat · ❌ fails · — not applicable. Windows and Linux were **not** tested for any host.
-
-| | Lightweight Charts | uPlot | KLineChart | ScottPlot (v2 + v3 rerun) |
-|---|---|---|---|---|
-| Interactive Server, Chrome (local rendering, no WASM) | ✅ | ✅ | ✅ | — (needs WASM) |
-| Interactive Server, WebKit engine (Playwright) | ✅ | ✅ | ✅ | ✅ v2 (WASM AOT) |
-| Real Safari | not run: safaridriver needs "Allow Remote Automation" (a user-consented setting) | same | same | same |
-| Photino.Blazor 4.0.13 (WKWebView, macOS) | ✅ | ✅ | ✅ | — |
-| MAUI Blazor Hybrid, Mac Catalyst | ✅ | ✅ | ✅ | ✅ native view (overlay limits, §5) |
-| Blazor Blueprint overlays above the chart | ✅ all hosts | ✅ | ✅ | ❌ hidden behind native view (MAUI); ✅ in WASM |
-| WASM without AOT (interpreter) | — | — | — | ❌ Mono interpreter assertion in BlazorPlot ctor (§18) |
-| Windowed history + eviction + drawing persistence | ✅ | ✅ | ⚠️ paging by library DataLoader, no eviction | n/a (direct buffer access) |
-| Reconnect / server restart (Interactive Server) | ✅ | ✅ | ✅ | v2: WASM island keeps running |
-| Windows (WebView2), Linux (WebKitGTK) | documented only | documented only | documented only | documented only |
-
-## 3. What was built
-
-Everything is new code under src/Sts.* (v1/v2 projects are untouched and still build).
-
-| Project | Role |
+| Decision | Recommendation |
 |---|---|
-| src/Sts.Core | Server-side model of one chart: full history in .NET, studies (stand-in for the F# engine: SMA/EMA, Bollinger band, session VWAP with gaps, RSI, MACD with sign-coloured histogram, ROC area, MA-cross signals, RSI divergence lifecycle, key levels/zones), annotations, and ChartFeed: the bounded window mirrored to the renderer, binary frame encoding, tick coalescing, history paging, validation of client input. No UI or chart-library dependency. |
-| src/Sts.Charts | Shared Razor component StsChart (C# API: load, stream, add/remove/configure studies, drawings, theme, jump/go-to-date, window state events) + ES modules: sts-core.js (frame decoder, columnar window store, paging, staleness), sts-draw.js (drawing tools/annotation renderer for LWC and uPlot), one adapter per library (lwc.js, uplot.js, kline.js). Libraries are vendored under wwwroot/lib; no CDN, no npm build step. |
-| src/Sts.Workspace | Shared Blazor Blueprint UI: the trading workspace (/), an ordinary page (/account), the benchmark page (/bench3) and the overlay checks (/ui-checks). Identical in every host. |
-| src/Sts.Web | Architecture B (browser): Blazor Web App, Interactive Server everywhere, prerender off. No API endpoints, no hub, no WebAssembly. A CircuitHandler tells charts about connection loss so they resynchronise on reconnect. |
-| src/Sts.Photino | Architecture B (desktop): Photino.Blazor 4.0.13 (WKWebView), in-process .NET, no HTTP server. |
-| src/Sts.Maui | Architecture C: MAUI Blazor Hybrid on Mac Catalyst with the same JS charts; also hosts /native-overlay, which puts v2's native ScottPlot view (NativeChartHost, linked from src/Fin.Maui) under the same Blueprint overlays for the Architecture A comparison. |
-
-**Data path (all JS libraries, all hosts).** The engine's columns (time, OHLCV, every indicator output) are copied once into one little-endian float64 byte[] per frame: a 64-byte header, then column-major data. The array crosses the interop boundary as a byte[] argument. The JS side creates Float64Array views over the received buffer (zero-copy when it is 8-byte aligned), then copies once into the window store. The store keeps head and tail headroom so prepend, append and evict don't reallocate. Each library is fed in its preferred shape:
-
-* uPlot reads typed-array views of the store directly. No per-point objects; updates write in place.
-* Lightweight Charts gets {time, open, …} / {time, value} objects built from the store; it requires per-point objects.
-* KLineChart gets KLineData objects for candles. Indicator values come from a calc callback that reads store columns and returns one object per bar, cached and updated incrementally.
-
-**Streaming.** Ticks are applied to .NET state at arrival. Frames to the renderer are coalesced, with at most one in flight per chart. A frame always contains every bar touched since the previous frame, so a skipped frame can never lose data. Frames carry sequence numbers; after a reconnect, older frames are discarded. Annotation changes (create, move, finalise, remove) ride along as small JSON deltas.
-
-**Windowing.** The renderer holds WindowSize bars (2k/5k/10k/20k tested; 0 = everything).
-* Scrolling near the left edge requests older bars from .NET (LoadBefore) before the edge is reached. If the window would overflow, the far end is evicted, never closer to the view than half a page. Once the newest bars are evicted, the chart leaves live mode; ticks keep updating .NET and the chart shows HISTORY / "Jump to latest".
-* "Go to date" and "Jump to latest" re-centre the window.
-* KLineChart pages through its own DataLoader instead (left edge only, no eviction).
-
-Source code for the recommended architecture is all in the repository:
-* the shared component: `src/Sts.Charts/StsChart.razor`;
-* the window/frame model: `src/Sts.Core/ChartFeed.cs`;
-* the client core: `src/Sts.Charts/wwwroot/sts-core.js`;
-* the KLineChart adapter: `src/Sts.Charts/wwwroot/kline.js` (≈ 220 lines).
-
-## 4. Representative workspace and Blazor Blueprint
-
-The workspace (`src/Sts.Workspace/Pages/Workspace.razor`) uses real Blazor Blueprint 4.2 components:
-* a resizable (and collapsible) watchlist panel;
-* symbol `BbSelect` and timeframe buttons;
-* an Indicators `BbDropdownMenu` with sub-menus (visible / configure / remove);
-* drawing-tool buttons with `BbTooltip`s, plus a floating drawing toolbar inside each chart;
-* a "Go to date" `BbPopover` and a layout `BbSelect` (1/2/4 charts);
-* a `BbContextMenu` on every chart (add indicator sub-menu, jump to latest, log scale, settings);
-* a `BbCommandDialog` command palette (Ctrl+K);
-* a settings `BbDialog` (library, update rate, window size, history size) and a per-indicator configuration dialog;
-* a dark/light toggle through Blueprint's `ThemeService`;
-* a live/history badge, plus a staleness badge drawn by the chart itself.
-
-The same page runs unchanged in all three hosts.
-
-| | |
-|---|---|
-| ![KLineChart workspace](docs/v3/chrome_kline_workspace.png) | ![LWC, 4 charts, dark](docs/v3/chrome_lwc_layout4.png) |
-| KLineChart, Interactive Server, Chrome | Lightweight Charts, 4 charts streaming, dark theme |
-| ![uPlot + command palette](docs/v3/chrome_uplot_palette.png) | ![MAUI: KLineChart + Blueprint context menu](docs/v3/ui_maui_hybrid_kline_contextmenu.png) |
-| uPlot under the Blueprint command palette | MAUI Hybrid: right-click on a KLineChart opens the Blueprint context menu |
-
-**Blueprint integration findings:**
-* **Packaging.** No Node/Tailwind build: Blueprint ships prebuilt CSS and JS modules.
-  * The default theme variables are **not** in `blazorblueprint.css`. Without a theme file, menus and dialogs render with transparent backgrounds; the prototype adds the shadcn theme file.
-  * `BbPortalHost` must sit in the root layout.
-* **Absolute positioning.** `BbContextMenuTrigger` renders a `w-fit` wrapper, so an absolutely positioned chart inside it collapses to 0 px wide until the wrapper is given a size (one CSS rule).
-* **Focus restoration.**
-  * Works for trigger-opened overlays: dropdown, popover and context menu return focus to their trigger.
-  * Dialogs opened from C# state (`Open=...`) do **not** restore focus. Use `BbDialogTrigger` or restore focus manually.
-  * Typed filtering in the command palette is debounced, so Enter within ~300 ms picks the unfiltered first item.
-* **Hosts.** Photino and MAUI run Blueprint unchanged. In Photino, navigating to a start route after the first render briefly mounted the default page; the disposed chart then threw on a stale `DotNetObjectReference` and terminated the renderer. Fixed by rendering nothing until the start route is reached, and by making `StsChart` tolerate disposal during initialisation (both in the shared code).
-
-## 5. Overlay and composition (the Architecture A vs B/C question)
-
-The same check page runs in every host (`/ui-checks`, `src/Sts.Workspace/UiChecksCore.razor`). For each overlay it:
-1. opens the real Blueprint overlay from its trigger;
-2. checks that the overlay is the topmost element where it overlaps the chart (`elementFromPoint`);
-3. on MAUI, also asks UIKit which view would receive a click there (`hitTest`);
-4. closes it with Escape and checks where focus went;
-5. collapses the watchlist and checks that the chart canvas resizes.
-
-MAUI screenshots are composited in z-order: WKWebView snapshot first, then native views on top.
-
-| Host | Chart | dropdown over chart | popover | tooltip | modal dialog + backdrop | right-click → Blueprint context menu | resize when layout changes | command palette | keyboard menu nav + focus return |
-|---|---|---|---|---|---|---|---|---|---|
-| Server + Chrome | Lightweight Charts | on top, focus back | on top, focus back | on top | on top | on top | chart follows | opens (Ctrl+K) | yes |
-| Server + Chrome | uPlot | on top, focus back | on top, focus back | on top | on top | on top | chart follows | opens (Ctrl+K) | yes |
-| Server + Chrome | KLineChart | on top, focus back | on top, focus back | on top | on top | on top | chart follows | opens (Ctrl+K) | yes |
-| Server + WebKit | Lightweight Charts | on top, focus back | on top, focus back | on top | on top | on top | chart follows | opens (Ctrl+K) | yes |
-| Server + WebKit | uPlot | on top, focus back | on top, focus back | on top | on top | on top | chart follows | opens (Ctrl+K) | yes |
-| Server + WebKit | KLineChart | on top, focus back | on top, focus back | on top | on top | on top | chart follows | opens (Ctrl+K) | yes |
-| Photino | Lightweight Charts | on top, focus back | on top, focus back | on top | on top | on top | chart follows | not driven (no trusted keys) | – |
-| Photino | uPlot | on top, focus back | on top, focus back | on top | on top | on top | chart follows | not driven (no trusted keys) | – |
-| Photino | KLineChart | on top, focus back | on top, focus back | on top | on top | on top | chart follows | not driven (no trusted keys) | – |
-| MAUI Hybrid | Lightweight Charts | on top, focus back | on top, focus back | on top | on top | on top | chart follows | not driven (no trusted keys) | – |
-| MAUI Hybrid | uPlot | on top, focus back | on top, focus back | on top | on top | on top | chart follows | not driven (no trusted keys) | – |
-| MAUI Hybrid | KLineChart | on top, focus back | on top, focus back | on top | on top | on top | chart follows | not driven (no trusted keys) | – |
-| MAUI Hybrid | ScottPlot **native view** (workaround OFF) | **hidden behind chart**, focus back | **hidden behind chart**, focus back | **hidden behind chart** | **hidden behind chart** | n/a (native view gets the click) | see note | not driven | – |
-| MAUI Hybrid | ScottPlot **native view** (workaround ON) | chart hidden, focus back | chart hidden, focus back | chart hidden | chart hidden | n/a (native view gets the click) | see note | not driven | – |
-
-Notes on the table:
-* "focus back" = focus returned to the opening control.
-* Tooltips never take focus.
-* Dialogs here were opened from state, so focus was not returned (see §4).
-* The scripted Ctrl+K in the check page used synthetic keys, which Blueprint's shortcut handler ignores. With trusted keys (Chrome and WebKit workspace test) the palette opens, accepts typing, and menus are keyboard-navigable with focus returned.
-* Native resize: the native view tracks its Razor slot through `ResizeObserver`, as shown in v2; the DOM-canvas check does not apply.
-
-| ScottPlot native view, workaround OFF | ScottPlot native view, workaround ON | JS chart (Lightweight Charts) in MAUI |
-|---|---|---|
-| ![](docs/v3/ui_maui_native_scottplot_occlude0_dropdown.png) | ![](docs/v3/ui_maui_native_scottplot_occlude1_dropdown.png) | ![](docs/v3/ui_maui_hybrid_lwc_dialog.png) |
-| The dropdown is drawn but hidden behind the chart, and clicks there go to the chart (`SKCanvasView`). | The chart disappears while any overlay is open. | Modal dialog and backdrop over a live chart. |
-
-![ScottPlot native + modal dialog, workaround off](docs/v3/ui_maui_native_scottplot_occlude0_dialog.png)
-*Modal dialog with the workaround OFF: the backdrop dims the HTML, but the native chart stays on top and covers the dialog.*
-
-**Conclusion.** With a DOM chart, ordinary HTML/CSS composition removes the native-overlay limitations completely: z-order, hit-testing, focus, context menus, floating toolbars inside the chart, and layout-driven resizing. No integration code is needed beyond a CSS rule.
-
-With the native ScottPlot view, each of these needs a workaround:
-* hide the charts whenever any overlay opens (state wiring for every overlay component);
-* native context menus;
-* no HTML tooltips or toolbars over the plot area;
-* slot geometry tracking (v2: ≈350 lines of host code).
-
-## 6. Performance
-
-All tables in this section: Interactive Server + Chrome unless stated, build A, 5-minute bars, 500 visible, 4 indicators unless stated.
-
-**Column definitions:**
-* *pan / crosshair*: synthetic pointer move → presented (p50 / p95 ms).
-* *pan JS cost*: library work per move.
-* *tick→screen*: .NET tick creation → presented frame.
-* *fps*: page frame rate during the stream phase.
-* *pan while streaming*: continuous drag while 10 Hz updates flow.
-* *renderer RSS*: Chrome renderer process.
-
-Full per-run JSON, including raw distributions, is in `results/v3/raw/`. `results/v3/tables.md` has wider tables: zoom, theme, visibility, indicator add/remove, drawing create/move/delete, and process peaks.
-
-### 6.1 Full history mirrored to the renderer (stress for LWC, realistic for uPlot)
-
-| Library | candles | first chart ms | symbol switch ms | pan p50 / p95 ms | pan JS cost ms | 10 Hz tick→screen p50 / p95 | 10 Hz fps | 30 Hz fps | pan while streaming p50 / p95 | JS heap MB | renderer RSS MB | correct / completed |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Lightweight Charts | 1k | 155 | 33 | 17 / 18 | 1 | 13 / 15 | 60 | 60 | 17 / 33 | 19 | 417 | yes |
-| Lightweight Charts | 10k | 235 | 69 | 17 / 19 | 1.1 | 15 / 19 | 60 | 59 | 17 / 33 | 31 | 587 | yes |
-| Lightweight Charts | 25k | 283 | 157 | 17 / 19 | 1.1 | 28 / 84 | 58 | 44 | 17 / 40 | 334 | 785 | yes |
-| Lightweight Charts | 100k | 867 | 634 | 17 / 19 | 1.3 | 370 / 788 | 8 | 6 | 17 / 3051 | 372 | 1635 | yes |
-| Lightweight Charts | 250k (10 ind) | 3209 | 2900 | 17 / 19 | 1.7 | 2320 / 3981 | 3 | 1 | – | 1261 | 3285 | **failed** (interop timeout) |
-| uPlot | 1k | 119 | 15 | 17 / 19 | 0.6 | 12 / 15 | 60 | 60 | 17 / 19 | 6 | 358 | yes |
-| uPlot | 10k | 157 | 34 | 17 / 18 | 0.7 | 12 / 15 | 60 | 60 | 17 / 18 | 12 | 337 | yes |
-| uPlot | 25k | 641 | 310 | 17 / 18 | 0.7 | 10 / 11 | 60 | 60 | 17 / 18 | 19 | 370 | yes |
-| uPlot | 100k | 374 | 283 | 17 / 19 | 0.6 | 5 / 8 | 60 | 60 | 17 / 19 | 56 | 384 | yes |
-| uPlot | 250k (10 ind) | 1295 | 1183 | 17 / 19 | 0.8 | 7 / 9 | 60 | 60 | 17 / 19 | 176 | 589 | yes |
-| KLineChart | 1k | 137 | 17 | 17 / 19 | 0.1 | 14 / 17 | 60 | 60 | 17 / 19 | 9 | 411 | yes |
-| KLineChart | 10k | 191 | 59 | 17 / 18 | 2 | 10 / 17 | 60 | 60 | 17 / 19 | 28 | 430 | yes |
-| KLineChart | 25k | 232 | 116 | 17 / 19 | 1.8 | 13 / 17 | 60 | 59 | 17 / 19 | 50 | 524 | yes |
-| KLineChart | 100k | 538 | 417 | 16 / 20 | 2 | 8 / 48 | 57 | 50 | 17 / 19 | 137 | 816 | yes |
-| KLineChart | 250k (10 ind) | 1680 | 1468 | 17 / 19 | 2.8 | 14 / 268 | 53 | 30 | 17 / 19 | 333 | 1576 | yes |
-
-### 6.2 Bounded window (100,000 bars in .NET)
-
-| Library | bars in renderer | history page ms p50 / p95 | symbol switch ms | pan p50 / p95 | 10 Hz tick→screen p50 / p95 | 10 Hz fps | 30 Hz fps | pan while streaming p50 / p95 | JS heap MB | renderer RSS MB | data identical to .NET after paging + jump | user drawing after eviction |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Lightweight Charts | 2,000 | 53 / 54 | 97 | 17 / 17 | 13 / 16 | 60 | 60 | 17 / 34 | 42 | 448 | yes | kept |
-| Lightweight Charts | 5,000 | 50 / 53 | 83 | 17 / 18 | 11 / 15 | 60 | 60 | 17 / 34 | 19 | 495 | yes | kept |
-| Lightweight Charts | 10,000 | 66 / 73 | 101 | 17 / 18 | 14 / 17 | 60 | 60 | 17 / 34 | 105 | 581 | yes | kept |
-| Lightweight Charts | 20,000 | 137 / 138 | 160 | 17 / 19 | 21 / 25 | 59 | 55 | 17 / 38 | 118 | 820 | yes | kept |
-| Lightweight Charts | all 100k | n/a | 634 | 17 / 19 | 370 / 788 | 8 | 6 | 17 / 3051 | 372 | 1635 | yes | n/a |
-| uPlot | 2,000 | 33 / 35 | 65 | 17 / 18 | 11 / 13 | 60 | 60 | 17 / 19 | 6 | 340 | yes | kept |
-| uPlot | 5,000 | 33 / 35 | 61 | 17 / 18 | 13 / 15 | 60 | 60 | 17 / 19 | 8 | 354 | yes | kept |
-| uPlot | 10,000 | 33 / 34 | 67 | 17 / 18 | 10 / 12 | 60 | 60 | 17 / 19 | 11 | 362 | yes | kept |
-| uPlot | 20,000 | 33 / 35 | 100 | 17 / 19 | 5 / 6 | 60 | 60 | 17 / 18 | 16 | 371 | yes | kept |
-| uPlot | all 100k | n/a | 283 | 17 / 19 | 5 / 8 | 60 | 60 | 17 / 19 | 56 | 384 | yes | n/a |
-| KLineChart | 2,000 | 33 / 34 | 61 | 17 / 18 | 15 / 17 | 60 | 60 | 17 / 19 | 12 | 419 | yes | kept |
-| KLineChart | 5,000 | 33 / 34 | 67 | 17 / 18 | 11 / 14 | 60 | 60 | 17 / 19 | 22 | 442 | yes | kept |
-| KLineChart | 10,000 | 35 / 49 | 83 | 17 / 19 | 13 / 18 | 60 | 60 | 17 / 19 | 11 | 474 | yes | kept |
-| KLineChart | 20,000 | 53 / 62 | 129 | 17 / 19 | 10 / 14 | 60 | 60 | 17 / 19 | 49 | 515 | yes | kept |
-| KLineChart | all 100k | n/a | 417 | 16 / 20 | 8 / 48 | 57 | 50 | 17 / 19 | 137 | 816 | yes | n/a |
-
-### 6.3 Indicator count (25,000 bars, full history mirrored)
-
-| Library | indicators | symbol switch ms | pan JS cost ms | 10 Hz tick→screen p50 / p95 | 10 Hz fps | 30 Hz fps | pan while streaming p50 / p95 | indicator visibility toggle p50 / p95 | JS heap MB |
-|---|---|---|---|---|---|---|---|---|---|
-| Lightweight Charts | 1 | 67 | 0.8 | 14 / 17 | 60 | 60 | 17 / 33 | 33 / 35 | 37 |
-| Lightweight Charts | 4 | 157 | 1.1 | 28 / 84 | 58 | 44 | 17 / 40 | 33 / 35 | 334 |
-| Lightweight Charts | 10 | 281 | 1.4 | 53 / 100 | 48 | 22 | 17 / 62 | 41 / 44 | 261 |
-| Lightweight Charts | 25 | 566 | 2.1 | 258 / 493 | 12 | 11 | 18 / 1388 | 84 / 117 | 495 |
-| uPlot | 1 | 49 | 0.3 | 12 / 15 | 60 | 60 | 17 / 18 | 17 / 19 | 11 |
-| uPlot | 4 | 310 | 0.7 | 10 / 11 | 60 | 60 | 17 / 18 | 17 / 17 | 19 |
-| uPlot | 10 | 133 | 0.9 | 8 / 10 | 60 | 60 | 17 / 18 | 17 / 19 | 25 |
-| uPlot | 25 | 331 | 1.2 | 7 / 9 | 60 | 60 | 17 / 18 | 17 / 19 | 58 |
-| KLineChart | 1 | 85 | 1.5 | 7 / 11 | 60 | 59 | 17 / 18 | 17 / 18 | 14 |
-| KLineChart | 4 | 116 | 1.8 | 13 / 17 | 60 | 59 | 17 / 19 | 17 / 17 | 50 |
-| KLineChart | 10 | 165 | 2.7 | 10 / 15 | 60 | 59 | 17 / 18 | 17 / 18 | 27 |
-| KLineChart | 25 | 302 | 4 | 9 / 22 | 60 | 59 | 17 / 18 | 17 / 18 | 53 |
-
-### 6.4 Visible range (25,000 bars, full history): pan p95 ms · pan JS cost ms · 30 Hz fps
-
-| Library | 200 visible | 500 visible | 2,000 visible | 10,000 visible (zoomed out) |
-|---|---|---|---|---|
-| Lightweight Charts | 19 · 0.8 · 49 | 19 · 1.1 · 44 | 18 · 1.9 · 39 | 18 · 2.2 · 36 |
-| uPlot | 18 · 0.5 · 60 | 18 · 0.7 · 60 | 19 · 1.3 · 60 | 19 · 3.2 · 60 |
-| KLineChart | 18 · 1.2 · 59 | 19 · 1.8 · 59 | 18 · 3.4 · 59 | 19 · 3.5 · 59 |
-
-### 6.5 Multiple charts (25,000 bars each, 5,000-bar window, all streaming)
-
-| Library | charts (each streaming) | pan chart 1 p50 / p95 | 10 Hz tick→screen p50 / p95 | page fps @10 Hz | page fps @30 Hz | pan while all stream p50 / p95 | JS heap MB | renderer RSS MB | all charts correct |
-|---|---|---|---|---|---|---|---|---|---|
-| Lightweight Charts | 1 | 17 / 18 | 11 / 15 | 60 | 60 | 17 / 34 | 19 | 495 | yes |
-| Lightweight Charts | 2 | 17 / 19 | 20 / 23 | 60 | 60 | 17 / 34 | 85 | 586 | yes |
-| Lightweight Charts | 4 | 17 / 18 | 39 / 55 | 59 | 58 | 17 / 40 | 89 | 758 | yes |
-| uPlot | 1 | 17 / 18 | 13 / 15 | 60 | 60 | 17 / 19 | 8 | 354 | yes |
-| uPlot | 2 | 17 / 18 | 10 / 12 | 60 | 60 | 17 / 18 | 9 | 376 | yes |
-| uPlot | 4 | 17 / 18 | 8 / 10 | 60 | 60 | 17 / 18 | 11 | 390 | yes |
-| KLineChart | 1 | 17 / 18 | 11 / 14 | 60 | 60 | 17 / 19 | 22 | 442 | yes |
-| KLineChart | 2 | 17 / 18 | 18 / 29 | 60 | 60 | 17 / 19 | 27 | 477 | yes |
-| KLineChart | 4 | 17 / 18 | 19 / 27 | 60 | 60 | 17 / 22 | 40 | 519 | yes |
-
-The fps and frame counters are per page. The single-chart rows are the 100k / 5k-window runs.
-
-### 6.6 Same workload in each host (25,000 bars, full history mirrored)
-
-| Library | host | first chart ms (page) | symbol switch ms | pan p50 / p95 | 10 Hz tick→screen p50 / p95 | 30 Hz fps | pan while streaming p50 / p95 | renderer / WebContent peak RSS MB | correct |
-|---|---|---|---|---|---|---|---|---|---|
-| Lightweight Charts | Server + Chrome | 283 | 157 | 17 / 19 | 28 / 84 | 44 | 17 / 40 | 785 | yes |
-| Lightweight Charts | Server + WebKit (Playwright) | 342 | 192 | 17 / 19 | 26 / 35 | 61 | 17 / 39 | – | yes |
-| Lightweight Charts | Photino (WKWebView) | 239 | 143 | 17 / 19 | 23 / 33 | 54 | 17 / 96 | 2028 | yes |
-| Lightweight Charts | MAUI Hybrid (WKWebView) | 203 | 167 | 17 / 18 | 33 / 91 | 54 | 17 / 43 | 618 | yes |
-| uPlot | Server + Chrome | 641 | 310 | 17 / 18 | 10 / 11 | 60 | 17 / 18 | 370 | yes |
-| uPlot | Server + WebKit (Playwright) | 181 | 66 | 17 / 18 | 6 / 7 | 60 | 17 / 18 | – | yes |
-| uPlot | Photino (WKWebView) | 124 | 50 | 17 / 18 | 9 / 10 | 60 | 17 / 19 | 229 | yes |
-| uPlot | MAUI Hybrid (WKWebView) | 70 | 33 | 17 / 17 | 5 / 6 | 60 | 17 / 17 | 167 | yes |
-| KLineChart | Server + Chrome | 232 | 116 | 17 / 19 | 13 / 17 | 59 | 17 / 19 | 524 | yes |
-| KLineChart | Server + WebKit (Playwright) | 269 | 100 | 17 / 19 | 8 / 13 | 59 | 17 / 19 | – | yes |
-| KLineChart | Photino (WKWebView) | 183 | 62 | 17 / 18 | 10 / 16 | 60 | 17 / 19 | 531 | yes |
-| KLineChart | MAUI Hybrid (WKWebView) | 166 | 64 | 17 / 18 | 9 / 53 | 59 | 17 / 19 | 258 | yes |
-
-Photino's LWC run had a 2 GB WebContent peak; that was the full-history LWC case. With a 5k window, WebContent RSS was 270–500 MB in Photino and 260–360 MB in MAUI (`results/v3/tables.md`, Hosts).
-
-### 6.7 Reading the performance results
-
-* **Realistic swing/position workload.** 1–4 charts, ≤ 10 indicators, ≤ 10 Hz, 2–10k bars in the renderer, daily to 5-minute bars. All three libraries:
-  * present every interaction on the next frame;
-  * keep 60 fps;
-  * show updates within ~10–20 ms (one chart) or 8–40 ms (four charts).
-  
-  The provisional targets in the brief (≈60 fps, < 50 ms interaction, 10 Hz) are met with large margins. A tighter, still realistic target: interactions presented within 1–2 frames; data updates within 50 ms at 10 Hz.
-* **Stress.** uPlot is the only library with essentially flat costs at 100k–250k bars fully mirrored. KLineChart degrades gracefully. Lightweight Charts collapses: 100k bars → 8 fps at 10 Hz; 25 indicators at 25k → 12 fps; 250k → failed.
-* **Why Lightweight Charts collapses (§9.2).** Its last-bar `update()` costs time proportional to series length × number of series. In this study that is a library property, not an integration bug. Windowing removes the problem completely.
-* **Frame cost differences are real but small** at realistic sizes:
-  * uPlot 0.6 ms per pan move;
-  * LWC 1–2 ms;
-  * KLineChart 2–3.5 ms (more when zoomed out to 10k bars: 3.5 ms).
-  
-  LWC needs two frames (33 ms) for theme, visibility and indicator changes; the others need one.
-
-## 7. Custom indicator integration (externally computed outputs)
-
-All three libraries rendered the same .NET-computed outputs, with no indicator maths in JavaScript:
-* line overlays and oscillators;
-* a two-column band with fill (Bollinger);
-* a sign-coloured histogram (MACD) and an area series (ROC);
-* a multi-output study (MACD: three outputs; BB: band + basis);
-* a discontinuous series (session VWAP: NaN at every session open);
-* horizontal levels (RSI 70/30, support/resistance), vertical session markers, buy/sell markers, a custom symbol (diamond), text labels and rectangular zones;
-* RSI divergence lines in both the price and the RSI pane.
-
-| | Lightweight Charts | uPlot | KLineChart |
-|---|---|---|---|
-| How an output column reaches the renderer | one LWC series per output column; values copied into {time, value} objects (whitespace for NaN) | a typed-array view of the store column is the series data | one KLineChart indicator per (study, pane), from a generic registered template; its calc returns the store values as one object per bar |
-| Gaps (NaN) | **not supported by line/area series** (whitespace points are skipped and the line is joined); emulated by making the segment before a gap transparent (public per-point colour) | NaN is not a gap in uPlot either (only null is); solved with a 30-line gap-aware, pixel-decimating path builder | undefined value = gap (native) |
-| Band fill / area / sign colours | area + histogram per-point colour native; band fill custom primitive | all custom draw code | histogram colour via figure styles; band/area fill via the indicator's draw callback |
-| Forming-bar update | series.update(point) per output — **cost grows with series length × number of series** (81 ms at 100k × 9 series; §10) | write in place + redraw (cost independent of history) | calc is re-run for every indicator on every update; the cached template makes it O(changed bars), the library then redraws |
-| Rewrite historical outputs (parameter change) | setData for that study's series | replace columns in place | invalidate that indicator's cache |
-| Add / remove an indicator instance | add/remove series (+ pane) | rebuild the stacked plots (cheap) | createIndicator / removeIndicator |
-| Divergence lifecycle (create → move → finalise → remove) | primitive redraw; markers re-sent as a list | redraw | overrideOverlay / removeOverlay per drawing (no rebuild) |
-| Custom JS written for this | 207-line adapter + 132-line shared drawing/annotation module | 261-line adapter + the same 132 lines | 212-line adapter (no drawing module needed) |
-
-The lifecycle test used the stand-in engine's divergence study:
-* During streaming it created provisional dashed lines in both panes from the forming pivot.
-* It moved their endpoint as new extremes printed, replaced them with solid lines plus a label when the pivot was confirmed, and removed them when the condition failed.
-* Each change crossed the boundary as a small JSON delta in the same frame as the bar data, so data and drawings stay consistent.
-
-All three libraries applied these deltas incrementally. After every streaming phase the .NET and JS checksums matched; checksums cover all bar and indicator values in the window.
-
-## 8. Financial charting functionality
-
-Scale: **1** provided directly · **2** documented public API · **3** modest custom extension · **4** substantial custom infrastructure · **5** not reasonably supported.
-"Built" = implemented and exercised in this prototype; "doc" = assessed from the library's API/types only.
-
-| Capability | Lightweight Charts 5.3 | uPlot 1.6.32 | KLineChart 10.1.1 | ScottPlot 5.1.59 (v2 reference) |
-|---|---|---|---|---|
-| Candlesticks / OHLC | 1 (built) | 3 (built: 45-line draw hook incl. per-pixel aggregation when zoomed out) | 1 (built) | 1, but 3 for large data (v2 custom plottable) |
-| Volume | 2 (histogram on an overlay price scale; built) | 3 (built, same draw hook) | 1 (VOL indicator, own pane; built) | 3 (v2 custom plottable) |
-| Multiple panes | 1 (v5 panes, draggable separators; built) | 4 (one uPlot per pane, x-scale + cursor sync, splitter; built) | 1 (built; draggable) | 2 (Multiplot) |
-| Multiple price scales | 1 (left/right/overlay scales) | 2 (scales/axes API) | 2 (createYAxis, doc) | 1 |
-| Financial time axis (sessions, gaps) | 1 (index-based business time; built) | 3 (index x-axis + time formatter; built) | 1 (built) | 3 (v2) |
-| Logarithmic price scale | 1 (built: context menu) | 2 (distr 3; built) | 1 (logarithm axis; built) | 3 |
-| Crosshair, synchronised across panes | 1 | 2 (cursor.sync; built) | 1 | 3 (v2 custom) |
-| Price/time crosshair labels | 1 | 4 (none; not built) | 1 | 3 |
-| Tooltip / OHLC legend | 3 (crosshair event → DOM legend; not built) | 2 (built-in legend; disabled in prototype) | 1 (candle + indicator tooltips; built) | 3 |
-| Drawing tools: create / select / move / delete | 4 (none in the package; built a shared controller, 132 lines) | 4 (same shared controller) | 1 (overlays: step drawing, select, drag, magnet modes, lock; built) | 4 |
-| Trend lines | 3 (built) | 3 (built) | 1 (built) | 3 |
-| Fibonacci retracement | 3 (built) | 3 (built) | 1 (built) | 4 |
-| Rectangles / zones | 3 (built) | 3 (built) | 2 (custom overlay via registerOverlay; built) | 3 |
-| Annotations in data coordinates (labels, markers, levels, vertical markers) | 2 (series markers + price lines native; rest via primitives; built) | 3 (built) | 2 (overlays; markers/labels via registerOverlay; built) | 2 |
-| Arbitrary external indicator outputs | 1 (any series type takes any values; built) | 2 (typed arrays straight in; built) | 3 (must go through an indicator template whose calc returns one object per bar; built generic template + incremental cache) | 2 (v2 zero-copy plottables) |
-| Custom rendering | 2 (series primitives, custom series) | 2 (hooks, path builders) | 2 (registerFigure/Overlay/Indicator draw) | 2 (IPlottable) |
-| Runtime theme switching | 1 (applyOptions; built) | 2 (stroke functions + redraw; built) | 1 (setStyles light/dark; built) | 2 |
-| High-DPI | 1 | 1 | 1 | 1 |
-| Touch (pan, pinch) | 1 (doc) | 3 (none; basic pan/pinch built, untested on a device) | 1 (doc) | 3 |
-| Keyboard | 3 (none; Delete/Escape built in the drawing controller) | 3 (same) | 2 (registerHotkey; Delete built) | 3 |
-| History loading when scrolling back | 3 (no paging API: setData + logical-range shift; built) | 3 (built; global-index x keeps the viewport for free) | 1 (DataLoader forward/backward; built) — no prefetch, no eviction | n/a (renders the full buffer) |
-| Incremental last-bar / append | 1 (update), but O(points × series) per call — see §10 | 2 (in-place typed arrays + setData; built) | 2 (subscribeBar callback; built) — triggers every indicator's calc (coalesced to a microtask) | 1 |
-| State persistence (drawings, viewport, config) | 3 (application-level; built: timestamp+price in .NET) | 3 (same) | 2 (overlay points carry timestamps; built) | 3 |
-
-### Drawing tools in practice
-
-* **Lightweight Charts / uPlot.** Neither ships drawing tools. One controller (src/Sts.Charts/wwwroot/sts-draw.js, 132 lines) provides trend line, horizontal line, rectangle and Fibonacci with create, hit-test selection, endpoint/body dragging, Delete and Escape, and renders the engine's annotations (trend/divergence lines, zones, levels, labels, markers). Each adapter only supplies coordinate conversion and a render hook: an LWC series primitive per pane (draws inside the chart's own frame) or uPlot's draw hook. That covers the four basic tools. A TradingView-class drawing system (≈60 tools, magnet/snap, multi-select, undo, per-tool style editors, text tools, templates, z-order, hit-test of curves) would be several thousand lines and the dominant cost of the charting work.
-* **KLineChart.** User tools are built-in overlays (segment, rays, straight/horizontal/vertical lines, price channel, parallel lines, Fibonacci, annotation/tag) with step-wise creation, selection, point dragging, magnet modes and locking. The prototype added only a rectangle overlay (≈15 lines via registerOverlay) and the persistence callbacks (onDrawEnd / onPressedMoveEnd → .NET). Engine annotations are locked overlays updated in place with overrideOverlay (no rebuild).
-* **Persistence across windows.** All drawings are stored in .NET as (timestamp, price). .NET resolves the global bar index when sending, so an anchor outside the renderer's window still places correctly; after paging + eviction + "jump to latest" the drawing is restored with identical coordinates (§11).
-
-## 9. Data transfer and serialisation
-
-### 9.1 Strategies
-
-The same 12 columns per bar (time, OHLCV, 6 indicator outputs) were delivered four ways, five repetitions each (median). End-to-end time = .NET encode + interop + JS decode to typed arrays.
-
-| transport | bars | encoding | .NET encode ms | JS decode ms | end-to-end ms (median of 5) | payload MB | on the wire MB | .NET alloc KB / transfer |
-|---|---|---|---|---|---|---|---|---|
-| Server (SignalR, BlazorPack) | 5,000 | binary columnar byte[] | 0.1 | 0 | 10 | 0.46 | 0.46 | (n/a) |
-| Server (SignalR, BlazorPack) | 5,000 | JSON columns (string) | 5.5 | 3 | 26 | 1.01 | 1.01 | (n/a) |
-| Server (SignalR, BlazorPack) | 5,000 | JSON objects (string) | 8.3 | 2 | 42 | 1.37 | 1.94 | (n/a) |
-| Server (SignalR, BlazorPack) | 5,000 | double?[][] argument | 0.1 | 2 | 31 | 0.46 | 1.01 | (n/a) |
-| Server (SignalR, BlazorPack) | 20,000 | binary columnar byte[] | 0.1 | 0 | 40 | 1.83 | 1.83 | (n/a) |
-| Server (SignalR, BlazorPack) | 20,000 | JSON columns (string) | 14.7 | 10 | 96 | 4.04 | 4.04 | (n/a) |
-| Server (SignalR, BlazorPack) | 20,000 | JSON objects (string) | 19 | 6 | 163 | 5.49 | 7.78 | (n/a) |
-| Server (SignalR, BlazorPack) | 20,000 | double?[][] argument | 0.2 | 6 | 122 | 1.83 | 4.04 | (n/a) |
-| Server (SignalR, BlazorPack) | 100,000 | binary columnar byte[] | 0.7 | 1 | 203 | 9.16 | 9.16 | (n/a) |
-| Server (SignalR, BlazorPack) | 100,000 | JSON columns (string) | 82.9 | 60 | 502 | 20.22 | 20.22 | (n/a) |
-| Server (SignalR, BlazorPack) | 100,000 | JSON objects (string) | 89.6 | 33 | 772 | 27.47 | 38.91 | (n/a) |
-| Photino IPC | 5,000 | binary columnar byte[] | 0 | 0 | 2 | 0.46 | 0.61 | 3180 |
-| Photino IPC | 5,000 | JSON columns (string) | 5.5 | 1 | 14 | 1.01 | 1.01 | 11402 |
-| Photino IPC | 5,000 | JSON objects (string) | 8.1 | 1 | 29 | 1.37 | 2.06 | 31548 |
-| Photino IPC | 5,000 | double?[][] argument | 0.1 | 1 | 15 | 0.46 | 1.01 | 7124 |
-| Photino IPC | 20,000 | binary columnar byte[] | 0.2 | 0 | 10 | 1.83 | 2.44 | 11881 |
-| Photino IPC | 20,000 | JSON columns (string) | 74.3 | 4 | 117 | 4.04 | 4.04 | 45879 |
-| Photino IPC | 20,000 | JSON objects (string) | 17.4 | 6 | 94 | 5.49 | 8.24 | 126492 |
-| Photino IPC | 20,000 | double?[][] argument | 0.2 | 1 | 42 | 1.83 | 4.04 | 28591 |
-| Photino IPC | 100,000 | binary columnar byte[] | 0.3 | 0 | 46 | 9.16 | 12.21 | 59383 |
-| Photino IPC | 100,000 | JSON columns (string) | 78 | 24 | 272 | 20.22 | 20.22 | 334303 |
-| Photino IPC | 100,000 | JSON objects (string) | 96.2 | 30 | 388 | 27.47 | 41.2 | 576306 |
-| MAUI IPC | 5,000 | binary columnar byte[] | 0 | 0 | 3 | 0.46 | (not instrumented) | 5869 |
-| MAUI IPC | 5,000 | JSON columns (string) | 4.6 | 2 | 11 | 1.01 | (not instrumented) | 15525 |
-| MAUI IPC | 5,000 | JSON objects (string) | 6 | 2 | 21 | 1.37 | (not instrumented) | 40906 |
-| MAUI IPC | 5,000 | double?[][] argument | 0.1 | 0 | 16 | 0.46 | (not instrumented) | 11252 |
-| MAUI IPC | 20,000 | binary columnar byte[] | 0.1 | 0 | 11 | 1.83 | (not instrumented) | 22459 |
-| MAUI IPC | 20,000 | JSON columns (string) | 18.7 | 5 | 44 | 4.04 | (not instrumented) | 62439 |
-| MAUI IPC | 20,000 | JSON objects (string) | 23.5 | 6 | 86 | 5.49 | (not instrumented) | 163987 |
-| MAUI IPC | 20,000 | double?[][] argument | 0.2 | 1 | 60 | 1.83 | (not instrumented) | 45151 |
-| MAUI IPC | 100,000 | binary columnar byte[] | 0.6 | 0 | 55 | 9.16 | (not instrumented) | 112133 |
-| MAUI IPC | 100,000 | JSON columns (string) | 97.4 | 29 | 227 | 20.22 | (not instrumented) | 417134 |
-| MAUI IPC | 100,000 | JSON objects (string) | 124.8 | 32 | 443 | 27.47 | (not instrumented) | 763808 |
-
-Findings:
-* **Binary columnar byte[] is the right format everywhere.**
-  * 0.1 ms to encode 5k bars (one memcpy per column) and ~0 ms to decode (typed-array views).
-  * 2.2× smaller than JSON columns and 3× smaller than JSON objects (4.2× on the wire, because object strings are re-escaped).
-* **The transport is not the same in every host:**
-  * *Interactive Server (BlazorPack/MessagePack).* byte[] arguments travel as binary, 1.00× payload on the wire. The Uint8Array arrives at an unaligned offset, so the decoder makes one copy before creating Float64Array views (`alignCopies` = every frame). Larger frames cost more here than in the WebViews (100k bars: 203 ms vs 46–55 ms) because they go through the socket.
-  * *Photino and MAUI (BlazorWebView IPC).* Interop is a string channel: byte[] is **base64** inside the JSON message (measured 1.33× in Photino). The received buffer is aligned, so the JS views are zero-copy. MAUI's IPC bytes could not be instrumented (`window.external` is installed after page scripts run). MAUI's timings match Photino's, and both use the same Microsoft.AspNetCore.Components.WebView 11 message format.
-* **Blazor's own JSON for `double?[][]` arguments** is 2.2× the binary size and 3–5× slower end to end. Use it only for small control messages.
-* **Copies along the path, uPlot (the leanest library):**
-  1. engine columns → frame byte[] (one .NET memcpy per column);
-  2. transport (binary socket, or base64 in WebViews);
-  3. in Server only, one alignment copy;
-  4. one memcpy into the window store;
-  5. uPlot then **reads typed-array views of the store with no per-point objects**. Forming-bar updates are written in place; uPlot just redraws.
-
-  So "zero-copy" holds only for the last hop (store → renderer) and, in WebViews, for decode. Lightweight Charts and KLineChart allocate one JS object per bar per series on load and on every prepend.
-* **.NET allocations per load** are the frame array itself (469 KB for 5k bars × 12 columns, a large-object-heap allocation) plus serialisation buffers. A soak of 260 symbol/history cycles in Photino caused ~630 gen-2 collections in 6 min, all background GCs with no visible stalls. Production code should rent frames from `ArrayPool`.
-* **Interop calls per operation (build B).**
-  * load ≤ 1 MiB: 1 call; larger: pipelined 1 MiB chunks;
-  * tail update: 1 call per frame, up to 4 in flight, coalesced beyond that;
-  * history page: 1 JS→.NET call returning a byte[];
-  * indicator add, remove or parameter change: 1 call;
-  * user drawing: 1 JS→.NET call.
-
-### 9.2 Lightweight Charts update cost (isolated)
-
-Standalone page with no STS code (`bench/lwc-diag`): time of one `series.update()` of the last bar, median.
-
-| points per series × series | 25k × 1 | 25k × 9 | 100k × 1 | 100k × 3 | 100k × 9 |
-|---|---|---|---|---|---|
-| synchronous update() ms | 2.7 | 20.7 | 16.3 | 35 | 81 |
-
-This is why fully mirrored histories degrade in Lightweight Charts and why a bounded window fixes it.
-
-## 10. Historical windowing
-
-**Implementation.**
-* *.NET (`ChartFeed`):* keeps the full history; sends only [Lo, Hi).
-* *JS (`sts-core.js`):*
-  * requests `LoadBefore` when the view comes within max(150, min(visible, 1000)) bars of the window's left edge;
-  * prepends;
-  * evicts the far end beyond the window size, never closer than half a page to the view;
-  * leaves live mode when the newest bars are evicted.
-* *Per library:*
-  * Lightweight Charts re-sets data and shifts the logical range by the number of prepended bars (≈15 lines);
-  * uPlot uses the global bar index as x, so the viewport is preserved for free;
-  * KLineChart uses its own DataLoader (`forward` = older), which fires only when the left edge is reached and never evicts.
-
-**Results (§6.2 and the persistence runs, build B).**
-* **History pages render in 33–66 ms locally** (LWC 48–66, uPlot 33, KLineChart 33–53 with 2k–20k windows) and in 133–152 ms at 100 ms RTT.
-* **Prefetch hides it** for LWC and uPlot: the request goes out well before the edge. KLineChart's edge-triggered loading shows a brief stop at the edge.
-* **Correctness.**
-  * After 5 history pages, eviction, "go to date" and "jump to latest", every bar and indicator value in the renderer equals .NET (checksums) for all three libraries.
-  * A user trend line drawn near the live edge, then evicted and restored, came back at the same timestamp/price and the same library pixel position: LWC `timeToCoordinate` = our index mapping; uPlot index = time lookup; KLineChart overlay timestamp and dataIndex = expected.
-* **Indicator alignment.** Indicators stay aligned because output columns travel in the same frame as bars and share their global index.
-* **Symbol / timeframe switching.** A window re-load (50–170 ms locally for 5k bars; 1 RTT + transfer remotely).
-* **Live data while scrolled back.**
-  * LWC and uPlot: when the newest bars have been evicted, ticks keep updating .NET only. The chart shows HISTORY with "Jump to latest", and the live tail is re-sent on return (`LoadAfter` / re-centre). No data is lost; the checksum after the jump equals .NET.
-  * KLineChart: never evicts, so it stays live.
-
-**Does windowing degrade normal navigation?** Not measurably at 2k–10k bars: pan, zoom and crosshair are unchanged and paging happens ahead of the view. The cost is code:
-* .NET: ≈ 90 lines;
-* JS core: ≈ 60 lines;
-* LWC: ≈ 15 lines;
-* plus making drawings and annotations index-independent (time + price, with .NET resolving indices).
-
-**Recommended windows.**
-* Lightweight Charts: 5,000 bars. Its update cost starts to show at 20k: 30 Hz → 55 fps, 10 Hz tick→screen 21/25 ms.
-* uPlot and KLineChart: 5,000–10,000 bars for memory, not speed.
-
-## 11. Memory and stability
-
-Each soak cycle:
-* switched symbol and timeframe (new window);
-* added and removed a MACD;
-* created and deleted user drawings;
-* paged history twice and jumped back to live (window 5k of 50k);
-* ran interactions;
-* disposed and recreated the whole chart every third cycle (workspace open/close);
-* streamed at 5 Hz throughout.
-
-| Run (8 min web / 6 min Photino) | cycles | JS heap MB over time (Chrome) | .NET managed MB | .NET process RSS MB | renderer / WebContent RSS MB (start → end) | final state = .NET |
-|---|---|---|---|---|---|---|
-| Lightweight Charts, Server + Chrome | 227 | 46 · 87 · 100 · 161 · 41 · 51 · 56 · 122 · 64 (sawtooth, no trend) | 23–86 (sawtooth, no trend) | 206–263 | 587 → 688 (range 526–688) | yes |
-| uPlot, Server + Chrome | 343 | 6 → 9 (flat) | 19–86 (sawtooth, no trend) | 206–257 | 353 → 369 | yes |
-| KLineChart, Server + Chrome | 335 | 18 · 19 · 25 · 27 · 43 · 24 · 35 · 25 · 25 (no trend) | 22–28 | 197–244 | 471 → 497 | yes |
-| KLineChart, Photino | 260 | n/a (WebKit) | 11–35 (sawtooth) | 223–251 | 440 → 511 | yes |
-
-Interpretation:
-* **No monotonic growth** in the JS heap or .NET managed memory for any library; the curves are garbage-collection sawtooth.
-* **Renderer RSS creeps slightly:**
-  * uPlot +16 MB and KLineChart +26 MB in Chrome over 8 min;
-  * KLineChart in Photino +71 MB over 6 min, flattening in the last third (497 → 505 → 511).
-  
-  Lightweight Charts oscillates in a wider band (526–688 MB) without a trend.
-* None of this shows an unbounded leak in an 8-minute window, but the creep has not been followed long enough to prove a plateau. **A multi-hour soak of the chosen library is the first follow-up.** No anomaly was traced to the integration: chart disposal removes canvases and observers, and `StsChart.LiveInstances` returned to the expected count in every outage and restart test.
-
-Startup and desktop footprint are in §14.
-
-## 12. Interactive Server and remote responsiveness
-
-Latency proxy between browser and server; RTT = 2 × one-way delay; build B; 25,000 bars, 5,000-bar window. Each cell:
-* pan p50/p95 (local);
-* tick→screen p50/p95 at 5 Hz;
-* symbol switch ms (window re-load, includes one extra round trip for the measurement probe);
-* history page p50/p95;
-* chart→server acknowledged command ms (persist a drawing and await the server).
-
-| RTT ms | Lightweight Charts | uPlot | KLineChart |
-|---|---|---|---|
-| 0 | 17 / 17 · 12 / 22 · 50 · 48 / 50 · 16 | 17 / 19 · 6 / 9 · 33 · 33 / 34 · 16 | 17 / 19 · 7 / 24 · 38 · 32 / 34 · 16 |
-| 25 | 17 / 19 · 26 / 37 · 94 · 68 / 73 · 29 | 17 / 18 · 24 / 26 · 86 · 52 / 62 · 30 | 17 / 18 · 21 / 35 · 102 · 57 / 66 · 30 |
-| 50 | 17 / 19 · 46 / 51 · 152 · 99 / 105 · 56 | 17 / 18 · 39 / 41 · 136 · 82 / 85 · 56 | 17 / 18 · 44 / 49 · 144 · 83 / 83 · 55 |
-| 100 | 17 / 18 · 66 / 74 · 248 · 152 / 152 · 106 | 17 / 18 · 62 / 64 · 238 · 132 / 134 · 106 | 17 / 18 · 69 / 73 · 255 · 133 / 133 · 106 |
-| 200 | 17 / 18 · 119 / 127 · 455 · 250 / 273 · 207 | 17 / 19 · 113 / 115 · 437 · 233 / 233 · 206 | 17 / 19 · 117 / 121 · 451 · 239 / 246 · 206 |
-
-* **Local interaction is independent of the network:** pan and crosshair stay at 17 ms from 0 to 200 ms RTT.
-* **Server→chart updates cost one-way latency + 10–19 ms** of render/coalescing.
-  * With only one frame in flight (build A) they cost up to a full extra round trip (RTT 200: 190–207 ms). Pipelining (≤ 4 unacknowledged frames, coalescing beyond that) fixed it.
-  * Chart→server commands cost one RTT.
-  * Window loads cost one RTT + transfer.
-* **First chart after page load** is 1.2–1.5 s at 100 ms RTT, mostly Blazor circuit start-up round trips: 160 ms locally, 2.4–2.6 s at 200 ms.
-* **Bandwidth.**
-  * At 4 Mbit/s + 100 ms RTT: symbol switch ≈ 1.07 s (480 KB window) and history page ≈ 480 ms; interactions unaffected.
-  * At 1 Mbit/s all three runs failed:
-    * LWC: no result within 600 s;
-    * uPlot: interop timeout (30 s) on an indicator add after three symbol switches;
-    * KLineChart: the page itself failed to load through the throttling proxy.
-  
-  The proxy throttling is simple and the failure was not root-caused. For slow links, use a 2k window (190 KB per load) and consider raising the JS interop timeout. Low-bandwidth remote access is an open risk (§23).
-
-**Outage and reconnection** (`bench/v3-outage.mjs`, all three libraries, 5 Hz stream):
-
-| Scenario | During the outage | After restoration |
-|---|---|---|
-| Network cut 15 s (circuit retained) | Pan/zoom keep working locally with trusted input (event→frame p50 14 ms, p95 30–37 ms). The chart shows **DISCONNECTED · last update n s ago** within ~1 s (driven by Blazor's reconnect state, not by the server). | Blazor reconnects to the same circuit. `CircuitHandler.OnConnectionUp` makes each chart resynchronise its window and keep its viewport; frames sent before the drop are discarded by sequence number. **Checksum = .NET**, ticks generated = ticks represented (200/200), one chart instance. |
-| Server restarted during a 20 s cut (all circuits lost) | as above | Reconnect is **rejected**. The chart switches to **STALE** and stays usable on its last data. The page reload (browser refresh) creates a new circuit; the chart reloads with correct data, one live chart instance and no leaked server-side streams. |
-| Browser refresh / short retention (5 s) | — | New circuit; the old circuit's charts are disposed and their streams stopped (`LiveInstances` back to 1); correct data. |
-
-The application can tell stale data from live data without the server, because staleness is judged in JS: the expected update rate plus Blazor's reconnect state.
-
-## 13. API surface and security architecture
-
-| | Architecture A web (ScottPlot WASM workspace, v2) | Architecture B web (JS chart, Interactive Server) |
-|---|---|---|
-| Externally reachable endpoints | static files incl. _framework (WASM runtime + app DLLs), /api/history (chart data), /hubs/market (SignalR hub), the Blazor circuit (_blazor) for server pages | static files, the Blazor circuit (_blazor). Nothing else. |
-| Where market data / indicators run | server; client DLLs (engine, chart code) are downloadable and inspectable | server only; the browser receives numbers to draw |
-| Authentication surface | cookie/token for the API and the hub **and** the circuit, plus per-message authorisation in the hub | the circuit (standard ASP.NET Core auth on the host page + AuthorizeView/[Authorize] in components) |
-| Inputs that must be treated as untrusted | API query parameters, hub method arguments, WASM-side state | [JSInvokable] methods on the chart component (LoadBefore/LoadAfter: counts clamped; UserDrawing: kind/pane/colour/size validated, engine annotations read-only, count capped; UserDrawingRemoved: only user-owned ids) and ordinary Blazor event handlers |
-| Resource exhaustion | per-request limits on the API, hub message limits, client-side subscriptions | per-circuit: number of charts, streaming rate, history request size (clamped), SignalR MaximumReceiveMessageSize (32 KB default applies to JS→.NET), circuit retention limits |
-
-Notes:
-* Removing REST endpoints does not remove attack surface. Every [JSInvokable] method and every UI event is a remote call from an untrusted client and is validated server-side (ChartFeed.AcceptUserDrawing is the template).
-* The bars and indicator values a user sees are by definition disclosed to that user. Credentials, broker sessions and order execution stay server-side in both architectures; in B, no engine assembly is shipped to the browser at all.
-* The desktop hosts have no network entry point in this prototype. Both Photino and MAUI host the services in-process. If STS deploys the engine as a separate process, the desktop needs a transport (named pipe / loopback with auth) and the "direct service call" advantage shrinks to the UI layer.
-* All chart assets are bundled under _content/Sts.Charts/lib (licences alongside); no CDN or external service is contacted.
-
-## 14. Photino vs MAUI Blazor Hybrid
-
-Both hosts ran the identical Razor class libraries (workspace, chart component, benchmark and check pages) with all three libraries. Both use the system WKWebView on macOS.
-
-| Host | Library | launch → first chart, 1st run ms | launch → first chart, warm median ms | app process RSS MB | WebContent RSS MB | total RSS MB (app + WebKit) |
-|---|---|---|---|---|---|---|
-| Photino 4.0.13 | Lightweight Charts | 771 | 498 | 194 | 110 | 338 |
-| Photino 4.0.13 | uPlot | 439 | 447 | 194 | 58 | 284 |
-| Photino 4.0.13 | KLineChart | 477 | 453 | 193 | 84 | 316 |
-| MAUI 11.0.100.1 | Lightweight Charts | 1830 | 610 | 170 | 125 | 376 |
-| MAUI 11.0.100.1 | uPlot | 618 | 557 | 170 | 72 | 320 |
-| MAUI 11.0.100.1 | KLineChart | 550 | 578 | 170 | 97 | 352 |
-
-| | Photino.Blazor 4.0.13 | MAUI Blazor Hybrid 11.0.100.1 (Mac Catalyst) |
-|---|---|---|
-| Rendering / interaction / streaming | identical within noise (§6.6) | identical within noise |
-| Startup, launch → first chart | ≈ 450–500 ms warm, 0.44–0.77 s first | ≈ 560–610 ms warm, 0.55–1.83 s first |
-| Footprint at first chart | app 194 MB (framework-dependent `dotnet` host) + WebKit | app 170 MB + WebKit |
-| Interop | BlazorWebView IPC, base64 for byte[] (measured) | same message format (same WebView package) |
-| Package size | 18 MB framework-dependent (needs .NET installed); **102 MB self-contained** osx-arm64 folder. **No .app bundle, signing or notarisation tooling.** | 252 MB .app built, signed by the SDK. Includes ScottPlot/SkiaSharp for the comparison page; the v2 chart-free MAUI app was 110 MB. |
-| In-process services, no HTTP server, no ports | yes (verified) | yes (verified) |
-| Window management, menus, multiple windows | one main window API (size/position/title/topmost); native menus and multiple Blazor windows not available out of the box (documented; not tested) | MAUI windows, `MenuBarItem`s, `Application.OpenWindow` (documented; not tested here) |
-| File dialogs, clipboard | ShowOpenFile/ShowSaveFile in Photino.NET (documented); clipboard via the browser API under a custom scheme (not tested) | MAUI Essentials `FilePicker`, `Clipboard` (documented; not tested) |
-| Lifecycle / background | ordinary AppKit app. The benchmark had to opt out of App Nap and activate the window to keep WebKit from throttling (benchmark hygiene, not a product need). | Catalyst uses iOS WebKit, which suspends WebContent when the app is not foreground (v2 finding); LaunchServices state restoration quirks (v2) |
-| Graceful shutdown | normal process exit (verified in every run) | normal (verified) |
-| Development experience | plain console project; incremental builds of a few seconds here; a start-route issue had to be fixed (§4) | Xcode/MAUI workload; slower builds (≈35 s incremental Catalyst build) |
-| Platform support (documented) | Windows (WebView2), macOS (WKWebView), Linux (WebKitGTK) | Windows (WebView2), macOS (Catalyst); **no Linux** |
-| Verified here | macOS only | Mac Catalyst only |
-| Maintenance | last Photino.Blazor release **2025-01-23**; 0 commits to Photino.Blazor in the last 90 days; Photino.NET last push 2026-03-26; the package still targets the .NET 9 WebView (pinned to 11.0.0 here) | Microsoft, monthly servicing (MAUI 11.0.10 released 2026-11-11) |
-
-**Verdict.** If no native controls are needed, Photino is a credible, lighter host: same rendering, ~120 ms faster start, tiny framework-dependent footprint, and Linux on paper. It is not clearly better.
-* Its maintenance has largely stalled.
-* It lags .NET releases.
-* It offers no packaging or signing story.
-* Native integrations (menus, multiple windows, notifications, auto-update) would be STS's own code.
-
-MAUI costs ~100 ms of startup and a bigger bundle but is actively serviced and packages properly. **Use MAUI Blazor Hybrid for the desktop client, keep the host layer thin (≈150 lines here), and treat Photino as a fallback.** Both hosts only matter as shells, because the client is identical.
-
-Both desktop hosts call application services **in-process**. If the STS engine runs as a separate service (for example, a self-hosted server shared by web and desktop), the desktop needs an authenticated transport to it. The advantage of "direct service calls" then applies only to UI-side services. That deployment choice should be made before the desktop host is.
-
-## 15. Code reuse and implementation complexity
-
-Non-blank, non-comment lines (`bench/loc-v3.mjs` → `results/v3/loc.json`):
-
-| Group | Lines |
-|---|---:|
-| Engine stand-in (F# engine in production; not chart code) | 399 |
-| Shared C#: data window, binary frames, annotations, validation (ChartFeed) | 305 |
-| Shared Razor chart component (C# API over the JS module) | 216 |
-| Shared workspace UI (Blazor Blueprint) | 355 |
-| Shared JS: store/decoder/history paging/staleness (all libraries) | 298 |
-| Shared JS: drawing tools + annotation renderer (LWC and uPlot only) | 132 |
-| JS adapter: Lightweight Charts | 207 |
-| JS adapter: uPlot | 263 |
-| JS adapter: KLineChart | 217 |
-| Host: Blazor Web App (Interactive Server) | 76 |
-| Host: Photino | 89 |
-| Host: MAUI Blazor Hybrid | 146 |
-| Benchmark/test harness (not product code) | 694 |
-| v2 ScottPlot native host pieces (Architecture A, for comparison) | 625 |
-
-* **Shared across all hosts:** chart component, workspace, data window, JS core and adapters (≈ 1,700 lines).
-* **Host-specific code is tiny:** web 76, Photino 89, MAUI 146 lines (plus XAML and Info.plist). None of it touches charts.
-* **Architecture A for comparison:** the v2 ScottPlot path needed ≈ 625 lines of native host, slot tracking, WASM chart slot, API and hub code on top of the shared chart definition.
-
-**JavaScript to maintain for the recommended KLineChart path:** `sts-core.js` (298) + `kline.js` (217) + `sts-chart.js` (13) ≈ **530 lines**, plus the vendored library.
-
-| Library | JS to maintain | Additional infrastructure for a TradingView-class product |
-|---|---|---|
-| Lightweight Charts | ≈ 650 lines | the drawing-tool system: many tools, snapping, styles, undo. Thousands of lines over time. |
-| uPlot | ≈ 700 lines | everything financial beyond what was built: crosshair labels, legends, touch polish, more drawing tools |
-
-Everything else is C#: the data window, encoding, validation, studies, annotations, persistence, the workspace and the public component API. No Node build, bundler or npm runtime dependency; the libraries are copied into `wwwroot/lib` with their licences.
-
-Estimated maintenance burden: KLineChart low–medium · Lightweight Charts medium (drawings) · uPlot high · ScottPlot (Architecture A) medium–high (native host + WASM toolchain issues).
-
-## 16. Deployment
-
-* **Browser (Architecture B).** One ASP.NET Core app (`out/sts-web` = 20 MB).
-  * Static assets: Blueprint CSS/JS, chart module ≈ 20 KB gzip, chart library gzip 22 KB (uPlot) / 61 KB (KLineChart) / 63 KB (LWC).
-  * No WebAssembly download.
-  * v2's WASM workspace was 4–9 MB Brotli with ScottPlot, and needs AOT (§18).
-* **Desktop.** MAUI `.app` (Catalyst; Windows via WinUI is documented but untested), or Photino (framework-dependent 18 MB / self-contained 102 MB).
-* **Trimming.** Not used for the web host. MAUI Release trims: the Razor class libraries and Blueprint are rooted (`TrimmerRootAssembly`) because routable components are found by reflection. All JSON on the chart path is hand-written (`Utf8JsonWriter`), so it is trim-safe.
-* **No CDN or external service at runtime.** Verified: all chart assets load from `_content/Sts.Charts/lib`.
-
-## 17. Licensing and project health
-
-Project data is from the GitHub API on 2026-12-04 (`results/v3/project-health.json`). "Commits 90 d" is capped at 100. Licence texts are in `src/Sts.Charts/wwwroot/lib/*.LICENSE`.
-
-| | Licence | Commercial use / redistribution | Attribution and notices | Stars | Commits 90 d | Last release | Open issues+PRs | Notes |
-|---|---|---|---|---|---|---|---|---|
-| Lightweight Charts | Apache-2.0 | yes | **Must show the TradingView attribution notice and a link to tradingview.com on the page that shows the chart.** The `attributionLogo` option satisfies the link. | 18088 | 100 | 5.3.0 (2026-11-10) | 114 | Company-backed; stable v5 API; official plugin examples (drawing tools as examples, not package features). The TradingView "Advanced Charts" product is a different, separately licensed product and is **not** needed. |
-| uPlot | MIT | yes | keep the licence notice | 10697 | 100 | 1.6.32 (2025-03-14) | 137 | One primary maintainer; very stable API; plotting engine by design. |
-| KLineChart | Apache-2.0 | yes | ship its LICENSE and NOTICE; the NOTICE also credits TradingView Lightweight Charts, whose code it incorporates, so reproduce that notice too (an about/licences page is enough; no on-chart logo required) | 4366 | 91 | 10.1.1 (2026-11-16) | 62 | Small team around one maintainer; 41 contributors; rapid releases (10.0.3 → 10.1.1 in 3 months). **v10 broke the v9 API** (e.g. `applyNewData` was replaced by the DataLoader). "KLineChart Pro" (Apache-2.0, a UI shell on top) is not used or needed. |
-| ScottPlot (reference) | MIT | yes | licence notice | 6819 | 0 | 5.1.59 (2026-06-22) | 255 | Not yet on SkiaSharp 4, which .NET 11 WASM requires (v2). |
-| Blazor Blueprint | Apache-2.0 | yes | NOTICE | 711 | 100 | 4.2.0 | 14 | young (created 2025-11), very active |
-| Photino.Blazor / .NET / Native | Apache-2.0 | yes | NOTICE | 542 / 1,361 / 184 | 0 | 2025-01 | 16 / 44 / 34 | maintenance stalled since early 2025 |
-| .NET MAUI | MIT | yes | — | 23k | 100 | 11.0.10 (2026-11-11) | 1,345 | Microsoft |
-
-Dependency licences: none of the three JavaScript libraries has runtime dependencies. KLineChart's bundle includes tslib (0BSD) and code derived from Lightweight Charts (Apache-2.0), both covered by its NOTICE.
-
-**Fork risk.**
-* *KLineChart:* moderate. A single-maintainer project with fast major versions. Apache-2.0 makes a fork legally simple, but maintaining a large TypeScript codebase is not free. Pin the version; review upgrades.
-* *Lightweight Charts:* low (company-backed).
-* *uPlot:* low for the core (stable), but STS would own most of the financial features anyway.
-
-## 18. Architecture A reference (ScottPlot)
-
-Reused from v2, where conditions were comparable:
-* Native Mac Catalyst, MAUI Hybrid: draw cost 2–7 ms, flat from 1k to 100k bars; every change presented on the second frame (33 ms); continuous pan 40–60 fps; churn soak flat at ≈148 MB.
-* WebAssembly (AOT): draw 6–9 ms; pan presented at 50 ms, crosshair at 33 ms; first chart ≈ 100–120 ms after the runtime starts.
-* Remote: local pan constant; tick → screen ≈ one-way + 35 ms.
-
-These numbers come from the v2 harness, which uses the same "request → presented frame" definition. They are comparable in kind, not to the millisecond.
-
-**New targeted rerun: ordinary, non-AOT ScottPlot WebAssembly, isolated from LiveCharts.**
-* Build: `dotnet publish src/Fin.Wasm -p:ChartLib=scottplot -p:RunAOTCompilation=false`.
-* Result: **fails at the first chart, at both 10k and 100k bars.** "MONO interpreter: NIY encountered in method ScottPlot.Blazor.BlazorPlot:.ctor" followed by an assertion at interp.c:4135.
-* So v2's failure was not caused by LiveCharts. **ScottPlot in the browser currently needs WebAssembly AOT** together with v2's internal `_AOT_InternalForceInterpretAssemblies` workaround for SkiaSharp/HarfBuzzSharp, and SkiaSharp 4 forced under both libraries.
-* No compiler investigation was done, as instructed.
-* Raw data: `results/v3/raw/scottplot-wasm-interp/`.
-
-## 19. Decision framework
-
-### 19.1 Fundamental requirements
-
-| Requirement | Lightweight Charts | uPlot | KLineChart | ScottPlot (Architecture A) |
-|---|---|---|---|---|
-| Responsive local interaction | ✅ (next frame) | ✅ | ✅ | ✅ (2 frames native, 3 frames WASM pan) |
-| Correct historical and streaming data | ✅ (checksums) | ✅ | ✅ | ✅ (v2) |
-| Practical custom-indicator integration | ✅ (gap workaround needed) | ✅ (custom paths) | ✅ (template + cache) | ✅ |
-| Multiple synchronised panes | ✅ native | ⚠️ custom (built) | ✅ native | ✅ Multiplot |
-| Extensible drawings and annotations | ⚠️ primitives; tools to build | ⚠️ everything to build | ✅ built-in + extensible | ⚠️ to build |
-| Reliable desktop + browser integration | ✅ all hosts | ✅ | ✅ | ⚠️ native overlay conflict; WASM needs AOT + workarounds |
-| Acceptable resources | ✅ **only with a bounded window** | ✅ | ✅ | ✅ |
-| Licensing compatible with commercial distribution | ✅ (attribution link on screen) | ✅ | ✅ | ✅ |
-| No conflict with STS architecture goals | ✅ | ✅ | ✅ | ⚠️ needs WASM + chart API + hub on the web |
-
-No candidate fails outright. ScottPlot's ⚠️s are structural; the JavaScript libraries' ⚠️s are build work.
-
-### 19.2 Weighted comparison
-
-Scores are 1–5, grounded in the sections cited.
-
-| Category (weight) | Lightweight Charts | uPlot | KLineChart | ScottPlot (A) | Evidence |
-|---|---:|---:|---:|---:|---|
-| Rendering & interaction performance (25 %) | 4 | 5 | 4 | 4 | §6, §9.2, v2. LWC: 5 when windowed, 2 when fully mirrored; windowing is required, hence 4. KLineChart degrades past 100k. ScottPlot: flat but 2–3 frames to present. |
-| Financial functionality & extensibility (20 %) | 4 | 2 | 4 | 3 | §8. KLineChart has most built-ins but object-per-bar indicators; LWC has strong primitives but no drawing tools or gaps. |
-| Architectural simplicity (20 %) | 5 | 5 | 5 | 2 | §5, §12, §13. DOM composition, Interactive Server only, no extra endpoints vs native overlays + WASM + API + hub. |
-| Maintainability & implementation complexity (15 %) | 3 | 2 | 4 | 3 | §15. Drawing system to own (LWC); everything to own (uPlot); ≈ 530 JS lines (KLineChart); native host + WASM toolchain (ScottPlot). |
-| Resource efficiency & stability (10 %) | 3 | 5 | 4 | 5 | §6, §11. LWC heaviest per point; uPlot leanest; ScottPlot flat 148 MB (v2). |
-| Remote responsiveness & security architecture (5 %) | 4 | 4 | 4 | 3 | §12, §13. Equal local behaviour; A has more entry points. |
-| Deployment, platform support, project health (5 %) | 5 | 3 | 3 | 3 | §16, §17. |
-| **Weighted total** | **4.00** | **3.80** | **4.15** | **3.25** | |
-
-### 19.3 Sensitivity analysis
-
-Each scenario raises one weight and scales the others proportionally.
-
-| Scenario | Lightweight Charts | uPlot | KLineChart | ScottPlot |
-|---|---:|---:|---:|---:|
-| Base weights | 4.00 | 3.80 | **4.15** | 3.25 |
-| Performance 40 % | 4.00 | 4.04 | **4.12** | 3.40 |
-| Architectural simplicity 35 % | 4.19 | 4.03 | **4.31** | 3.02 |
-| Financial functionality 35 % | 4.00 | 3.46 | **4.12** | 3.20 |
-| Maintainability 30 % | 3.82 | 3.48 | **4.12** | 3.21 |
-| Realistic swing-trading emphasis (performance re-scored on 1–4 charts, ≤ 10 Hz, 2–10k bars: LWC/uPlot/KLineChart 5, ScottPlot 4) | 4.25 | 3.80 | **4.40** | 3.25 |
-| Project health / ecosystem 20 % | **4.16** | 3.67 | 3.97 | 3.21 |
-
-**Break-even.** KLineChart's lead over Lightweight Charts comes from maintainability (+1) and resources (+1) against project health (−2). Lightweight Charts overtakes once project health/ecosystem carries more than **≈ 12 %** of the weight; this assumes performance stays equal at 4, i.e. the renderer is windowed. uPlot leads only if performance gets ≥ 40 % and the cost of building financial features is ignored. ScottPlot is last in every scenario because its architectural cost (−3 on a 20 % category) outweighs its resource advantage.
-
-### 19.4 Trade-offs, quantified
-
-* **JavaScript slightly slower than ScottPlot, without native overlays or mandatory WASM?** The JS libraries are not slower at realistic sizes:
-  * they present on the next frame (17 ms) where ScottPlot needs 33 ms native and 33–50 ms WASM;
-  * their per-move cost (0.6–3.5 ms) is in the same range as ScottPlot's draw cost (2–9 ms).
-  
-  ScottPlot wins on flat cost at 100k+ bars fully in memory and on memory (≈ 148 MB). Neither matters with a 5k window. In exchange, the JS path removes the overlay workaround (≈ 350 lines and a permanent UX restriction) plus the WASM toolchain chain (SkiaSharp 4 override + AOT + internal workaround), and it needs no chart API or hub.
-* **uPlot: superior performance, but custom drawing infrastructure.**
-  * Gains: ≈ 1 ms less JS work per frame than LWC/KLineChart; 3–10× less JS heap (6–56 MB vs 19–372 MB); the only library that stays at 60 fps at 250k bars fully mirrored.
-  * Costs: +260 lines of adapter for things the others provide (candles, volume, panes, axes, touch), the same 132-line drawing module, and no crosshair labels or legend yet. With a 5k window the performance gain is invisible to the user (both 60 fps, 1 frame).
-* **KLineChart: slightly lower performance, much less financial development.**
-  * Costs: 2–3.5 ms per pan move (vs 0.6 for uPlot); 30 fps at 30 Hz only at 250k fully mirrored.
-  * Saves: the entire drawing-tool system (the 132-line module would need to grow into thousands of lines to match KLineChart's tools), tooltips/legend, the volume pane, axis labels and history loading.
-* **Lightweight Charts: mature API, but windowing and drawing extensions.**
-  * Windowing: ≈ 90 .NET + 60 JS + 15 adapter lines; it brings LWC from 8 fps to 60 fps at 100k history and cuts the heap 20×.
-  * Drawings: start at ≈ 130 lines for four tools and grow with every tool.
-  * In return: the most battle-tested financial charting core and company backing.
-* **ScottPlot: memory efficiency and direct buffer access, for a more complicated client.** Its direct access to .NET buffers is elegant: no transfer, no window. But the browser needs WASM + AOT + an API + a hub, and the desktop needs a native overlay host whose UX limitations remain. The JS architecture's transfer cost is ~10 ms per 5k-bar window load, which is not a user-visible cost.
-
-## 20. Recommendations
-
-**Library: KLineChart 10.1.1** (pin it; upgrade deliberately). Conditions:
-1. Keep `StsChart` + `ChartFeed` as the boundary: data, indicators, annotations and drawings in .NET; the library behind a ≈ 220-line adapter. Switching to Lightweight Charts stays a ≈ 350-line job (adapter + drawing module), already prototyped.
-2. Feed external indicators through the single generic template with the incremental cache (`kline.js` `_indicator`).
-3. Bound the history: initial window 5k bars; re-centre on symbol/timeframe change and "jump to latest". KLineChart grows its own list when scrolling back; it never evicts.
-4. Run a multi-hour soak, and a check of KLineChart's touch, keyboard and RTL behaviour, before committing.
-
-**Choose Lightweight Charts instead if** TradingView backing and API stability are worth more to STS than the drawing-tool work, i.e. maturity outweighs ≈ 12 % in §19.3. Then:
-* use a 5k-bar window (never mirror the full history);
-* build drawings as series primitives on the existing controller;
-* keep the gap workaround and the attribution link.
-
-**Client architecture.**
-* **Browser.** Blazor Web App with Interactive Server everywhere and no WebAssembly. Chart data and updates go over the circuit as binary byte[] interop. Add a `CircuitHandler`-driven resync (as built) and JS-side staleness detection. No chart-data API, no market-data hub.
-* **Desktop.** MAUI Blazor Hybrid hosting the same Razor class libraries, with services in-process. Photino is a fallback.
-* **Shared.** One RCL for the workspace (Blazor Blueprint), one RCL for the chart component + ES modules. All application logic in C#. Library JS vendored; no Node build.
-* **Do not adopt Architecture A** (native ScottPlot + WASM workspace) for STS.
-
-## 21. Per-library summary
-
-| | Lightweight Charts | uPlot | KLineChart |
-|---|---|---|---|
-| **Already works** (built here) | candles, volume, panes, external lines/areas/histograms, markers, price lines, primitives for zones/trendlines/labels, log scale, theme, history paging with viewport preservation, drawing tools via our controller, all hosts | everything in the workspace, via custom code; typed-array ingestion; best scaling | candles, VOL, panes, tooltips, built-in drawing tools with persistence, custom overlays (rect/marker/label), external indicators via template, DataLoader paging, theme, log axis, all hosts |
-| **Modest engineering** | gap workaround (done); legend/tooltip; more drawing tools; keyboard shortcuts | crosshair labels, legend, touch polish, pane splitter polish | prefetch before the left edge (DataLoader only fires at the edge), eviction, styling the built-in tools to the app theme |
-| **Substantial** | a TradingView-class drawing system (tool catalogue, snapping, styles, undo, text) | the whole financial feature set at product quality, plus drawings | — (only if the built-in tool set or its UX had to be replaced) |
-| **Unverified** | touch on real devices, Windows/Linux, multi-hour soak | touch on real devices, Windows/Linux | touch/RTL, Windows/Linux, multi-hour soak (slight RSS creep in 6–8 min), behaviour across future v10.x releases |
-| **Long-term maintenance risk** | owning the drawing system; O(n) updates if anyone removes the window | owning almost everything | single-maintainer dependency, major-version churn, object-per-bar indicator API |
-
-## 22. Answers to the final questions
-
-1. **Best overall fit:** KLineChart: the least custom financial code with performance that meets STS's needs. Lightweight Charts is a close, safer-ecosystem second (§19).
-2. **Best rendering and interaction performance:** uPlot. Lowest per-frame cost (0.6 ms per pan move), flat to 250k bars, lowest memory.
-3. **Most efficient integration with the numerical buffers:** uPlot on the JS side: typed-array views of the window store, no per-point objects, in-place updates. ScottPlot is more direct still on the desktop (plottables over the .NET arrays, no transfer), but it is not part of the recommended architecture.
-4. **Least custom financial infrastructure:** KLineChart (≈ 220-line adapter; built-in drawing tools, tooltips and paging).
-5. **Does windowing fix Lightweight Charts' memory and streaming limits?** Yes.
-   * At 100k history with a 5k window: 10 Hz updates in 11/15 ms (p50/p95), 60 fps at 30 Hz, 19 MB JS heap. Fully mirrored: 370/788 ms, 8 fps, 372 MB.
-   * History pages arrive in 50–66 ms with the viewport and drawings preserved, and data checksum-identical.
-   * Cost: ≈ 165 lines in total.
-   * Keep the window ≤ 10k: degradation starts to show at 20k.
-6. **Does uPlot's data architecture give a meaningful practical advantage?** Measurable, but not decisive. It needs 3–10× less JS memory and is the only library that scales flat without windowing. With windowing, all three are equally responsive to the user, so the advantage does not repay roughly twice the custom JavaScript.
-7. **Do KLineChart's built-ins substantially reduce effort?** Yes, and they are genuinely usable. Verified:
-   * built-in drawing tools with select, drag and delete, persisted to .NET by timestamp;
-   * locked engine annotations updated in place;
-   * tooltips and panes;
-   * DataLoader history paging;
-   * arbitrary external indicators through one generic template.
-   
-   The one weak spot is the object-per-bar indicator API (mitigated with a cache).
-8. **Interactive Server throughout, without Blazor WASM?** Yes:
-   * local interactions are unaffected by latency (17 ms at 0–200 ms RTT);
-   * updates arrive at one-way latency + ~10–19 ms;
-   * history pages take one round trip;
-   * outages, reconnects and server restarts are handled with correct data.
-9. **Can the chart-data API and the market-data hub go?** Yes. History, updates, indicator changes and drawing persistence all use the circuit (binary on the wire). A dedicated transport would only be justified for very low-bandwidth clients (§12) or for sharing one feed across many browser tabs, neither of which was needed here.
-10. **Does JavaScript charting eliminate the native overlay limitations?** Yes, completely: menus, popovers, tooltips, dialogs, context menus, the command palette and floating toolbars compose above the charts in every host (§5).
-11. **Is Photino a better desktop host than MAUI without native controls?** Not clearly. It is slightly faster and lighter (startup ≈ 450 vs 580 ms, smaller bundle) with identical rendering, but its maintenance has stalled, it lags .NET releases, and it has no packaging story. Prefer MAUI; keep Photino as a fallback.
-12. **Does ScottPlot's performance advantage justify its architectural complexity?** No. At realistic sizes the JS libraries are as fast or faster to the screen. ScottPlot's advantages (flat cost with unbounded history, low memory, C#-only) don't offset the native overlay restrictions, the WASM AOT dependency (no interpreter fallback), the SkiaSharp override, and the extra API/hub surface.
-13. **How much JavaScript would we maintain?** ≈ 530 lines for KLineChart (shared core + adapter); ≈ 650 for Lightweight Charts plus its growing drawing module; ≈ 700 for uPlot plus everything it lacks. The libraries themselves are vendored files.
-14. **Compromises per candidate:**
-    * *KLineChart:* a smaller, single-maintainer ecosystem; young v10; object-per-bar indicators; edge-only paging without eviction; 2–3.5 ms per frame.
-    * *Lightweight Charts:* build and own drawing tools; mandatory windowing; line-gap workaround; on-screen attribution.
-    * *uPlot:* build and own nearly every financial feature.
-    * *ScottPlot:* native overlay restrictions on the desktop, WASM + AOT + workarounds + API + hub on the web.
-15. **Risks that could invalidate the recommendation** — see §23.
-    * KLineChart's project health or an incompatible v11 (mitigation: pinned version, thin adapter, prototyped LWC fallback).
-    * Low-bandwidth remote use of Interactive Server (1 Mbit/s runs failed).
-    * The engine deployed out-of-process from the desktop (the in-process advantage disappears).
-    * A multi-hour soak revealing growth that 8 minutes could not.
-    * Windows/WebView2 behaviour, not tested.
-
-## 23. Known limitations and risks
-
-**By category:**
-* **Library:**
-  * LWC has O(n×series) updates and no line gaps (workaround).
-  * KLineChart: object-per-bar indicators and edge-only paging.
-  * uPlot has no financial features.
-* **Integration (built here):**
-  * coalescing caps frames in flight at 4;
-  * a history page stops streaming to that chart until "jump to latest" (by design).
-* **Host:**
-  * Catalyst WKWebView suspends in the background (v2);
-  * Photino's start-route behaviour (fixed) and stalled maintenance;
-  * MAUI IPC byte counts not instrumented.
-* **Network:** 1 Mbit/s runs failed; the large initial window costs one transfer per symbol switch.
-* **Measurement:**
-  * synthetic input in the desktop hosts;
-  * trusted input only in Chrome and Playwright WebKit;
-  * no real Safari (remote automation not enabled);
-  * WebKit timers are 1 ms granular;
-  * 60 Hz display only;
-  * warm starts plus one cold run per host;
-  * the matrix used build A and the remote/stability runs build B (§1);
-  * soaks were 6–8 minutes.
-* **Platform:** Windows and Linux are not verified for any host; touch was not tested on devices.
-
-**Risks, ordered by impact:**
-1. KLineChart project continuity.
-2. Low-bandwidth Interactive Server use.
-3. Engine deployment topology for the desktop.
-4. Long-session memory.
-5. Blazor Blueprint is young (created 2025-11): API churn in a UI library used across the whole client.
-
-## 24. Reusable components for production
-
-**Keep:**
-* `Sts.Core/ChartFeed.cs`: window, binary frames, coalescing, validation, checksums;
-* `Annotations.cs`: annotation model and change log;
-* `Sts.Charts/StsChart.razor`: C# component API, reconnect resync, pipelining;
-* `sts-core.js`: decoder, window store, paging, staleness;
-* `kline.js` (and `lwc.js` + `sts-draw.js` as the fallback);
-* the `CircuitHandler` connection monitor;
-* the Blueprint workspace layout as a starting point;
-* `bench/` v3 drivers for regression benchmarking.
-
-**Keep from v2 for reference only:** `Fin.ScottPlot` zero-copy plottables, if ScottPlot is ever needed for non-trading plots.
-
-**Replace:** `Studies.cs` is a stand-in for the F# engine.
-
-## 25. Reproduction and raw data
-
-~~~sh
-# builds (Release)
-dotnet publish src/Sts.Web -c Release -o out/sts-web
-dotnet publish src/Sts.Photino -c Release -o out/sts-photino
-dotnet build src/Sts.Maui -c Release && cp -R src/Sts.Maui/bin/Release/net11.0-maccatalyst/maccatalyst-arm64/StsHybrid.app out/sts-maui/
-cd bench && npm install   # playwright-core + the three chart libraries (versions pinned)
-
-# one run (host: web | photino | maui); results -> results/v3/raw/NAME.json + .proc.json + .png
-node bench/v3-driver.mjs --host web --path "/bench3?lib=kline&n=100000&win=5000&ind=4&vis=500&mode=standard" --name demo
-#   remote: add --latency 50 (one-way ms) [--kbps 4000]; WebKit: --browser webkit; modes: standard|quick|remote|soak|transfer|startup|outage
-
-node bench/v3-matrix.mjs            # main matrix (resumable)
-node bench/v3-post.mjs              # startup, transfer, persistence, bandwidth, UI checks, outage, soak
-node bench/v3-outage.mjs --lib kline --variant outage|loss|restart
-node bench/v3-ui.mjs [--browser webkit]   # Blueprint overlay + trusted-input checks -> results/v3/ui
-node bench/analyze-v3.mjs           # -> results/v3/tables.md
-node bench/loc-v3.mjs               # -> results/v3/loc.json
-node bench/lwc-diag.mjs bench/lwc-diag   # Lightweight Charts update() cost in isolation
+| **Desktop host** | **Remove MAUI.** Ship a **thin native shell built on PhotinoX (Photino.NET fork, 5.5.0)** whose windows show the *one* Interactive Server application. That application runs in the same process on 127.0.0.1, behind a per-launch token. Do **not** use Photino.Blazor or PhotinoX.Blazor (Razor inside the WebView). |
+| **Chart transport** | Keep the **custom columnar binary frame**, now v2 with a deterministic 64-byte header, version, flags, validation, checked sizes and exact-length buffers. Do not adopt Nino or MessagePack. Compression stays **off by default**. Turn on per-circuit *deflate-raw + byte-shuffle + time-delta* only on links slower than about 25 Mbit/s: the browser decodes it with the native `DecompressionStream` (no WASM). Load progressively: the newest ~500 bars first. |
+| **Engine architecture** | **One authoritative engine per user/machine, hosted next to the Interactive Server UI.** That is architecture B co-hosted: one ASP.NET Core process with the engine as hosted services, guarded by an OS file lease and idempotent order ids. The desktop shell hosts that process in-process today. Splitting the engine into a headless service later only needs a small shell↔server control channel for window commands, not a new UI transport. |
+
+The evidence behind these three choices:
+
+1. **Feasibility gate.** The PhotinoX thin shell passes the multi-window/multi-monitor gate (14/14 steps) on macOS, both unbundled and as a signed .app, and on Linux (WebKitGTK 4.1 under Xvfb).
+2. **Multi-window streaming.** Up to 16 simultaneously streaming KLineCharts in 4 windows presented every update.
+3. **Soak.** It passed a 60-minute soak (§16) after a subscription leak exposed by the first 60-minute run was fixed, and the engine kept running unaffected while every window was minimised.
+4. **Root cause of the "1 Mbps failure".** It was a **byte-reordering bug in the v3 test proxy**, not STS:
+   - reproduced again on the VPS ("Invalid frame header");
+   - absent with kernel shaping (netem) down to 512 kbit/s / 200 ms RTT;
+   - absent with a FIFO-fixed proxy.
+
+What would invalidate the recommendation is listed in §22/Q22. The main items:
+- PhotinoX has one active maintainer.
+- Windows was not run.
+- Real multi-monitor hardware was not available, so the monitor logic was proven with unit tests against synthetic layouts plus the real single display.
+
+---
+
+## 1. Scope, environment, what ran where
+
+* **Mac** (shared with other agents; load average 3–5 throughout): desktop integration, multi-window, packaging, lifecycle, the soak.
+  * One sustained workload at a time.
+  * 1–5 Hz streaming, with 10–30 Hz kept for runs of 15 s or less.
+  * Memory pressure was checked before each multi-window run.
+  * The Mac has **one built-in display** (2560×1664, 1470×956 logical @2×, 60 Hz); no external monitor was attached.
+* **VPS** (Docker; server container capped at 4 CPUs / 4 GB):
+  * serialization and compression;
+  * network shaping (netem plus the v3 proxy);
+  * 0–25 concurrent circuits;
+  * Linux desktop (WebKitGTK 4.1 + Xvfb in a container; nothing installed on the host).
+* **Not run, by constraint:**
+  * NativeAOT (non-goal).
+  * Windows execution (artifact built, not run).
+  * Display lock, display sleep and system sleep. Forcing these on a shared machine would disrupt the user and other agents, so they are documented, not tested.
+  * Real multiple monitors, docking/undocking, mixed DPI and multiple refresh rates (no hardware; see §3.6).
+  * 8 h soak (deferred; 15 min pilot + 60 min completed).
+  * Safari WebDriver (would need a security setting changed).
+* **Resource hygiene:**
+  * Each test process is terminated at the end of its run.
+  * Scratch data and old v1–v3 build output (≈3 GB) were deleted.
+  * The VPS Docker images built for this work were removed after the VPS runs.
+
+---
+
+## 2. Architecture as built (reproducible source)
+
+~~~
+src/Sts.Core        frame codec v2 (FrameCodec), ChartFeed, studies, annotations, IMarketView, shared-source interfaces
+src/Sts.Engine      MarketEngine (shared series, 1 per symbol/timeframe), StrategyRunner, EngineLease (file lock), EngineStore (SQLite WAL, idempotent orders), MetricsLogger, MarketView
+src/Sts.Charts      StsChart (KLineChart host), sts-core.js (validating decoder, DecompressionStream), kline.js (bounded window + recentre)
+src/Sts.Workspace   shared Razor UI: workspaces (/w/{id}), panels (/p/{kind}), multi-window bench (/mwb), IWindowHost, WorkspaceStore, DrawingStore, PlacementMath, UiProbe
+src/Sts.AppHost     the one server composition (StsServer.Build): Interactive Server + engine + launch-token gate + CSP
+src/Sts.Web         browser deployment: 5-line Program.cs calling StsServer.Build
+src/Sts.Desktop     PhotinoX thin shell: DesktopWindowManager (IWindowHost), Scenario (automated gates/benchmarks/soak)
+src/Sts.MauiClean   clean KLineChart-only MAUI Hybrid host (size/build comparison only)
+bench/v4            harnesses: run-web.sh, vdrive.mjs, vcircuits.mjs, net-sweep.sh, mw-chrome.mjs, package-macos.sh, run-linux-desktop.sh, serial/, tests/, probes/
+results/v4          raw data (raw/, vps/, serial/, protocol/) + *-summary.json
 ~~~
 
-Interactive use: run `dotnet out/sts-web/Sts.Web.dll --urls http://127.0.0.1:5000` and open `/?lib=kline` (or `lwc`, `uplot`), `/?layout=4`, `/ui-checks` or `/bench3`. For the MAUI app, `/native-overlay?occlude=0|1` shows the ScottPlot comparison.
+**Desktop shell design.**
+- `Sts.Desktop` starts `StsServer.Build(...)` on `http://127.0.0.1:0` with a random 192-bit launch token, then runs `PhotinoApplication` on the main thread.
+- Every native window is a `PhotinoWindow` that loads `/route?win=<id>&__sts=<token>`. Each window is an ordinary Interactive Server circuit with its own DI scope, and all windows share the singletons: engine, `WorkspaceStore`, `DrawingStore`, `UiProbe`.
+- Razor talks to native windows only through `IWindowHost`. The browser deployment gets a `window.open` implementation of the same interface.
+- The WebView bridge (`window.external`) is never wired to any handler, so JavaScript has **no privileged host surface at all**.
 
-**Raw data:**
-* `results/v3/raw/`: per-run JSON (all samples, distributions and checksums), process samples (`*.proc.json`) and screenshots;
-* `results/v3/ui/`: web overlay screenshots and checks;
-* `results/v3/tables.md`, `results/v3/loc.json`, `results/v3/project-health.json`, `results/v3/lwc_update_cost.json`;
-* `results/v3/raw/superseded/`: build-A remote runs and the first UI pass before the theme fix;
-* `results/v3/raw/scottplot-wasm-interp/`.
+---
+
+## 3. Desktop hosting
+
+### 3.1 Photino family and MAUI: what was evaluated
+
+| Host model | What was built / run | Verdict |
+|---|---|---|
+| **PhotinoX shell + co-hosted Interactive Server** (PhotinoX 5.5.0) | Sts.Desktop; gate (×7 runs), multi-window benchmarks (20 configs), soak, App Nap, packaging (.app, zip, dmg), Linux container gate | **Recommended** |
+| Photino.NET 4.0.16 shell (original) | probe `bench/v4/probes/pnet` | Works from the UI thread. **Opening a window from a background thread aborts the process** (`NSInternalInconsistencyException`, setting the main menu off the main thread). No navigation-policy hook. No commits in 90 days. |
+| Photino.Blazor 4.0.13 (original, embedded Razor) | probe `probes/pblazor` (issue #150 recipe) | Each extra window is a separate `PhotinoBlazorApp` with **its own DI container**, so no shared singletons. Background-thread creation **crashes the app**. The webview manager trusts messages from any origin (TODO in source). Rejected. |
+| PhotinoX.Blazor 5.5.0 (embedded Razor) | probe `probes/pxblazor` | Runtime `CreateWindow<T>()` works from the UI thread, with **shared singletons and per-window scopes**. A background-thread call fails cleanly (`InvalidOperationException`). Fixes #150's model, but it is a second Razor hosting model (BlazorWebView IPC, base64 byte[]) and would undo "Interactive Server everywhere". Not needed. |
+| MAUI Blazor Hybrid (clean, `Sts.MauiClean`) | built (Debug); build-time measurement | Works (v2/v3 evidence), but has the slowest dev loop, Mac Catalyst + XAML + workloads, and no Linux. Multi-window via `Application.OpenWindow` is *documented*, **not tested in v4**. |
+
+### 3.2 .NET 11 compatibility
+- PhotinoX, PhotinoX.App, PhotinoX.Blazor and PhotinoX.Native 5.5.0 ship `net8.0;net9.0;net10.0;net11.0` assets. The net11 group depends on `Microsoft.AspNetCore.Components.WebView ≥ 11.0.0`. "Add .NET 11 support" was committed 2026-11-11.
+- Original Photino.Blazor 4.0.13 declares minimums (`WebView ≥ 9.0.1`), so pinning 11.0.0 restores with no warnings. The thin shell uses neither package.
+- Everything here builds and runs on the 11.0.100 SDK with no warnings from the Photino packages.
+
+### 3.3 Project health
+
+| Repo | stars | open issues | last push | commits (last 90 d) | NuGet downloads |
+|---|---:|---:|---|---:|---:|
+| tryphotino/photino.NET | 1361 | 44 | 2026-03-26 (README) | 0 | 526 k |
+| tryphotino/photino.Native | 184 | 34 | 2026-03-26 | 0 | 557 k |
+| tryphotino/photino.Blazor | 542 | 16 | 2025-08-28 | 0 | 171 k |
+| ivanvoyager/PhotinoX (managed) | 65 | 1 | 2026-11-11 | 43 | 21 k |
+| ivanvoyager/PhotinoX.Native | 5 | 0 | 2026-11-11 | 39 | 22 k |
+| ivanvoyager/PhotinoX.App | 1 | 0 | 2026-11-11 | 19 | 8.7 k |
+| ivanvoyager/PhotinoX.Blazor | 33 | 2 | 2026-11-11 | 17 | 13.8 k |
+
+- PhotinoX is an Apache-2.0 fork created 2026-03-17.
+- It has **one active maintainer** (ivanvoyager: 169 of the commits; the other contributors in the stats come from inherited Photino history).
+- It ships a release roughly every week (5.3.5 → 5.5.0 in November 2026) and has a CI build badge. The issue tracker is small and responsive: issues #34/#35 were fixed within days.
+- There are **no GitHub releases** (NuGet versions only). Zeon8/PhotinoX, given as a link in the brief, returns 404; the live repositories are under `ivanvoyager`.
+- Size: managed PhotinoX ≈ 10.9 k lines C#; PhotinoX.Native ≈ 17 k lines C++/Obj-C++; PhotinoX.Blazor ≈ 2.2 k; PhotinoX.App ≈ 1.7 k.
+
+**Fork/patch feasibility.**
+- The thin shell uses a narrow PhotinoX surface: window create/show/close, geometry, monitors, `NavigationStarting`, the dispatcher, state, and dialogs if needed.
+- Patching or vendoring this is realistic: one engineer, days not weeks. The native layer is the risk, especially per-OS WebView quirks.
+- Pin exact versions, keep the tests below (gate + Linux container) as a regression suite, and be ready to vendor the PhotinoX.Native sources if the fork goes quiet.
+
+### 3.4 PhotinoX claims checked against source and runtime
+
+| Claim | Source | Runtime evidence |
+|---|---|---|
+| Multiple windows at runtime | `PhotinoWindow.Show()` / `Initialize()`, app-level window tracking | ✅ Gate: windows opened from a thread-pool service and from Razor handlers |
+| Dispatcher / thread model | `PhotinoDispatcher`; cross-thread creation throws cleanly | ✅ — plus **one real race found** (below) |
+| Monitor enumeration, work area, DPI | `Monitors`, `MainMonitor`: rect + work rect + scale. **No id/name, no primary flag, no refresh rate, no display-change event on macOS** | ✅ Single display enumerated; the rest unit-tested |
+| Navigation policy | `NavigationStarting` (cancelable) on Win/mac/Linux (`decidePolicyForNavigationAction` on macOS) | ✅ External navigation blocked (gate step 13) |
+| Lifecycle / shutdown modes | `PhotinoShutdownMode`, `ShutdownRequested` | ✅ SIGTERM / last-window / explicit |
+| Notifications | `PhotinoApplication.ShowNotification`; macOS needs an .app bundle | Present; not invoked (would raise a permission prompt on a shared machine) |
+| Mixed coordinate conventions | macOS: monitors in Cocoa global coordinates (y up), window Top relative to the **current screen's** top. Windows: positions physical, sizes 96-DPI logical | Normalised in `PlacementMath` (unit-tested) |
+
+**Defects and risks found.**
+1. **Startup race (hang).**
+   - *Trigger:* a background thread called `Dispatcher.Invoke` before AppKit's first `nextEvent`.
+   - *Effect:* AppKit's main-event-queue assertion trapped, CoreCLR looped on the trap, and the process hung and **ignored SIGTERM** (sampled stack in `results/v4/raw` notes).
+   - *Mitigation:* the shell gates all cross-thread calls on the first window's `Created` callback (`UiReady`). This should be reported upstream.
+2. **Initial position ignored on macOS.** A requested location is not honoured at native creation. The shell `Initialize()`s the window hidden, places it and then shows it, so there is no visible jump (verified). The very first (`Run`) window is still corrected after it appears.
+3. **No public menu, tray or drag-drop API.** The built-in app menu does provide Select All / Cut / Copy / Paste key equivalents, so ⌘C/⌘V work in inputs.
+
+### 3.5 Multi-window feasibility gate (required before benchmarks)
+
+Automated in `src/Sts.Desktop/Scenario.cs` (`STS_SCENARIO=gate`). Results are in `results/v4/raw/desk-gate-*.json`, `app-bundle-gate.json` and `vps/linux-gate.json`.
+
+| # | Step | Result (macOS) | Linux |
+|---|---|---|---|
+| 1 | Open a window from an **application service** on a thread-pool thread | ✅ 130 ms | ✅ |
+| 2 | Open a workspace window from a **Razor command** (the page's own handler) | ✅ streaming 2.1 s after the request | ✅ |
+| 3 | Dedicated **watchlist / positions / strategy** windows, reading the one engine | ✅ | ✅ |
+| 4 | **Linked symbol** (group A) across windows; unlinked charts unchanged | ✅ | ✅ |
+| 5 | **Detach** a chart into its own window: same engine subscription count before and after | ✅ MSFT subscribers 1 → 1 | ✅ |
+| 6 | **Move** that chart into another live window: config/viewport carried, one subscription | ✅ | ✅ |
+| 7 | **Close one window** while others stream: circuit closed in **100 ms**, 3 charts released, other windows 5/5 live | ✅ | ✅ |
+| 8 | **Reopen** the closed workspace: same layout, same frame (244,185 1102×738) | ✅ | ✅ |
+| 9 | **Off-screen rescue**: window forced to −6000,−4000 (macOS clamps it to −860,33), shell restores it to the saved frame | ✅ | ✅ |
+| 10 | Move to display N (only one present) and persist placement | ✅ | ✅ |
+| 11 | **Minimise/restore** while others stream: the minimised page keeps applying data and catches up on restore | ✅ | ✅ |
+| 12 | **Navigation guard**: `https://example.com` in an app window is cancelled; window keeps streaming | ✅ | ✅ |
+| 13 | **Close the first (Run) window**: all others keep running (issue #150/#158 shape) | ✅ | ✅ |
+| 14 | Graceful termination: scenario quit, SIGTERM and last-window all exit 0; session saved | ✅ | ✅ |
+
+Run history:
+- Unbundled macOS: 6 of 6 full runs passed.
+- Signed .app: one run had a timeout on step 6 ("move chart"); it did not reproduce in the next two runs. Root cause not established (suspected occlusion/report timing); recorded as an open intermittent.
+- Strict CSP (no inline or eval'd script): passes 14/14.
+- Linux: 14/14.
+
+**Circuit disposal finding.**
+- If a window is simply closed, the WebView is torn down without running `pagehide`. Blazor's disconnect beacon is never sent, so the circuit sits in the 3-minute disconnected-retention period (`STS_CLOSE_BLANK=0`: step 7 fails, charts not released).
+- The shell therefore navigates the closing window to `about:blank` first. The circuit is then gone in ≈100 ms.
+
+**Session restore** (relaunch with the same data directory):
+- All 5 windows reopened on their saved display at their saved frame ("same-display").
+- The first window uses its saved absolute frame and is re-validated by the 2-s display check.
+
+### 3.6 Multi-monitor
+
+| Requirement | Status |
+|---|---|
+| Enumerate displays, bounds, work area, scale | **Tested** (1 display): `Monitors` → `DisplayInfo{Bounds, WorkArea, Scale, Key}` |
+| Identify the primary display | Inferred: the display whose native origin is (0,0) (true on macOS and Windows). PhotinoX exposes no primary flag. |
+| Display containing a window | **Tested**: maximum overlap (`PlacementMath.DisplayOf`) |
+| Open on a specific display / move across displays | **Tested** on 1 display; math **unit-tested** for displays left of and above the primary (negative coordinates) and for a 4K display above a laptop |
+| Remember and restore size + position + display | **Tested** (relaunch); fallbacks unit-tested |
+| Monitor disconnected / undocked; window would become inaccessible | **Unit-tested** fallback to the primary work area (scaled, clamped). **Live-tested**: forced off-screen window rescued. A 2-s display poll detects changes because PhotinoX has no macOS event. |
+| Mixed DPI | Unit-tested identity/scale; per-window `devicePixelRatio` reported by each page. **Not tested on hardware.** |
+| Refresh rates | PhotinoX does not expose them; each page measures its rAF rate (60 Hz here). **Not tested** with a second rate. |
+| Full-screen / maximised on a secondary display | API present (`SetFullScreen`, `Maximize`); **not tested** (no secondary display) |
+| Docking / undocking, hot plug | **Not tested on hardware**; logic covered by unit tests and the rescue path |
+
+Unit tests are in `bench/v4/tests` (51 assertions; all pass):
+- Cocoa ↔ top-down conversion;
+- capture and restore on left/above monitors;
+- undock fallback;
+- monitor re-arrangement;
+- oversize clamp;
+- reachability.
+
+**Limitation:** no virtual-display tool was installed. That would need third-party system software, which the constraints rule out.
+
+### 3.7 Workspace architecture (prototype)
+
+Ordinary Razor plus CSS grid with draggable gutters (`sts-ws.js`, about 40 lines) gives resizable panels with no docking dependency.
+
+`WorkspaceStore` (singleton, persisted to `workspaces.json`):
+- workspaces with chart docs (symbol, timeframe, link group, indicators, viewport);
+- link groups A/B;
+- copy-on-write updates and change events per workspace.
+
+`DrawingStore`:
+- private per-chart drawings (`chart:{id}:{symbol}`), which survive moves between windows;
+- opt-in shared drawings per symbol (`sym:{symbol}`), propagated to every opted-in chart in any window.
+
+**Window-specific state** (viewport, active chart, window placement) stays in the circuit or in the shell's `windows.json`. **Shared state** (engine series, studies, orders) lives in the engine singletons. Window management (`DesktopWindowManager`) lives in the shell project, and Razor sees only `IWindowHost`.
+
+### 3.8 Capability matrix (PhotinoX shell)
+
+| Capability | Status in the shell |
+|---|---|
+| **Window management** | |
+| Main window; minimum size; resize; maximise/restore; full screen | ✅ API; min size, resize, minimise/restore exercised |
+| Position + remember placement | ✅ tested |
+| Multiple monitors | ⚠️ API + unit tests (§3.6) |
+| High DPI | ✅ @2× exercised |
+| Multiple windows; secondary workspaces | ✅ gate |
+| Closing secondary windows without affecting the engine | ✅ |
+| **Dialogs and OS integration** | |
+| File open / save / folder dialogs | API present (`ShowOpenFile/ShowSaveFile/ShowOpenFolder[Async]`), not exercised (modal on a shared machine) |
+| Clipboard | ⌘C/⌘V/⌘X/⌘A via built-in menu key equivalents; JS clipboard is a per-window setting |
+| Drag-and-drop files | ❌ no API; a dropped file attempts navigation, which the navigation guard cancels |
+| External links in the default browser | ✅ `NavigationStarting` / `NewWindowRequested` → `open` (http/https/mailto only) |
+| Open local folders | trivial (`open`), host code |
+| App icon | ✅ (.icns in bundle) |
+| Native menus | ⚠️ fixed default app menu only; **no menu API** |
+| Keyboard shortcuts | in-page (JS/Razor); no global hotkeys |
+| Notifications | API present; needs an .app bundle + permission; not invoked |
+| Tray / menu-bar extra | ❌ no API |
+| **Security** | |
+| Navigation restriction | ✅ |
+| Privileged interop | ✅ none (bridge inert) |
+| Local resources | ✅ served by Kestrel on 127.0.0.1 behind a launch token |
+| DevTools | off unless `STS_DEVTOOLS=1`; context menu off |
+| CSP | ✅ strict policy, gate passes |
+| File access | WebView has no file access; nothing exposed |
+| WebView updates | OS-provided WebKit (macOS/Linux) / WebView2 Evergreen (Windows) |
+
+If native menus, a tray icon or file drag-drop become requirements, each is a small native addition (NSMenu / NSStatusItem / `registerForDraggedTypes`): a patch to PhotinoX.Native or a tiny side library.
+
+### 3.9 Security
+
+Tested on the running shell (`curl` against the live port):
+
+| Request | Result |
+|---|---|
+| Page without token | **403** |
+| `/_blazor/negotiate` without token | **403** |
+| WebSocket upgrade without token | **403** |
+| Wrong token | **403** |
+| `Host: attacker.example` (DNS rebinding) | **400** |
+| Listening sockets | 127.0.0.1 only |
+
+- **CSP** on every response: `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'` plus `nosniff`. The inline instrumentation script was moved to a static file to make this possible.
+- **Navigation:** any non-app navigation is cancelled natively; http/https/mailto go to the default browser; other schemes are dropped.
+- **No host bridge:** the inert `window.external` means a compromised page cannot call native code. Its only path is the same authenticated circuit that the UI uses.
+- **Remaining:**
+  - The token is in the first URL of each window. It is not logged by the shell, but WebKit history could hold it. Rotate it per launch (already done) and consider a one-time token exchanged for the cookie.
+  - The Windows/WebView2 path is untested.
+
+### 3.10 Lifecycle and background execution
+
+The six layers in the brief (WebView rendering, Razor, .NET background services, market-data subscription, trading engine, database persistence) are covered in this table.
+
+| Scenario | WebView rendering | Razor circuit | Engine + background services | Evidence |
+|---|---|---|---|---|
+| Start | first chart ≈0.5–2 s | — | engine starts before the first window | logs |
+| Minimise one window | that window stops painting; still applies data | alive | unaffected | gate 11 |
+| **All windows minimised (App Nap eligible, signed .app), 120 s** | no painting; data still applied every 10 s | alive | **tick lag p99 2.5 ms, strategy lag p99 2.2 ms — same as before** (process CPU 7.2 % → 1.8 %) | `raw/nap-bundle.*` |
+| Lose focus / switch foreground | no effect measured (interaction next-frame p50 17 ms both focused and unfocused) | — | — | ops runs |
+| Close a secondary window | gone | disposed ≈100 ms | unaffected | gate 7 |
+| Close the main/first window | others continue | — | unaffected | gate 13 |
+| SIGTERM | windows closed | disposed | stopped cleanly; exit 0 in <10 ms after the loop ends | `desk-sigterm` |
+| SIGKILL then restart | — | — | lease re-acquired; SQLite `integrity_check ok`; **no duplicate orders** (idempotent ids) | `desk-sigkill`, `desk-after-kill` |
+| Second instance on the same data | — | — | **lease refused: 0 evaluations, 0 orders**; first instance unaffected | `dual-*` |
+| Display lock / display sleep / system sleep | **not tested** (would disrupt the shared machine) | | engine loop has stall detection (no burst after sleep) | — |
+| Network loss (desktop) | n/a locally (loopback); remote clients see the reconnect UI + resync (v3 outage tests) | | | v3 |
+
+**App Nap.**
+- macOS did not throttle the engine within 120 s fully hidden; open WebSocket and network activity keep the process active.
+- Long-term protection should be an app-level `NSProcessInfo.beginActivity(.userInitiated | .idleSystemSleepDisabled=false)` while strategies are live. That is a per-app assertion, not an OS setting change. *Not implemented here*: the brief forbids disabling OS power management, and the measured behaviour did not need it.
+
+### 3.11 Performance and development experience
+
+| Measure (Mac, Debug) | Sts.Desktop (PhotinoX shell) | Sts.MauiClean (MAUI Hybrid) |
+|---|---:|---:|
+| Clean build of the host project | **1.9 s** | 59.4 s |
+| No-op build | 0.9 s | 3.3 s |
+| Edit a Razor page → build | **1.1 s** | 40.4 s |
+| Release publish (self-contained) | 5.4 s | — |
+| Self-contained output | 138 MB (.app 137 MB; zip 55 MB; dmg 62 MB) | **232 MB** .app (clean Release build, 44 s; unsigned) |
+
+- There are no workloads, XAML or Mac Catalyst in the shell.
+- The browser and desktop run the same server, so UI work can be done with `dotnet watch` on Sts.Web in any browser.
+
+Cross-platform artifacts:
+- `win-x64`: 135 MB self-contained, includes `PhotinoX.Native.dll` + `WebView2Loader.dll`. **Not run.**
+- `linux-x64`: 129 MB. Run in the container gate.
+
+### 3.12 Packaging (macOS) — `bench/v4/package-macos.sh`
+
+The script:
+1. self-contained publish;
+2. builds `STS.app`: Info.plist (bundle id, version, LSMinimumSystemVersion 13, high-resolution, finance category) and an icon (`sips` + `iconutil` from a 1024 px PNG);
+3. moves **static web assets to `Contents/Resources/wwwroot`**; the server detects them;
+4. signs every file inside-out with the **hardened runtime**, main executable last;
+5. writes a zip (`ditto`) and a dmg (`hdiutil`).
+
+Signature check:
+~~~
+STS.app: valid on disk / satisfies its Designated Requirement
+flags=0x10002(adhoc,runtime)   Signature=adhoc
+spctl: rejected  (expected: ad-hoc, not notarized)
+~~~
+
+Pitfalls found and fixed:
+1. Directories under `Contents/MacOS` break bundle signing, so the assets move to `Resources`.
+2. Managed `.dll` files must be signed as subcomponents.
+3. Ad-hoc signatures carry no Team ID, so hardened-runtime library validation refuses every dylib. The ad-hoc build needs `disable-library-validation`.
+4. A Developer ID build must **not** set `disable-library-validation`, and needs only `allow-jit` + `allow-unsigned-executable-memory`.
+
+The signed bundle ran the gate and the App Nap test via `open`.
+
+**Remaining for distribution:**
+- a Developer ID Application certificate;
+- `--timestamp` signing;
+- `xcrun notarytool submit --wait`, then `xcrun stapler staple` on the dmg;
+- optionally Sparkle (or similar) for updates.
+
+Windows (not run):
+- WebView2 Evergreen runtime (PhotinoX can check or auto-install);
+- Authenticode signing;
+- MSIX or an installer.
+
+Linux:
+- depends on `libwebkit2gtk-4.1-0`;
+- Wayland positioning is compositor-controlled (PhotinoX documents best-effort placement);
+- tested on X11 (Xvfb) only.
+
+---
+
+## 4. Multi-window and multi-chart performance
+
+**Method.**
+- `STS_SCENARIO=mw` opens W shell windows, tiled on the work area so all are visible, each running the `/mwb` page with C engine-fed KLineCharts with 4 indicators.
+- After all charts are ready the scenario sends "go"; each page streams for the configured time.
+- Each page measures, per chart:
+  - updates applied;
+  - **tick→presented latency**: engine tick stamp → after the next presented frame following the apply;
+  - a **presentation check** every 250 ms: KLineChart's last bar equals the store's last bar;
+  - the frame-time distribution.
+- Host processes are sampled per PID.
+- A 60 FPS callback rate is **not** used as evidence: every update is counted and checked.
+- Display: one 1470×956 @2× panel. **No configuration reproduces two or three visible 4K monitors.** Pixel area was varied separately instead (below).
+
+### 4.1 PhotinoX shell results
+| Run | windows×charts | tick Hz | window phys MP (sum) | WebContent RSS MB (procs) | app RSS MB | GPU+Net MB | CPU % (app/WebContent/GPU/total) | tick→presented p50 / p95 (median chart) | worst chart p95 | updates applied per chart | mismatches |
+|---|---|---:|---:|---:|---:|---:|---|---|---:|---|---:|
+| mw-laptop-1x2 | 1×2 | 5 | 5.3 | 154 (2) | 286 | 59 | 6.4/7.2/4.7/18.7 | 10 / 15 | 15 | 100 | 0 |
+| mw-std-1x4 | 1×4 | 5 | 5.3 | 188 (2) | 300 | 64 | 3.7/6.9/5.4/16.4 | 14 / 25 | 25 | 100 | 0 |
+| mw-1x8 | 1×8 | 5 | 5.3 | 260 (2) | 311 | 70 | 2.8/8.5/8/19.6 | 8 / 50 | 50 | 100 | 0 |
+| mw-2x4 | 2×4 | 5 | 5.3 | 342 (3) | 317 | 77 | 3.1/12.5/10/26.1 | 6 / 26 | 26 | 100 | 0 |
+| mw-8x1 | 8×1 | 5 | 4.4 | 724 (9) | 330 | 113 | 8.5/37.3/17.9/64.8 | 14 / 18 | 19 | 100 | 0 |
+| mw-1x12 | 1×12 | 5 | 5.3 | 445 (2) | 329 | 75 | 3.8/17.3/15.3/37 | 27 / 80 | 80 | 100 | 0 |
+| mw-3x4 | 3×4 | 5 | 5.3 | 439 (4) | 334 | 93 | 6.4/28.3/22.6/58.5 | 21 / 32 | 32 | 100 | 0 |
+| mw-4x4-stress | 4×4 | 5 | 5.1 | 576 (5) | 335 | 104 | 5.3/30.6/26.2/63.3 | 18 / 30 | 30 | 75 | 0 |
+| mw-2x4-ind10 | 2×4 | 5 | 5.3 | 347 (3) | 351 | 84 | 3.9/17.7/15.8/38 | 19 / 30 | 30 | 100 | 0 |
+| mw-2x4-same | 2×4 | 5 | 5.3 | 320 (3) | 215 | 70 | 6.4/20.6/20.8/48.6 | 14 / 54 | 54 | 100 | 0 |
+| mw-2x4-tf | 2×4 | 5 | 5.3 | 305 (3) | 301 | 74 | 4.8/18.9/16.7/41.2 | 19 / 31 | 31 | 100 | 0 |
+| mw-3x4-1hz | 3×4 | 1 | 5.3 | 430 (4) | 329 | 88 | 5.8/9.2/4.4/19.6 | 16 / 31 | 31 | 20 | 0 |
+| mw-area-1x4-600x400 | 1×4 | 5 | 0.9 | 247 (2) | 295 | 59 | 3.8/7.9/5.3/17.4 | 7 / 28 | 28 | 100 | 0 |
+| mw-area-1x4-900x600 | 1×4 | 5 | 2.1 | 178 (2) | 298 | 60 | 4.6/6.6/5.4/17 | 11 / 31 | 31 | 100 | 0 |
+| mw-area-1x4-1200x800 | 1×4 | 5 | 3.7 | 179 (2) | 294 | 65 | 3.5/6.2/4.9/15 | 19 / 26 | 26 | 100 | 0 |
+| mw-1x8-20hz | 1×8 | 20 | 5.3 | 375 (2) | 335 | 69 | 5.2/37/43.2/87.2 | 20 / 43 | 43 | 239 | 0 |
+| mw-8x1-20hz | 8×1 | 20 | 4.4 | 928 (9) | 353 | 120 | 13/73.2/68.1/158 | 15 / 17 | 17 | 240 | 0 |
+
+WebContent "procs" includes the idle start window's process. CPU % is per core.
+
+**What the numbers say.**
+- **Every update was presented in every configuration**: 100/100 at 5 Hz, 240/240 at 20 Hz, 20/20 at 1 Hz, with 0 presentation mismatches. Twelve charts across three windows at 5 Hz: median p95 tick→presented 32 ms.
+- **Pixel area hardly matters** at these rates: 4 charts at 0.9 / 2.1 / 3.7 / 5.3 physical MP used 17 / 17 / 15 / 16 % CPU. Chart count and WebView count dominate.
+- **Each additional WebView/window costs ≈ 70–75 MB** RSS:
+  - (724 − 260) MB WebContent over 7 extra WebViews ≈ 66 MB;
+  - plus ≈ 6 MB GPU/network;
+  - plus ≈ 3 MB in the app.
+- **Each additional WebView costs ≈ 6–7 % of a core at 5 Hz**: 8×1 at 64.8 % vs 1×8 at 19.6 %.
+- **Each additional chart inside one WebView costs ≈ 25–30 MB and ≈ 2 % of a core** (1×2 → 1×12).
+- So **grouping charts into a few workspace windows is much cheaper than one window per chart.**
+- **Server-side work is not duplicated per window.**
+  - Same-symbol runs keep one series with N subscribers; series count stayed at 12 (the watchlist) for 1×8 vs 2×4.
+  - Only timeframes the watchlist doesn't already tick add series (14 in the mixed-timeframe run).
+  - App RSS grows ≈ 3 MB per window, mostly circuit state.
+
+**Combined operations while 12 charts stream in 3 windows** (`mw-3x4-ops`):
+
+| Operation | Result |
+|---|---|
+| Pan, zoom (window 0); pan (window 1, unfocused) | next-frame latency p50 **17 ms**, p95 20–22 ms, max 40 ms |
+| Resize, focus switching | no missed updates |
+| Opening a 4-chart workspace mid-stream | streaming in 2.1 s |
+| Minimise/restore window 1 | that window's tick→presented p95 rises to 2.3 s *only while minimised* (no painting by design), then it catches up |
+
+Note: v3's `settle()` metric waits for the chart library to be idle, which never happens while streaming; it read a constant 167 ms (its 10-frame cap). It was replaced by a next-frame metric (`interactFor` in `sts-ws.js`).
+
+### 4.2 The same workloads in Chrome (browser deployment Sts.Web, headed Chrome, same Mac)
+| Run | layout | Chrome renderer MB | Chrome GPU MB | Chrome browser MB | server MB | CPU % (server/browser/gpu/renderer/total) | JS heap MB | tick→presented p50 / p95 | mismatches |
+|---|---|---:|---:|---:|---:|---|---|---|---:|
+| chrome-win1-8 | 1470x895@2 | 485 | 96 | 291 | 131 | 10.6/6.5/12.5/19.9/49.5 | 73.2 | 19 / 86 | 0 |
+| chrome-win2-4 | 735x895@2 735x895@2 | 691 | 92 | 284 | 78 | 11.2/8.9/14.6/31.8/66.5 | 50.2, 39.1 | 14 / 73 | 0 |
+| chrome-tabs2-4 | 1470x895@2 1470x895@2 | 715 | 99 | 309 | 183 | 14.8/6.2/15.4/28.6/65 | 20.2, 22.9 | 20 / 55 | 0 |
+
+- Chrome needs ≈ 2.5× the CPU and ≈ 1.6× the memory of the PhotinoX shell for the same 8 charts. It also needs its own server process.
+- Playwright reports every page as visible, so background-tab throttling could not be measured. The "tabs2" row is effectively two visible pages.
+
+### 4.3 Answers on scaling
+- **Chart count vs pixel area:** cost scales with chart count, not pixel area (≈ 2 % core and 25–30 MB per chart).
+- **8–12 active charts across windows:** responsive, at ≈ 20–60 % of one core and ≈ 0.6–0.9 GB total.
+- **Two or three real 4K monitors:** not measured. The per-chart cost at 0.9–5.3 MP was flat, so the main extra cost is GPU compositing, which this test could not observe on 4K panels.
+
+---
+
+## 5–13. Networking and transport
+
+### 8. Binary transport baseline (frame v2)
+- **Header bytes 44–47** were previously uninitialised, which leaked heap bytes and broke determinism. They now hold **version (u16 = 2)** and **flags (u16)**. `WriteHeader` clears all 64 bytes first.
+- Header audit:
+  - magic `STS1`, kind, rows, cols, start, total, seq, ticks, keepLo/keepHi, colOffset;
+  - version, flags, stamp f64, sentAt f64;
+  - all little-endian.
+- Payload: column-major f64; time column first; NaN gaps preserved.
+- Uncompressed frames: `GC.AllocateUninitializedArray` of the exact size, fully written, **one allocation per frame**.
+- Compressed path:
+  - pooled scratch buffers (ArrayPool) for the byte-shuffle and the deflate output;
+  - one exact-length final array.
+- Tail frames are never compressed.
+- Checked arithmetic, MaxRows 4 M, MaxCols 512.
+
+**Buffer ownership.** The byte[] belongs to the interop call; Blazor serialises it into the circuit message. Renting or pooling the *outgoing* array is unsafe, because interop holds it asynchronously. Pooling only pays on the compressed path: 1.4 MB/encode vs 7–10 MB/encode at 20 k × 12.
+
+### 9–10. Serialization (same frames; .NET encode on the VPS in a container capped at 2 CPUs; V8 decode; checksum-verified)
+
+Every candidate decoded exactly: **452/452** payload checks.
+| Candidate | cols | rows | bytes | ratio | encode ms (.NET) | decode ms (V8) | alloc/encode |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| custom | 6 | 20000 | 938 KB | 1.000 | 0.09 | 0.06 | 938 KB |
+| custom | 12 | 5000 | 469 KB | 1.000 | 0.12 | 0.04 | 469 KB |
+| custom | 12 | 20000 | 1875 KB | 1.000 | 1.48 | 0.14 | 1875 KB |
+| custom | 12 | 100000 | 9375 KB | 1.000 | 0.74 | 1.50 | 9375 KB |
+| custom | 35 | 20000 | 5469 KB | 1.000 | 0.41 | 6.42 | 5469 KB |
+| frame-deflate | 6 | 20000 | 650 KB | 0.693 | 8.30 | 13.06 | 650 KB |
+| frame-deflate | 12 | 5000 | 351 KB | 0.749 | 4.16 | 5.61 | 352 KB |
+| frame-deflate | 12 | 20000 | 1397 KB | 0.745 | 17.92 | 24.41 | 1397 KB |
+| frame-deflate | 12 | 100000 | 6943 KB | 0.741 | 96.22 | 222.59 | 6944 KB |
+| frame-deflate | 35 | 20000 | 4257 KB | 0.778 | 54.59 | 94.25 | 4257 KB |
+| nino | 6 | 20000 | 938 KB | 1.000 | 0.22 | 0.37 | 1876 KB |
+| nino | 12 | 5000 | 469 KB | 1.000 | 0.22 | 0.09 | 938 KB |
+| nino | 12 | 20000 | 1875 KB | 1.000 | 0.42 | 3.17 | 3751 KB |
+| nino | 12 | 100000 | 9375 KB | 1.000 | 20.87 | 5.54 | 18750 KB |
+| nino | 35 | 20000 | 5469 KB | 1.000 | 1.28 | 4.23 | 10938 KB |
+| msgpack-bin | 6 | 20000 | 938 KB | 1.000 | 0.19 | 1.48 | 1875 KB |
+| msgpack-bin | 12 | 5000 | 469 KB | 1.000 | 0.09 | 0.76 | 938 KB |
+| msgpack-bin | 12 | 20000 | 1875 KB | 1.000 | 0.31 | 0.34 | 3750 KB |
+| msgpack-bin | 12 | 100000 | 9375 KB | 1.000 | 7.68 | 6.30 | 18751 KB |
+| msgpack-bin | 35 | 20000 | 5469 KB | 1.000 | 1.07 | 3.31 | 10938 KB |
+| msgpack-f64 | 6 | 20000 | 1055 KB | 1.125 | 0.22 | 8.05 | 1993 KB |
+| msgpack-f64 | 12 | 5000 | 527 KB | 1.125 | 0.09 | 4.95 | 996 KB |
+| msgpack-f64 | 12 | 20000 | 2109 KB | 1.125 | 0.39 | 25.01 | 3985 KB |
+| msgpack-f64 | 35 | 20000 | 6152 KB | 1.125 | 1.21 | 63.87 | 11621 KB |
+| lz4+shuffle | 6 | 20000 | 619 KB | 0.660 | 1.30 | 5.60 | 4054 KB |
+| lz4+shuffle | 12 | 5000 | 338 KB | 0.720 | 0.75 | 2.80 | 2084 KB |
+| lz4+shuffle | 12 | 20000 | 1349 KB | 0.719 | 2.40 | 9.57 | 8330 KB |
+| lz4+shuffle | 12 | 100000 | 6700 KB | 0.715 | 23.46 | 56.27 | 41562 KB |
+| lz4+shuffle | 35 | 20000 | 4150 KB | 0.759 | 9.89 | 30.19 | 24728 KB |
+| zstd1+shuffle | 6 | 20000 | 611 KB | 0.651 | 3.78 | 6.34 | 4038 KB |
+| zstd1+shuffle | 12 | 5000 | 306 KB | 0.654 | 0.91 | 3.79 | 2021 KB |
+| zstd1+shuffle | 12 | 20000 | 1334 KB | 0.711 | 2.77 | 10.77 | 8300 KB |
+| zstd1+shuffle | 12 | 100000 | 6588 KB | 0.703 | 25.45 | 47.05 | 41337 KB |
+| zstd1+shuffle | 35 | 20000 | 4065 KB | 0.743 | 15.14 | 30.10 | 24559 KB |
+| zstd3+shuffle | 6 | 20000 | 611 KB | 0.652 | 4.30 | 5.11 | 4039 KB |
+| zstd3+shuffle | 12 | 5000 | 304 KB | 0.648 | 1.78 | 5.64 | 2016 KB |
+| zstd3+shuffle | 12 | 20000 | 1202 KB | 0.641 | 6.92 | 9.74 | 8037 KB |
+| zstd3+shuffle | 12 | 100000 | 6486 KB | 0.692 | 47.05 | 66.72 | 41134 KB |
+| zstd3+shuffle | 35 | 20000 | 3825 KB | 0.699 | 27.43 | 35.19 | 24078 KB |
+| brotli1+shuffle | 6 | 20000 | 606 KB | 0.646 | 3.20 | 20.70 | 4025 KB |
+| brotli1+shuffle | 12 | 5000 | 305 KB | 0.651 | 1.48 | 12.91 | 2017 KB |
+| brotli1+shuffle | 12 | 20000 | 1330 KB | 0.709 | 6.85 | 84.60 | 8285 KB |
+| brotli1+shuffle | 12 | 100000 | 6579 KB | 0.702 | 31.98 | 471.31 | 41286 KB |
+| brotli1+shuffle | 35 | 20000 | 4039 KB | 0.739 | 26.56 | 237.56 | 24486 KB |
+| deflate1 | 6 | 20000 | 878 KB | 0.937 | 10.88 | 11.90 | 4736 KB |
+| deflate1 | 12 | 5000 | 462 KB | 0.985 | 5.81 | 5.31 | 2409 KB |
+| deflate1 | 12 | 20000 | 1849 KB | 0.986 | 24.27 | 12.47 | 9662 KB |
+| deflate1 | 12 | 100000 | 9246 KB | 0.986 | 129.26 | 129.74 | 60627 KB |
+| deflate1 | 35 | 20000 | 5573 KB | 1.019 | 72.98 | 69.12 | 32992 KB |
+| deflate1+shuffle | 6 | 20000 | 650 KB | 0.693 | 9.22 | 19.00 | 5215 KB |
+| deflate1+shuffle | 12 | 5000 | 351 KB | 0.749 | 4.57 | 4.60 | 2657 KB |
+| deflate1+shuffle | 12 | 20000 | 1397 KB | 0.745 | 18.06 | 33.76 | 10633 KB |
+| deflate1+shuffle | 12 | 100000 | 6943 KB | 0.741 | 110.21 | 251.32 | 49012 KB |
+| deflate1+shuffle | 35 | 20000 | 4257 KB | 0.778 | 73.67 | 152.79 | 35828 KB |
+
+- **Custom (A/B)** decodes as **zero-copy typed-array views**: 0.14 ms for 20 k × 12 vs 0.34 ms MessagePack-bin and 3.2 ms Nino.
+- **Nino 4.0.0-rc.10** (pinned; prerelease):
+  - codegen and TS output work, and it is safe on untrusted input by design;
+  - but it needs a `double[]` per frame (an extra copy and allocation: 3.75 MB at 20 k) and adds a decode copy;
+  - it does not simplify the protocol, since the header and columns are already trivial.
+- **MessagePack 4.0.0**: `bin` layout ≈ custom + framing; the `float64[]` layout is 12.5 % larger and decodes 70× slower in JS.
+- **MemoryPack 1.22.0** (2026-11-11): active again, but its TypeScript generator targets object graphs, not columnar typed arrays. **Not pursued.**
+- **Verdict:** keep the custom protocol.
+
+### 11. Compression
+- Synthetic random-walk doubles compress poorly:
+  - plain deflate ratio 0.86–0.99;
+  - **byte-shuffle + time-delta** improves this to 0.64–0.75 (deflate 0.745, zstd-3 0.64, brotli-5 0.63).
+- Real prices on a tick grid compress better; quantised prices would do better still (a future transform, not needed now).
+- **Browser-native decompression** (`DecompressionStream`, Chromium and WebKit) supports **gzip / deflate / deflate-raw only** (no brotli/zstd).
+  - deflate-raw decode at 20 k × 12: ≈ 24 ms;
+  - JS zstd (fzstd) + unshuffle: ≈ 10 ms, but it is another 20 kB+ dependency;
+  - LZ4 JS ≈ 10 ms, ratio 0.72.
+- **Policy:**
+  - off by default;
+  - per circuit, when the observed throughput is < ~25 Mbit/s (or the user picks "low bandwidth"), send history frames (≥ 32 KB) as deflate-raw + shuffle + delta;
+  - tail frames are always raw;
+  - the decoder has a hard decompressed-size limit (the 64 MB bomb test is rejected);
+  - flags in the header make this negotiable without a protocol fork.
+
+### 12. Root cause of the 1 Mbps failure
+- **Cause.** The v3 throttling proxy scheduled every chunk with its own `setTimeout(fractional delay)`. Node truncates delays, so chunks due in the same millisecond **could be written out of order**, corrupting the WebSocket byte stream. That produced v3's exact errors: "Invalid frame header", "Extra 33 of 34 byte(s)", and a terminated circuit.
+- **Unit reproduction** (`proxy-order-test.mjs`): 3–9 out-of-order numbers per 60 k in 10 of 12 runs; 0 with a FIFO fix.
+- **On the VPS:**
+  - the unfixed proxy reproduced "Invalid frame header" (`proxy-v3-4m-2`);
+  - **netem kernel shaping** (independent method) never failed, at any profile down to 512 kbit/s;
+  - the **fixed** proxy never failed.
+- The proxy in `bench/v3-driver.mjs` is fixed. **STS had no bug here, and no timeouts were raised.**
+
+### 13. Low-bandwidth profiles (netem on client and server containers; KLineChart, 20 k history, 5 k window, 4 indicators, progressive 500-bar first load)
+| profile (rate / RTT) | frames | page load ms | first chart painted ms | first chart data ms (KB) | symbol switch ms (3 runs) | history page p50 ms | chart→server ack ms | stream tick→presented p50/p95 ms |
+|---|---|---:|---:|---|---|---:|---|---|
+| 1 Gbit/s / 1 ms | raw | 600 | 1919 | 329 (48) | 1015/497/820 | 232 | 16/33/7/9 | 52/192 |
+| 1 Gbit/s / 1 ms | deflate | 540 | 1523 | 297 (33) | 346/321/485 | 312 | 21/16/11/13 | 35/148 |
+| 100 Mbit/s / 20 ms | raw | 653 | 1694 | 482 (48) | 980/651/560 | 281 | 543/61/40/29 | 64/283 |
+| 100 Mbit/s / 20 ms | deflate | 750 | 2848 | 304 (33) | 622/1747/575 | 404 | 36/61/30/231 | 58/304 |
+| 25 Mbit/s / 50 ms | raw | 1159 | 1983 | 605 (48) | 657/916/691 | 578 | 368/224/77/105 | 102/264 |
+| 25 Mbit/s / 50 ms | deflate | 1080 | 1745 | 612 (33) | 702/1530/692 | 485 | 184/63/57/75 | 82/408 |
+| 5 Mbit/s / 100 ms | raw | 1205 | 2951 | 934 (48) | 1493/1635/1420 | 784 | 139/110/203/114 | 130/460 |
+| 5 Mbit/s / 100 ms | deflate | 1344 | 3473 | 1131 (33) | 1799/1636/1271 | 524 | 207/287/130/133 | 99/130 |
+| 1 Mbit/s / 150 ms | raw | 2119 | 6170 | 1735 (48) | 5590/5321/5295 | 1801 | 237/176/206/241 | 135/205 |
+| 1 Mbit/s / 150 ms | deflate | 2489 | 5132 | 1499 (33) | 4727/4782/4610 | 1874 | 235/184/164/169 | 119/183 |
+| 512 kbit/s / 200 ms | raw | 3170 | 9466 | 2434 (48) | 15631/15665/15270 | 3150 | 490/214/213/219 | 181/516 |
+| 512 kbit/s / 200 ms | deflate | 3136 | 8147 | 2496 (33) | 10045/12775/14204 | 2898 | 238/277/226/393 | 152/202 |
+
+- Jitter 10 ms + 1 % loss at 25 Mbit/s: completed, no disconnects.
+
+**Progressive loading** (control runs with the whole 5 k window up front):
+
+| Link | First chart's data | First paint |
+|---|---|---|
+| 1 Mbit/s | 1.7 s (48 KB) vs **5.7 s (470 KB)** | 6.2 s vs 8.4 s |
+| 5 Mbit/s | 0.9 s vs 1.8 s | — |
+
+- **Symbol switches still send the full window**: ≈ 5.3 s at 1 Mbit/s, 15 s at 512 kbit/s, which deflate cuts by 15–35 %. Applying the progressive path to switches as well (newest 300–500 bars first, rest in the background) is the main remaining optimisation for poor links.
+- **Streaming at 5 Hz** stays at ≈ RTT/2 + 1 frame even at 512 kbit/s (p50 150–180 ms), because tail frames are tiny.
+
+**Expected on poor cellular (1 Mbit/s / 150 ms):**
+- app usable after ≈ 6 s on a cold load (assets dominate; a warm cache cuts this);
+- first chart data in ≈ 1.7 s;
+- symbol switch ≈ 1–2 s once switches are progressive (≈ 5 s today);
+- live ticks ≈ 150 ms behind.
+
+---
+
+## 14–16. Engine architecture, scalability, reliability
+
+### 14. Topology
+
+| | A: embedded in the desktop | **B: engine + Interactive Server in one process (co-hosted UI)** | C: separate engine, hybrid UI over pipe/UDS |
+|---|---|---|---|
+| UI hosting models | 1 (shell) + another for the browser | **1 (Interactive Server everywhere)** | 2 + RPC |
+| Browser + desktop share one engine | no | **yes** | needs a remote API |
+| Extra transport | — | **none** (desktop windows are circuits) | named pipe/UDS RPC |
+| Engine without UI | no | **yes** (run Sts.Web headless) | yes |
+
+As built, the desktop shell runs B in-process. The engine starts before any window and keeps running with all windows minimised or closed (OnLastWindowClose can be changed to keep the process alive headless).
+
+**Production topology.** Run the server (engine + UI) as a per-user background service (launchd agent / Windows service / systemd user unit). The shell then only:
+- starts or attaches to it;
+- presents windows;
+- carries native window commands over a small authenticated local channel. Today `IWindowHost` is in-process; out of process this becomes a tiny RPC (a named pipe/UDS with the launch token). It is the only boundary that needs to be added.
+
+**Required properties, as verified:**
+- single broker/trading-state ownership via `EngineLease` (OS file lock; a second instance gets no lease and trades nothing);
+- idempotent order ids (`symbol:barTime:side`; duplicates rejected by the DB after restarts and SIGKILL);
+- SQLite WAL single writer;
+- graceful shutdown (host stop → strategy/engine/DB writer drain);
+- restart after SIGKILL (lease re-acquired, DB intact).
+
+**Authentication and remote access.**
+- Locally: loopback + launch token + Host filter.
+- Remotely: the same Sts.Web behind TLS with real authentication (cookie/OIDC) and per-user authorization. Remote access is exactly the browser client, with no extra endpoints beyond static assets and `/_blazor`.
+
+### 15. Interactive Server scalability and engine isolation (VPS; 1 engine-fed chart per circuit; 60 s each)
+| circuits | server CPU % median (p90) | server mem MiB median | managed alloc MB/s | engine tick lag p99 ms (median of 2-s windows) | strategy lag p99 ms | max strategy lag ms | updates per chart (60 s @5 Hz) | mismatches |
+|---:|---|---:|---:|---:|---:|---:|---|---:|
+| 0 | 1.76 (35.99) | 87.93 | 0.02 | 44.06 | 62.57 | 245.7 | – | 0 |
+| 1 | 6.06 (46.32) | 104.1 | 0.05 | 73.72 | 55.92 | 282.4 | 304-304 | 0 |
+| 3 | 11.09 (112.96) | 121.2 | 0.09 | 39.37 | 55.53 | 476.4 | 300-302 | 0 |
+| 5 | 12.99 (97.34) | 135.8 | 0.14 | 82.42 | 76.63 | 320.5 | 301-304 | 0 |
+| 10 | 29.2 (115.33) | 176.4 | 0.26 | 47.74 | 50.82 | 503.3 | 297-304 | 0 |
+| 25 | 23.27 (97.42) | 205.5 | 0.61 | 77.68 | 94.99 | 426.4 | 297-305 | 0 |
+
+- Server memory ≈ **4.7 MiB per additional circuit** (one chart). Server CPU stays below one core.
+- **Engine lag does not grow with circuits.** Tick and strategy p99 stayed at 40–95 ms with spikes to ≈ 500 ms, identical to the 0-circuit baseline. That is VPS noise: shared vCPU, with the client rendering 25 headless pages on the same machine. No thread-pool queue growth (max 19 queued at 25 circuits, drained).
+- On the Mac (quiet desktop) the strategy loop measured **p99 2–3 ms** throughout the soak and the App Nap test.
+- 25 circuits were "comfortable"; per-circuit cost was linear and small. Client-side latency numbers at 10–25 circuits are bounded by software rendering in the client container, not the server.
+- **"Comfortable" capacity:** dozens of active circuits per core for this chart workload. 50 was not run, because the VPS client could not render more pages credibly.
+
+### 16. Long-running reliability (Mac, PhotinoX shell)
+
+**Workload** (`STS_SCENARIO=soak`):
+- Main workspace (4 charts) + a second workspace (2 charts, link group A) + watchlist + positions windows, cascaded and overlapping;
+- engine rate cycling every 10 min: 5 Hz (4 min) → 1 Hz (2) → 0.2 Hz idle (2) → 2 Hz (2);
+- the link-group symbol changes every 30 s;
+- the second workspace window is **closed and reopened every 5 min**;
+- correctness is checked every minute: every chart's last displayed bar equals its store; live charts, circuits and subscriptions are counted.
+
+| Run | Result |
+|---|---|
+| 15-min pilot | pass |
+| **60-min, first attempt** | **FAIL.** 15/60 samples had a workspace whose circuit had ended (4 live charts instead of 6). Engine subscribers drifted above live charts (up to 10 vs 6). |
+| Root cause | A **subscription leak in `StsChart.LoadCoreAsync`** (v4 code). Two overlapping loads, or disposal during a load, could each subscribe, and the second overwrote the first without disposing it. The orphaned subscription kept delivering the *previous* symbol's series changes into a chart now attached to another series, and its circuit died. Fixed: re-check `disposed`/generation after the await; dispose any previous subscription. (That run's stdout was unintentionally deleted by a disk cleanup during the run, so the exception text itself was not captured; the diagnosis rests on the counter traces and the fix's effect.) |
+| 12-min diagnostic (fixed, same layout) | pass; subscribers ≤ live charts throughout; circuit timeline shows only intentional closes |
+| **60-min, fixed** (`soak-60m-fixed`) | **PASS: 60/60 samples correct**, 6/6 charts live, 4/4 circuits connected at every sample. Subscribers never exceeded charts. 11 churn cycles with exactly 11 intentional circuit closes. No exceptions logged. |
+
+60-minute (fixed) trends — thirds of the run, min 0–20 / 20–40 / 40–60:
+- **Managed heap** 136 / 209 / 161 MB:
+  - sawtooth between 91 and 257 MB, no monotonic growth;
+  - the early rise is new symbol series warming up (≈ 8 MB each, 18–20 series);
+  - gen0/1/2 = 104/15/5, total GC pause 295 ms in 60 min.
+- **App RSS** 229 / 193 / 184 MB, falling.
+- **WebKit WebContent** 1172 / 665 / 685 MB (all windows): high during the first churns, then flat.
+- **Engine:**
+  - tick-lag p99 median 2.7 ms (worst 34 ms);
+  - strategy-lag p99 median 2.2 ms (worst 27 ms);
+  - process CPU 4.4 % average of one core.
+- **Cleanup:** after each close the circuit closed and its charts and subscriptions were released (gate step 7 and the soak counters).
+
+**Not done:** 8-hour soak (deferred, per the resource plan). Data: `results/v4/raw/soak-*`, `results/v4/soak-60m-summary.json`.
+
+---
+
+## 17. KLineChart integration hardening
+- **Bounded window:** a forward page that would exceed `maxRetained` (20 k bars) calls `.NET RecenterAt(time)`. .NET re-sends a window centred on the viewport (sequence-guarded), so retained history stays bounded and indicator columns are recomputed aligned.
+- **Prefetch:** `LoadBefore` / `LoadAfter` page in 1–20 k bars.
+- **Drawings** are timestamp/price-anchored and survived eviction/reload (v3), moves between windows, and per-symbol sharing (§3.7).
+- **Viewport survives moving a chart to another window:** right-edge time, bar count and live flag travel in `ChartDoc`.
+
+## 18. Protocol correctness and security
+`bench/v4/tests`: **51/51 .NET assertions**; the **JS decoder passes all 21 corpus cases**.
+- Round trips: raw and deflate, with and without pre-conditioning, 1/100/3000 rows, NaN gaps.
+- Deterministic bytes.
+- Rejected: version, flags, exact length, truncation at every boundary, bad magic/version/kind/flags, negative or huge rows/cols, `rows×cols` overflow, compressed garbage/truncation, and a **64 MB deflate bomb** (rejected by the bounded decompressor).
+- 20 k random header mutations: no unexpected exception types.
+
+## 19. Platform and browser validation
+
+| Platform | Status |
+|---|---|
+| macOS 27 WKWebView (shell, unbundled + signed .app) | **tested** |
+| Linux WebKitGTK 4.1 (X11/Xvfb, container, software GL) | **tested** (gate 14/14); Wayland not tested |
+| Windows WebView2 | **not run** (artifact built) |
+| Chrome (desktop) | tested (multi-window comparison) |
+| Chromium headless (VPS) | tested (network, circuits) |
+| Safari | not automated (needs a security setting); WebKit covered via the shell |
+
+---
+
+## 20. Decision framework — desktop host (weights from the brief; scores 1–5)
+
+| Criterion (weight) | PhotinoX shell | Photino.NET shell | PhotinoX.Blazor | Photino.Blazor | MAUI Hybrid |
+|---|---:|---:|---:|---:|---:|
+| Simplicity (25) | 5 | 4 | 3 | 2 | 2 |
+| Reliability (20) | 4 | 3 | 3 | 2 | 4 |
+| Maintainability (15) | 3 | 2 | 3 | 2 | 4 |
+| Packaging (15) | 4 | 4 | 4 | 4 | 3 |
+| Platform coverage (10) | 4 | 4 | 4 | 4 | 3 |
+| Performance (10) | 5 | 5 | 4 | 4 | 4 |
+| Integrations (5) | 3 | 3 | 3 | 3 | 5 |
+| **Weighted (/100)** | **83** | 71 | 67 | 55 | 66 |
+
+- **Transport:** the custom frame v2 + adaptive deflate-raw; Nino and MessagePack rejected with numbers (§9).
+- **Engine:** B co-hosted, as above.
+
+## 21. Staged strategy
+1. **Now:**
+   - adopt `Sts.AppHost` as the single server composition;
+   - delete MAUI projects and workloads;
+   - keep `Sts.Desktop` as the shell;
+   - make symbol switches progressive;
+   - add per-circuit bandwidth estimation and the deflate switch.
+2. **Next:**
+   - Developer ID signing + notarization in CI;
+   - a Windows run (WebView2) of the gate;
+   - one real multi-monitor session (2 displays, mixed DPI, unplug while running) to confirm the unit-tested placement logic;
+   - an 8 h soak.
+3. **Later:**
+   - split the engine into a per-user background service plus the shell control channel;
+   - remote access via Sts.Web with real auth;
+   - native menus/tray only if product needs them (small native addition).
+
+---
+
+## 24. Answers to the 24 final questions
+
+1. **Can we eliminate MAUI entirely?** Yes.
+   - The thin PhotinoX shell covers every capability STS needs and passed the multi-window gate on macOS and Linux.
+   - It needs no MAUI, XAML, workload or Catalyst.
+   - Native menus, tray and drag-drop are the only gaps, and none is needed today.
+2. **Is Photino a sufficiently reliable production desktop host?**
+   - PhotinoX as a thin shell: yes, with mitigations already in code (UI-ready gating, hide-place-show, close via `about:blank`).
+   - Original Photino.NET/Photino.Blazor: no. They crash on off-thread window creation, have no navigation policy, and have had no maintenance for 9 months.
+3. **What does Photino actually lack that matters?** Nothing blocking. It lacks:
+   - native menu/tray/drag-drop APIs;
+   - display identity, primary flag, refresh rate and macOS display-change events (worked around: geometry keys plus a 2-s poll);
+   - and it has consistent-coordinate quirks (normalised).
+   Windows behaviour is unverified.
+4. **Can we package it as a normal macOS app with maintainable tooling?** Yes. One 60-line script produces a hardened-runtime-signed `.app` (137 MB), zip (55 MB) and dmg (62 MB). The signed bundle passed the gate.
+5. **What signing and notarization work remains?**
+   - Developer ID certificate;
+   - timestamped signing without `disable-library-validation`;
+   - `notarytool` + `stapler`;
+   - an update mechanism;
+   - Windows Authenticode + installer;
+   - Linux packaging (deb/Flatpak/AppImage) with the WebKitGTK dependency.
+6. **Does Photino meaningfully improve development productivity?** Yes:
+   - clean host build 1.9 s vs 59 s for MAUI;
+   - Razor edit → build 1.1 s vs 40 s;
+   - the same app runs in any browser for UI work.
+7. **Is Photino's maintenance status a manageable risk?**
+   - Upstream Photino: no.
+   - PhotinoX: yes, if we pin versions, keep the automated gate and Linux test as a regression suite, and are prepared to vendor or fork the native layer. The fork is active (≈ 40 commits per 90 days) but has a single maintainer.
+8. **How hard would a small compatibility patch be?** Small for the managed side. The native layer is ≈ 17 k lines across three platform backends; a targeted fix (like the startup race or a menu API) is days of work for someone comfortable with Obj-C++/Win32/GTK.
+9. **Photino.Blazor or Photino.NET hosting Interactive Server?** Photino.**NET** (PhotinoX) hosting the Interactive Server app. It keeps one UI hosting model and gives real per-window DI scopes (circuits) with shared singletons, with no IPC base64 and no embedded-Razor multi-window problems.
+10. **Should the engine run independently of the desktop application?**
+    - Its *lifecycle* should be independent: start before windows, survive window closes (demonstrated).
+    - Today it can live in the shell process.
+    - For always-on trading, run it as a per-user service and let the shell attach (§14). The only new piece is a window-command channel.
+11. **Can desktop and browser clients share one engine without unnecessary APIs?** Yes. Both are Interactive Server circuits on the same server. The only network surfaces are static assets and `/_blazor`.
+12. **What caused the 1 Mbps failures?**
+    - A byte-reordering bug in the v3 test proxy.
+    - Reproduced; absent with netem and with the fixed proxy.
+13. **Performance on poor cellular?** At 1 Mbit/s / 150 ms:
+    - first chart data ≈ 1.7 s;
+    - first paint ≈ 6 s cold;
+    - live ticks ≈ 135–150 ms p50;
+    - symbol switch ≈ 5 s today (≈ 1–2 s expected with progressive switches).
+    At 512 kbit/s / 200 ms everything works, but full-window switches take 10–15 s.
+14. **Does progressive history loading materially improve responsiveness?** Yes:
+    - first chart data 1.7 s vs 5.7 s at 1 Mbit/s, and 0.9 s vs 1.8 s at 5 Mbit/s;
+    - it should be extended to symbol switches.
+15. **Can Nino or MessagePack simplify the protocol without harming performance?** No:
+    - both add a copy or allocation and a slower decode (MessagePack-bin is close, Nino is 20× slower to decode);
+    - neither removes meaningful code;
+    - Nino is still a prerelease.
+16. **Is the optimized custom binary protocol still the best solution?** Yes: single exact allocation, zero-copy decode, now versioned and validated.
+17. **Does buffer reuse materially improve allocations/GC?**
+    - Only on the compressed path: about 7× less allocation per frame.
+    - Uncompressed frames are already a single exact allocation, which interop then owns.
+18. **Which compression strategy?**
+    - None by default.
+    - Adaptive per circuit on slow links: deflate-raw + byte-shuffle + time-delta, decoded natively by `DecompressionStream`, with a bounded size.
+    - zstd/brotli are not worth a JS/WASM decoder.
+19. **How many simultaneous Interactive Server clients comfortably?**
+    - 25 circuits used < 30 % of a core median and 205 MiB on 4 vCPU, with ≈ 4.7 MiB and ~1 % CPU per extra chart circuit.
+    - For a single-user desktop plus a few remote browsers this is ample; dozens per core are realistic.
+20. **Can UI activity interfere with trading-engine execution?**
+    - The engine lag stayed below 3 ms p99 on the Mac under 12–16 streaming charts and while hidden. On the VPS it matched the idle baseline up to 25 circuits.
+    - UI work runs on circuit sync contexts and the thread pool, and the engine loop is not starved.
+    - Keep the strategy runner on dedicated scheduling if heavier strategies arrive.
+21. **Does the selected architecture remain stable over extended operation?**
+    - Yes, after fixing a real subscription leak that the first 60-minute soak exposed.
+    - The fixed 60-minute soak (window churn, link changes, variable tick rates) passed 60/60 with flat memory and engine lag p99 ≈ 2–3 ms.
+    - 8 h: deferred.
+22. **What unresolved problems could invalidate the recommendation?**
+    - PhotinoX single-maintainer risk.
+    - **Windows/WebView2 not run.**
+    - Multi-monitor/mixed-DPI/hot-plug not verified on hardware.
+    - The unexplained intermittent gate failure (1 in 9 runs, signed bundle).
+    - Wayland placement.
+    - App Nap beyond 2 minutes and system sleep untested.
+    - Only 60 minutes of soak after the leak fix.
+    - The `?__sts=` token in URLs.
+23. **What should the production client architecture look like?**
+    - One ASP.NET Core server per user/machine: engine + Interactive Server UI + workspace store.
+    - Browsers connect over TLS with real authentication.
+    - The desktop is a PhotinoX thin shell: multiple windows/workspaces, each a circuit, with `IWindowHost` for native window management.
+    - The custom v2 binary frames with an adaptive deflate switch.
+    - Signed/notarized bundles per OS.
+24. **Remaining feasibility questions that genuinely need investigation before implementation?** Three, all short:
+    1. one Windows run of the gate + soak;
+    2. one session on real multiple monitors (mixed DPI, unplug/redock);
+    3. an 8 h soak (or longer) with the engine as a separate service.
+    None is expected to change the design.
+
+## Multi-monitor workstation questions (additional brief)
+
+1. **Professional multi-monitor workspaces without MAUI?** Yes, demonstrated on the available hardware. The placement logic for multi-display layouts is unit-tested; real multi-display hardware is still to be verified.
+2. **Does Photino.NET avoid Photino.Blazor's multi-window limitations?** Yes in architecture:
+   - Razor runs in the server, each window is a circuit (shared singletons, per-window scopes);
+   - windows open at runtime from any thread through the dispatcher.
+   But **original Photino.NET still aborts on off-thread window creation**; PhotinoX throws cleanly, and the shell marshals.
+3. **Does PhotinoX offer a materially better foundation?** Yes:
+   - navigation policy;
+   - dispatcher and application lifetime;
+   - hidden `Initialize()`, monitor/work-area/state APIs;
+   - .NET 11 assets;
+   - active maintenance.
+   One startup race found (mitigated).
+4. **Can users dynamically open and detach workspaces?** Yes (gate 2, 5, 6, 8).
+5. **Can all windows share a single trading engine?** Yes (one engine, one series per symbol/timeframe, subscribers counted, lease-guarded).
+6. **Memory/CPU per additional WebView?** ≈ 70–75 MB RSS and ≈ 6–7 % of a core at 5 Hz.
+7. **Scaling with chart count vs pixel area?** ≈ 25–30 MB and ≈ 2 % core per chart; flat across 0.9–5.3 MP.
+8. **Can 8–12 charts remain responsive across multiple high-resolution windows?** Yes, on one high-DPI display: 12 charts / 3 windows at 5 Hz, all updates presented, p95 ≈ 32 ms, interaction p50 17 ms. Multiple 4K panels were not tested.
+9. **Do additional windows introduce redundant server work?** No. There is one series per symbol/timeframe, and windows add circuit state only (≈ 3–5 MB).
+10. **Can layouts and monitor placement be restored reliably?** Yes on one display (exact frames after reopen and relaunch). Cross-display fallbacks are unit-tested.
+11. **Do these findings change the desktop host recommendation?** They sharpen it: the **PhotinoX thin shell over Interactive Server** rather than either Blazor-in-WebView package, and MAUI can be removed.
+
+---
+
+## Reproduction
+* **Versions:**
+  * .NET SDK 11.0.100;
+  * PhotinoX 5.5.0 (+Native/App/Blazor 5.5.0 for the probes), Photino.NET 4.0.16, Photino.Blazor 4.0.13;
+  * KLineChart (as v3), BlazorBlueprint 4.2.0, Microsoft.Data.Sqlite 11.0.0;
+  * Nino 4.0.0-rc.10, MessagePack 4.0.0, ZstdSharp.Port 0.9.1, K4os.Compression.LZ4 1.3.8;
+  * @msgpack/msgpack 3.1.3, fzstd 0.1.1, lz4js 0.2.0, brotli 2.2.0, esbuild 0.28.2;
+  * Playwright 1.65.2; Docker images `mcr.microsoft.com/dotnet/{sdk,aspnet}:11.0`, `mcr.microsoft.com/playwright:v1.65.2-noble`, `ubuntu:24.04`.
+* **Build/publish:**
+  * `dotnet publish src/Sts.Desktop -c Release -r osx-arm64 -o out/sts-desktop`
+  * `dotnet publish src/Sts.Web -c Release -o out/sts-web`
+* **Package:** `bench/v4/package-macos.sh` (`SIGN_ID="Developer ID Application: …"` for a real signature).
+* **Gate:** `STS_SCENARIO=gate STS_RESULTS=results/v4/raw STS_NAME=x out/sts-desktop/Sts.Desktop`. Other scenarios:
+  * `mw` (`STS_MW=W:C:cols:ind:sym:secs:w:h`, `STS_MW_OPS=1`)
+  * `soak` (`STS_SOAK_MIN`)
+  * `nap`
+  * `idle`
+* **Chrome comparison:** `node bench/v4/mw-chrome.mjs NAME win1|win2|tabs2 CHARTS COLS SECS`.
+* **VPS:**
+  * `bench/v4/run-web.sh` (netem/proxy profiles)
+  * `bench/v4/net-sweep.sh`
+  * `CLIENT=vcircuits.mjs CLIENTS=N ./run-web.sh`
+  * `bench/v4/run-linux-desktop.sh`
+  * serialization: `bench/v4/serial` (`dotnet run -- out`, then `node dec.mjs out`)
+* **Tests:** `cd bench/v4/tests && dotnet run -- ../../../results/v4/protocol && node js-decoder-test.mjs ../../../results/v4/protocol ../../../src/Sts.Charts/wwwroot/sts-core.js`.
+* **Data:**
+  * synthetic deterministic random-walk OHLCV (`MarketData`), 12 symbols;
+  * no real market or broker data;
+  * raw results in `results/v4/raw` (Mac), `results/v4/vps` (VPS), `results/v4/serial`, `results/v4/protocol`.
+* **Measurement limitations:**
+  * shared, loaded Mac (other agents);
+  * single display;
+  * VPS client and server share vCPUs;
+  * headless software rendering on the VPS;
+  * WKWebView exposes no JS heap (WebContent RSS used instead);
+  * Playwright pages always "visible".

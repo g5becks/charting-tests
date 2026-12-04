@@ -30,6 +30,8 @@ public abstract class Study
     public List<StudyOutput> Outputs { get; } = new();
     public List<(string pane, double value, string color)> Levels { get; } = new();
     public bool Visible { get; set; } = true;
+    /// <summary>Identity of the computation (type + parameters): equal keys on the same series can share one instance.</summary>
+    public virtual string Key => Type + "|" + Title + "|" + string.Join(",", Outputs.Select(o => o.Color));
     public abstract void ComputeAll(OhlcvSeries s, AnnotationSet ann);
     /// <summary>Recompute the last bar's values (forming bar changed or a bar was appended). Must be O(period).</summary>
     public abstract void UpdateTail(OhlcvSeries s, AnnotationSet ann, bool appended);

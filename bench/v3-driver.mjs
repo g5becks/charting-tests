@@ -30,10 +30,12 @@ function proxy(target, oneWay, kbps) {
   const srv = net.createServer(c => {
     if (!ctl.up) { c.destroy(); return; }
     const u = net.connect(target, '127.0.0.1'); c.setNoDelay(true); u.setNoDelay(true); ctl.sockets.add(c); ctl.sockets.add(u);
-    const pipe = (a, b) => { let free = 0; a.on('data', d => {
-      if (!bytesPerMs) { oneWay ? setTimeout(() => b.write(d), oneWay) : b.write(d); return; }
-      const now = Date.now(); free = Math.max(free, now) + d.length / bytesPerMs;   // serialise on a link of fixed bandwidth
-      setTimeout(() => b.write(d), free - now + oneWay);
+    // FIFO per direction. (The v3 version used one setTimeout per chunk with a fractional delay; Node truncates
+    // non-integer delays, so chunks due in the same millisecond could be written out of order -> corrupted streams.)
+    const pipe = (a, b) => { let free = 0, chain = Promise.resolve(); a.on('data', d => {
+      if (!bytesPerMs && !oneWay) { b.write(d); return; }
+      const now = Date.now(); free = Math.max(free, now) + (bytesPerMs ? d.length / bytesPerMs : 0); const due = free + oneWay;
+      chain = chain.then(() => new Promise(r => setTimeout(() => { b.write(d); r(); }, Math.max(0, due - Date.now()))));
     }); };
     pipe(c, u); pipe(u, c);
     const end = () => { c.destroy(); u.destroy(); ctl.sockets.delete(c); ctl.sockets.delete(u); };

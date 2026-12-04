@@ -1,0 +1,1 @@
+{"name":"desk-gate-2","env":{"Logging__LogLevel__Default":"Warning","STS_SCENARIO":"gate"},"launch":1796397559968,"samples":[{"t":48,"g":{"app":{"n":2,"rssMB":3.890625,"cpuS":0}}},{"t":1084,"g":{"app":{"n":2,"rssMB":162.546875,"cpuS":0.34}}}]}

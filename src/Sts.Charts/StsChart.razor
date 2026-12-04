@@ -20,6 +20,16 @@
     [Parameter] public EventCallback<ChartWindowState> OnWindowState { get; set; }
     [Parameter] public EventCallback OnToolDone { get; set; }
     [Parameter] public EventCallback<StsChart> OnReady { get; set; }
+    /// <summary>Use the engine's shared series when an ISharedSourceProvider is registered (production). False = standalone feed.</summary>
+    [Parameter] public bool UseEngine { get; set; } = true;
+    /// <summary>Progressive loading: send only the newest N bars first; the rest of the window follows in the background (0 = whole window at once).</summary>
+    [Parameter] public int InitialBars { get; set; }
+    [Parameter] public FrameOptions? FrameOptions { get; set; }
+    [Parameter] public EventCallback<Annotation> OnUserDrawing { get; set; }
+    [Parameter] public EventCallback<string> OnUserDrawingRemoved { get; set; }
+    /// <summary>After every (re)load (symbol/timeframe change included).</summary>
+    [Parameter] public EventCallback<StsChart> OnLoaded { get; set; }
+    public string? LoadedSymbol => loadedSymbol;
 
     public const int ChunkBytes = 1 << 20;
     /// <summary>Compute history/studies on the thread pool (keeps the UI thread free in desktop hosts).</summary>
@@ -36,10 +46,14 @@
     public double StreamHz { get; private set; }
 
     public static int LiveInstances;   // diagnostics: charts currently alive (must return to 0 after circuits end)
-    IConnectionMonitor? conn; public int Resyncs, StaleFramesIgnored;
+    IConnectionMonitor? conn; ISharedSourceProvider? provider; IDisposable? sub; int loadGen; public int Resyncs, StaleFramesIgnored, SupersededLoads;
+    public bool SharedMode => provider is not null && UseEngine;
+    public double LastTimeToUsableMs { get; private set; }
     protected override void OnInitialized()
     {
         Interlocked.Increment(ref LiveInstances);
+        provider = Services.GetService(typeof(ISharedSourceProvider)) as ISharedSourceProvider;
+        if (FrameOptions is not null) Feed.Options = FrameOptions;
         conn = Services.GetService(typeof(IConnectionMonitor)) as IConnectionMonitor;
         if (conn is not null) conn.Changed += OnConnection;
     }
@@ -93,20 +107,47 @@
         double hz = StreamHz; StopStream();
         for (int i = 0; inFlight > 0 && i < 2000; i++) await Task.Delay(1);
         loadingNow = true;
-        try { await LoadCoreAsync(); } finally { loadingNow = false; if (hz > 0) StartStream(hz); }
+        try { await LoadCoreAsync(); } finally { loadingNow = false; if (hz > 0) StartStream(hz); _ = PumpAsync(); }
+        if (SharedMode) await host!.InvokeVoidAsync("setStreaming", StreamHz > 0 ? StreamHz : provider is not null ? 1 : 0);
+        if (!disposed) await OnLoaded.InvokeAsync(this);
+    }
+    /// <summary>A drawing that originated elsewhere (another window/chart, or persisted state).</summary>
+    public async Task ApplyDrawingAsync(Annotation a)
+    {
+        var x = Feed.AcceptUserDrawing(a.Id, a.Kind.ToString(), a.Pane, a.T1, a.P1, a.T2, a.P2, a.Color);
+        if (x is not null && host is not null && !disposed) await host.InvokeVoidAsync("applyAnnsJson", Feed.AnnotationsJson(new[] { new AnnChange(a.Id, x) }));
+    }
+    public async Task RemoveDrawingAsync(string id)
+    {
+        Feed.RemoveUserDrawing(id);
+        if (host is not null && !disposed) await host.InvokeVoidAsync("applyAnnsJson", Feed.AnnotationsJson(new[] { new AnnChange(id, null) }));
     }
 
     async Task LoadCoreAsync()
     {
         var studies = loadedSymbol is null ? (StudyFactory?.Invoke() ?? StudyCatalog.Workspace()) : null;
         var sw = System.Diagnostics.Stopwatch.StartNew();
+        int gen = ++loadGen;
         Feed.WindowSize = Window;
         string sym = Symbol; var tf = Timeframe;
-        if (OffloadCompute) await Task.Run(() => Feed.Load(sym, tf, HistoryBars, studies));
+        sub?.Dispose(); sub = null;
+        if (SharedMode)
+        {
+            var src = provider!.Get(sym, tf);
+            await Task.Run(() => Feed.Attach(src, studies));
+            // overlapping loads (a link change while the previous load awaits) or disposal during the await must not leave a
+            // second subscription behind (60-min soak found subscribers > live charts)
+            if (disposed || gen != loadGen) { SupersededLoads++; return; }
+            sub?.Dispose();
+            sub = src.Subscribe((first, appended, stamp) => { if (!disposed) _ = InvokeAsync(() => { if (disposed) return; Feed.OnSharedChanged(first, stamp); if (!loadingNow) _ = PumpAsync(); }); });
+        }
+        else if (OffloadCompute) await Task.Run(() => Feed.Load(sym, tf, HistoryBars, studies));
         else Feed.Load(sym, tf, HistoryBars, studies);
         LastLoadComputeMs = sw.Elapsed.TotalMilliseconds;
+        if (gen != loadGen) { SupersededLoads++; return; }   // a newer symbol/timeframe request replaced this one
         loadedSymbol = sym; loadedTf = tf;
-        var frame = Feed.LoadFrame();
+        int target = Feed.Hi - Feed.Lo;
+        var frame = InitialBars > 0 && InitialBars < target ? Feed.LoadFrameNewest(InitialBars) : Feed.LoadFrame();
         if (frame.Length <= ChunkBytes)
         {   // one round trip for the common case
             LastLoad = await host!.InvokeAsync<System.Text.Json.JsonElement>("loadOne", frame, Feed.SchemaJson(), Feed.AllAnnotationsJson(), VisibleBars);
@@ -126,7 +167,24 @@
             await Task.WhenAll(pending);
             InteropCallsOut += 2;
         }
-        LastLoadNetMs = sw.Elapsed.TotalMilliseconds;
+        LastLoadNetMs = sw.Elapsed.TotalMilliseconds; LastTimeToUsableMs = LastLoadNetMs;
+        // progressive: fill the rest of the window in the background (cancelled if another load starts)
+        if (InitialBars > 0 && Feed.Lo > 0 && target > Feed.Hi - Feed.Lo && Library != "kline") _ = FillWindowAsync(gen, target);
+    }
+
+    async Task FillWindowAsync(int gen, int target)
+    {
+        try
+        {
+            while (gen == loadGen && !disposed && Feed.Hi - Feed.Lo < target && Feed.Lo > 0)
+            {
+                var f = Feed.LoadBefore(Math.Min(2000, target - (Feed.Hi - Feed.Lo)), Feed.Hi);
+                InteropBytesOut += f.Length; InteropCallsOut++;
+                await host!.InvokeVoidAsync("frame", f, null);
+            }
+        }
+        catch (JSDisconnectedException) { } catch (TaskCanceledException) { } catch (JSException) { }
+        if (gen != loadGen) SupersededLoads++;
     }
 
     async ValueTask Call(string fn, params object?[] args) { InteropCallsOut++; await host!.InvokeVoidAsync(fn, args); }
@@ -136,7 +194,7 @@
     {
         StopStream(); StreamHz = hz;
         _ = host?.InvokeVoidAsync("setStreaming", hz).AsTask().ContinueWith(_ => { });
-        if (hz <= 0) return;
+        if (hz <= 0 || SharedMode) return;   // shared feeds are driven by the engine
         var cts = streamCts = new CancellationTokenSource();
         _ = Task.Run(async () =>
         {
@@ -155,10 +213,10 @@
     public Task PumpAsync()
     {
         if (host is null || conn is { IsUp: false } || disposed) return Task.CompletedTask;
-        while (inFlight < MaxInFlight && (Feed.HasPendingTail || Feed.Ann.HasPending))
+        while (inFlight < MaxInFlight && (Feed.HasPendingTail || Feed.HasPendingAnnotations))
         {
             var f = Feed.TakeTail();
-            var anns = Feed.Ann.HasPending ? Feed.AnnotationsJson(Feed.Ann.Drain()) : null;
+            var anns = Feed.HasPendingAnnotations ? Feed.DrainAnnotationsJson() : null;
             if (f is not null) InteropBytesOut += f.Length;
             inFlight++; InteropCallsOut++;
             _ = Send(f, anns);
@@ -171,7 +229,7 @@
         catch (JSDisconnectedException) { StopStream(); }
         catch (TaskCanceledException) { } catch (ObjectDisposedException) { } catch (JSException) { }
         finally { inFlight--; }
-        if (Feed.HasPendingTail || Feed.Ann.HasPending) _ = PumpAsync();
+        if (Feed.HasPendingTail || Feed.HasPendingAnnotations) _ = PumpAsync();
     }
 
     // ---------- commands from the workspace (C# API; JS only renders) ----------
@@ -180,25 +238,25 @@
     {
         var (added, frame) = Feed.AddStudies(StudyCatalog.Create(type, period));
         InteropBytesOut += frame.Length;
-        await Call("addStudies", Feed.StudiesJson(added), frame, Feed.AnnotationsJson(Feed.Ann.Drain()));
+        await Call("addStudies", Feed.StudiesJson(added), frame, Feed.DrainAnnotationsJson());
     }
     public async Task RemoveStudyAsync(string id)
     {
         var before = Feed.Studies.Select(s => s.Id).ToHashSet();
         Feed.RemoveStudy(id);
         var removed = before.Except(Feed.Studies.Select(s => s.Id)).ToArray();
-        await Call("removeStudies", System.Text.Json.JsonSerializer.Serialize(removed, StsJson.Default.StringArray), Feed.AnnotationsJson(Feed.Ann.Drain()));
+        await Call("removeStudies", System.Text.Json.JsonSerializer.Serialize(removed, StsJson.Default.StringArray), Feed.DrainAnnotationsJson());
     }
     public async Task SetStudyVisibleAsync(string id, bool visible)
     {
         var s = Feed.Studies.FirstOrDefault(x => x.Id == id); if (s is null) return;
-        s.Visible = visible;
+        if (visible) Feed.Hidden.Remove(id); else Feed.Hidden.Add(id);   // per user: shared studies are never mutated
         await Call("setStudyVisible", id, visible);
     }
     public async Task TweakStudyAsync(string id)
     {
         var frame = Feed.TweakStudy(id); InteropBytesOut += frame.Length;
-        await Call("frame", frame, Feed.AnnotationsJson(Feed.Ann.Drain()));
+        await Call("frame", frame, Feed.DrainAnnotationsJson());
     }
     public async Task JumpAsync(DateTime? utc)
     {
@@ -212,10 +270,20 @@
     [JSInvokable] public byte[] LoadBefore(int count, int visibleTo) => Feed.LoadBefore(Math.Clamp(count, 1, 20000), Math.Max(0, visibleTo));
     [JSInvokable] public byte[] LoadAfter(int count, int visibleFrom) => Feed.LoadAfter(Math.Clamp(count, 1, 20000), Math.Max(0, visibleFrom));
     [JSInvokable] public Task WindowState(bool live, int start, int n, int total) => OnWindowState.InvokeAsync(new ChartWindowState(live, start, n, total));
-    [JSInvokable] public void UserDrawing(string id, string kind, string pane, double t1, double p1, double t2, double p2, string color)
-        => Feed.AcceptUserDrawing(id, kind, pane, (long)t1, p1, (long)t2, p2, color);
-    [JSInvokable] public void UserDrawingRemoved(string id) => Feed.RemoveUserDrawing(id);
+    [JSInvokable] public async Task UserDrawing(string id, string kind, string pane, double t1, double p1, double t2, double p2, string color)
+    {
+        var a = Feed.AcceptUserDrawing(id, kind, pane, (long)t1, p1, (long)t2, p2, color);
+        if (a is not null) await OnUserDrawing.InvokeAsync(a);
+    }
+    [JSInvokable] public async Task UserDrawingRemoved(string id) { Feed.RemoveUserDrawing(id); await OnUserDrawingRemoved.InvokeAsync(id); }
     [JSInvokable] public Task ToolDone() => OnToolDone.InvokeAsync();
+    /// <summary>KLineChart grows its own data list when the user scrolls back; past MaxRetained the client asks to re-centre.</summary>
+    [JSInvokable] public async Task RecenterAt(double time)
+    {
+        if (!double.IsFinite(time)) return;
+        var frame = Feed.Recenter((long)time); InteropBytesOut += frame.Length; InteropCallsOut++;
+        await host!.InvokeVoidAsync("reload", frame, Feed.AllAnnotationsJson(), (long)time, VisibleBars);
+    }
 
     bool disposed;
     public async ValueTask DisposeAsync()
@@ -223,6 +291,7 @@
         if (!disposed) Interlocked.Decrement(ref LiveInstances);
         disposed = true;
         if (conn is not null) conn.Changed -= OnConnection;
+        sub?.Dispose(); sub = null;
         StopStream();
         try { if (host is not null) { await host.InvokeVoidAsync("dispose"); await host.DisposeAsync(); } if (mod is not null) await mod.DisposeAsync(); }
         catch (JSDisconnectedException) { } catch (TaskCanceledException) { } catch (ObjectDisposedException) { }
