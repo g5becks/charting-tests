@@ -1,0 +1,218 @@
+{
+ "test": "islands",
+ "lib": "scottplot",
+ "oneWayMs": 12.5,
+ "rttMs": 25,
+ "timeToIslandReadyMs": 1230,
+ "island": {
+  "lib": "scottplot",
+  "mode": "island",
+  "n": 10000,
+  "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+  "initialLoad": {
+   "symbol": "AAPL",
+   "bytes": 800008,
+   "fetchMs": 66.4,
+   "totalMs": 182
+  },
+  "phases": [
+   {
+    "name": "pan",
+    "ms": [
+     31,
+     30.9,
+     35.3,
+     32.2,
+     30.2,
+     32.3,
+     33.9,
+     31.9,
+     33.7,
+     33.9,
+     33.1,
+     29.4,
+     35.5,
+     32.9,
+     33.5,
+     36.7,
+     31.2,
+     32.1,
+     32.9,
+     32.4
+    ],
+    "summary": {
+     "count": 20,
+     "median": 32.9,
+     "p95": 36.7,
+     "p99": 36.7,
+     "max": 36.7,
+     "mean": 32.74999999999999
+    },
+    "rendered": {
+     "count": 20,
+     "median": 32.7,
+     "p95": 36.4,
+     "p99": 36.4,
+     "max": 36.4,
+     "mean": 32.54
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 28207104,
+    "gen0": 6,
+    "gen2": 0,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 655,
+    "startEpochMs": 1796370879791,
+    "extra": null
+   },
+   {
+    "name": "zoom",
+    "ms": [
+     32.3,
+     34.2,
+     30.8,
+     35.1,
+     33.4,
+     33.2,
+     31.9,
+     37.3,
+     30.4,
+     34.3,
+     30.4,
+     36.9,
+     29.6,
+     36.6,
+     32.7,
+     32.6,
+     31.2,
+     37.1,
+     29.8,
+     35.7
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.2,
+     "p95": 37.3,
+     "p99": 37.3,
+     "max": 37.3,
+     "mean": 33.275
+    },
+    "rendered": {
+     "count": 20,
+     "median": 33,
+     "p95": 37,
+     "p99": 37,
+     "max": 37,
+     "mean": 33.025
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 25242360,
+    "gen0": 5,
+    "gen2": 1,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 665,
+    "startEpochMs": 1796370880548,
+    "extra": null
+   },
+   {
+    "name": "crosshair",
+    "ms": [
+     33.4,
+     33.2,
+     33.3,
+     33.4,
+     33.3,
+     33.4,
+     33.2,
+     33.5,
+     33.3,
+     33.3,
+     31.4,
+     35.1,
+     33.4,
+     33.2,
+     33.2,
+     33.5,
+     33.3,
+     33.5,
+     33.3,
+     33.3
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.3,
+     "p95": 35.1,
+     "p99": 35.1,
+     "max": 35.1,
+     "mean": 33.325
+    },
+    "rendered": {
+     "count": 20,
+     "median": 30.3,
+     "p95": 32.5,
+     "p99": 32.5,
+     "max": 32.5,
+     "mean": 30.645
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 13971848,
+    "gen0": 3,
+    "gen2": 0,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 667,
+    "startEpochMs": 1796370881308,
+    "extra": null
+   }
+  ],
+  "commandRoundTripMs": {
+   "count": 20,
+   "median": 28.9,
+   "p95": 41.6,
+   "p99": 41.6,
+   "max": 41.6,
+   "mean": 29.174999999999994
+  },
+  "tickLatencyMs": {
+   "count": 50,
+   "median": 39,
+   "p95": 43,
+   "p99": 51,
+   "max": 51,
+   "mean": 39.24
+  },
+  "ticksReceived": 50,
+  "symbolSwitchMs": 102,
+  "memory": {
+   "jsHeapUsed": 9360732,
+   "jsHeapTotal": 14669916,
+   "wasmMemoryBytes": 83689472
+  }
+ },
+ "serverUiToIslandMs": 154,
+ "symbolSwitchWsBytes": {
+  "in": 412,
+  "out": 393
+ },
+ "wsTotals": {
+  "inBytes": 19191,
+  "outBytes": 5712
+ },
+ "log": [
+  "info: [2026-12-04T07:54:38.606Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:49957/_blazor'.",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "info: [2026-12-04T07:54:38.685Z] Information: WebSocket connected to ws://127.0.0.1:49957/_blazor?id=rkYQ9EWXV_4xEz_Wq8sNnQ.",
+  "log: 02:54:39.264 ChartSlot init island -> WasmChart",
+  "log: 02:54:39.478 island loaded AAPL bytes=800008 fetch=66ms total=181ms",
+  "log: 02:54:48.502 island loaded MSFT bytes=800008 fetch=52ms total=102ms",
+  "log: 02:54:48.664 island loaded NVDA bytes=800008 fetch=60ms total=88ms"
+ ]
+}

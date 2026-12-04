@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Proves the trading engine + app state compile with NativeAOT without any UI/chart dependency. -->
+  <PropertyGroup><OutputType>Exe</OutputType><PublishAot>true</PublishAot><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\Fin.Core\Fin.Core.csproj" /></ItemGroup>
+</Project>

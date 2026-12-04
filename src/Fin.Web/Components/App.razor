@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <base href="/" />
+    <title>AgentX (Blazor Web App)</title>
+    <link rel="stylesheet" href="_content/Fin.UI/fin.css" />
+    <script src="_content/Fin.Web.Charts/wasm-bench.js"></script>
+    <script>
+      // count bytes on every WebSocket (Blazor Server circuit + market-data hub)
+      (function () { const ipc = window.__ws = { inBytes: 0, outBytes: 0 }; const N = window.WebSocket; const sz = d => typeof d === 'string' ? d.length : (d && (d.byteLength ?? d.size)) || 0;
+        window.WebSocket = class extends N { constructor(...a) { super(...a); this.addEventListener('message', e => ipc.inBytes += sz(e.data)); } send(d) { ipc.outBytes += sz(d); return super.send(d); } }; })();
+    </script>
+    <style>html,body{margin:0;height:100%}</style>
+    <HeadOutlet />
+</head>
+<body>
+    <Routes />
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

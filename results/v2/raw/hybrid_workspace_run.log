@@ -1,0 +1,21 @@
+2026-12-04 02:56:43.495 Fin.Maui[46259:159210169] You've implemented -[<UIApplicationDelegate> application:performFetchWithCompletionHandler:], but you still need to add "fetch" to the list of your supported UIBackgroundModes in your Info.plist.
+2026-12-04 02:56:43.502 Fin.Maui[46259:159210169] 02:56:43.497 startup
+sandbox_extension_issue_file failed for /Users/takinprofit/Library/Cookies: 1 (Operation not permitted)
+2026-12-04 02:56:43.810 Fin.Maui[46259:159210169] 02:56:43.810 ChartSlot init scottplot-1-0 -> NativeChartSlot
+2026-12-04 02:56:43.821 Fin.Maui[46259:159210169] 02:56:43.821 ROUTES first render at app://0.0.0.1/
+2026-12-04 02:56:43.821 Fin.Maui[46259:159210169] 02:56:43.821 SLOT create scottplot-1-0 scottplot
+2026-12-04 02:56:43.821 Fin.Maui[46259:159210169] 02:56:43.821 HOST create scottplot-1-0 scottplot mainThread=True overlay=ok
+2026-12-04 02:56:43.837 Fin.Maui[46259:159210169] 02:56:43.837 HOST created scottplot-1-0
+2026-12-04 02:56:43.838 Fin.Maui[46259:159210169] 02:56:43.838 SLOT host created scottplot-1-0
+2026-12-04 02:56:43.843 Fin.Maui[46259:159210169] 02:56:43.843 JS slots.js module evaluated
+2026-12-04 02:56:43.843 Fin.Maui[46259:159210169] 02:56:43.843 SLOT js imported scottplot-1-0
+2026-12-04 02:56:43.844 Fin.Maui[46259:159210169] 02:56:43.844 JS observe true
+2026-12-04 02:56:43.844 Fin.Maui[46259:159210169] 02:56:43.844 HOST layout scottplot-1-0 164,39 1162x914 vis=True
+2026-12-04 02:56:43.844 Fin.Maui[46259:159210169] 02:56:43.844 SLOT observing scottplot-1-0
+2026-12-04 02:56:43.865 Fin.Maui[46259:159210169] 02:56:43.865 SLOT sized scottplot-1-0
+2026-12-04 02:56:45.617 Fin.Maui[46259:159210169] 02:56:45.617 APPSTATE Active scenes=ForegroundActive
+2026-12-04 02:56:47.718 Fin.Maui[46259:159210169] 02:56:47.717 APPSTATE Active scenes=ForegroundActive
+2026-12-04 02:56:49.815 Fin.Maui[46259:159210169] 02:56:49.815 APPSTATE Active scenes=ForegroundActive
+2026-12-04 02:56:51.915 Fin.Maui[46259:159210169] 02:56:51.915 APPSTATE Active scenes=ForegroundActive
+2026-12-04 02:56:54.015 Fin.Maui[46259:159210169] 02:56:54.015 APPSTATE Active scenes=ForegroundActive
+2026-12-04 02:56:56.115 Fin.Maui[46259:159210169] 02:56:56.115 APPSTATE Active scenes=ForegroundActive

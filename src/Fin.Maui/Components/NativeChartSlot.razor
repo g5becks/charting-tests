@@ -1,0 +1,42 @@
+@implements IAsyncDisposable
+@inject NativeChartHost Host
+@inject IJSRuntime JS
+@* Hybrid chart slot: an empty placeholder in the DOM. The real chart is a NATIVE view (MauiPlot / LiveCharts
+   CartesianChart) that NativeChartHost keeps positioned exactly over this element. *@
+<div @ref="el" class="native-slot" style="position:absolute;inset:0"></div>
+@code {
+    [Parameter] public string SlotId { get; set; } = "";
+    [Parameter] public string Library { get; set; } = "scottplot";
+    [Parameter] public ChartModel? Model { get; set; }
+    [Parameter] public int Visible { get; set; } = 300;
+    [Parameter] public Action<IBenchTarget>? OnReady { get; set; }
+    ElementReference el; DotNetObjectReference<NativeChartSlot>? self; IJSObjectReference? mod; IBenchTarget? target; ChartModel? loaded;
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (first)
+        {
+            Fin.Core.Trace.Write("SLOT create " + SlotId + " " + Library);
+            self = DotNetObjectReference.Create(this);
+            target = await Host.CreateAsync(SlotId, Library);
+            Fin.Core.Trace.Write("SLOT host created " + SlotId);
+            mod = await JS.InvokeAsync<IJSObjectReference>("import", "./slots.js");
+            Fin.Core.Trace.Write("SLOT js imported " + SlotId);
+            await mod.InvokeVoidAsync("observe", el, self);
+            Fin.Core.Trace.Write("SLOT observing " + SlotId);
+            await Host.WhenSizedAsync(SlotId);
+            Fin.Core.Trace.Write("SLOT sized " + SlotId);
+            OnReady?.Invoke(target);
+        }
+        if (target is not null && Model is not null && !ReferenceEquals(Model, loaded)) { loaded = Model; await target.LoadAsync(Model, Visible); }
+    }
+
+    [JSInvokable] public void Layout(double x, double y, double w, double h, bool visible) => Host.Layout(SlotId, x, y, w, h, visible);
+
+    public async ValueTask DisposeAsync()
+    {
+        try { if (mod is not null) { await mod.InvokeVoidAsync("unobserve", el); await mod.DisposeAsync(); } } catch (JSDisconnectedException) { }
+        await Host.RemoveAsync(SlotId);
+        self?.Dispose();
+    }
+}

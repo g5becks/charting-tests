@@ -1,0 +1,15 @@
+{
+  "host": "server",
+  "lib": "scottplot",
+  "loadMs": 5063.8079,
+  "boundaryException": null,
+  "loadError": null,
+  "check": {
+    "canvases": 0,
+    "nonBlankCanvases": 0,
+    "svgElements": 0,
+    "loadedImages": 1,
+    "notes": [],
+    "errors": []
+  }
+}

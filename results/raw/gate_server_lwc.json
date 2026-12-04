@@ -1,0 +1,15 @@
+{
+  "host": "server",
+  "lib": "lwc",
+  "loadMs": 4289.2549,
+  "boundaryException": null,
+  "loadError": null,
+  "check": {
+    "canvases": 11,
+    "nonBlankCanvases": 10,
+    "svgElements": 3,
+    "loadedImages": 0,
+    "notes": [],
+    "errors": []
+  }
+}

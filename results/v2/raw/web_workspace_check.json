@@ -1,0 +1,28 @@
+{
+ "scottplot": {
+  "canvases": 1,
+  "nonBlank": 1,
+  "toolbar": true,
+  "host": "wasm · wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+  "afterInteraction": {
+   "dark": true,
+   "canvases": 1
+  }
+ },
+ "livecharts": {
+  "canvases": 2,
+  "nonBlank": 2,
+  "toolbar": true,
+  "host": "wasm · wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+  "afterInteraction": {
+   "dark": true,
+   "canvases": 2
+  }
+ },
+ "settingsPage": "Settings (Interactive Server)\n\nTheme: Light toggle\n\nGo to WASM workspace (state above lives in the server circuit and is not visible to WebAssembly components)",
+ "errors": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "error: crit: Microsoft.AspNetCore.Components.WebAssembly.Rendering.WebAssemblyRenderer[100]\n      Unhandled exception rendering component: TypeError: Failed to execute 'unobserve' on 'ResizeObserver': parame",
+  "error: crit: Microsoft.AspNetCore.Components.WebAssembly.Rendering.WebAssemblyRenderer[100]\n      Unhandled exception rendering component: TypeError: Failed to execute 'unobserve' on 'ResizeObserver': parame"
+ ]
+}

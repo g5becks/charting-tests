@@ -1,0 +1,6 @@
+@page "/settings"
+@rendermode InteractiveServer
+@inject WorkspaceState State
+<h3>Settings (Interactive Server)</h3>
+<p>Theme: @State.Theme <button @onclick="() => State.SetTheme(State.Theme == ChartTheme.Dark ? ChartTheme.Light : ChartTheme.Dark)">toggle</button></p>
+<p><a href="/trade">Go to WASM workspace</a> (state above lives in the server circuit and is not visible to WebAssembly components)</p>

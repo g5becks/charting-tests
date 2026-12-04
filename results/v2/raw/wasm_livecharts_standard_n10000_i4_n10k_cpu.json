@@ -1,0 +1,620 @@
+{
+  "lib": "livecharts",
+  "n": 10000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "standard",
+  "tag": "n10k_cpu",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 325.10000002384186,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "modelBuildMs": 20.1,
+    "firstChartMs": 955.6,
+    "firstChartSinceStartMs": 1381.2000000476837,
+    "platformMemory": {
+      "jsHeapUsed": 15601346,
+      "jsHeapTotal": 21593350,
+      "wasmMemoryBytes": 518782976
+    }
+  },
+  "phases": [
+    {
+      "name": "load-first",
+      "ms": [
+        1351.1
+      ],
+      "summary": {
+        "count": 1,
+        "median": 1351.1,
+        "p95": 1351.1,
+        "p99": 1351.1,
+        "max": 1351.1,
+        "mean": 1351.1
+      },
+      "rendered": {
+        "count": 0
+      },
+      "allocBytes": 118252160,
+      "gen0": 26,
+      "gen2": 2,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 1351,
+      "startEpochMs": 1796362981584,
+      "extra": null
+    },
+    {
+      "name": "load-warm",
+      "ms": [
+        1292.7
+      ],
+      "summary": {
+        "count": 1,
+        "median": 1292.7,
+        "p95": 1292.7,
+        "p99": 1292.7,
+        "max": 1292.7,
+        "mean": 1292.7
+      },
+      "rendered": {
+        "count": 1,
+        "median": 944,
+        "p95": 944,
+        "p99": 944,
+        "max": 944,
+        "mean": 944
+      },
+      "allocBytes": 121772848,
+      "gen0": 27,
+      "gen2": 2,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 1293,
+      "startEpochMs": 1796362982936,
+      "extra": null
+    },
+    {
+      "name": "pan",
+      "ms": [
+        1413,
+        1408.3,
+        1442.2,
+        1338.8,
+        1269.6
+      ],
+      "summary": {
+        "count": 5,
+        "median": 1408.3,
+        "p95": 1442.2,
+        "p99": 1442.2,
+        "max": 1442.2,
+        "mean": 1374.3799999999999
+      },
+      "rendered": {
+        "count": 5,
+        "median": 1107.8,
+        "p95": 1150.3,
+        "p99": 1150.3,
+        "max": 1150.3,
+        "mean": 1090.98
+      },
+      "allocBytes": 99595288,
+      "gen0": 24,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 6872,
+      "startEpochMs": 1796362988711,
+      "extra": null
+    },
+    {
+      "name": "zoom",
+      "ms": [
+        626.2,
+        650.5,
+        637.6,
+        634.3,
+        625.6
+      ],
+      "summary": {
+        "count": 5,
+        "median": 634.3,
+        "p95": 650.5,
+        "p99": 650.5,
+        "max": 650.5,
+        "mean": 634.84
+      },
+      "rendered": {
+        "count": 5,
+        "median": 273.3,
+        "p95": 372.4,
+        "p99": 372.4,
+        "max": 372.4,
+        "mean": 307.46000000000004
+      },
+      "allocBytes": 45653600,
+      "gen0": 11,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 3175,
+      "startEpochMs": 1796362997529,
+      "extra": null
+    },
+    {
+      "name": "crosshair",
+      "ms": [
+        325.7,
+        307.5,
+        306.4,
+        310.6,
+        307.4
+      ],
+      "summary": {
+        "count": 5,
+        "median": 307.5,
+        "p95": 325.7,
+        "p99": 325.7,
+        "max": 325.7,
+        "mean": 311.52000000000004
+      },
+      "rendered": {
+        "count": 5,
+        "median": 49.4,
+        "p95": 50.2,
+        "p99": 50.2,
+        "max": 50.2,
+        "mean": 48.779999999999994
+      },
+      "allocBytes": 24897384,
+      "gen0": 6,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 1557,
+      "startEpochMs": 1796363001973,
+      "extra": null
+    },
+    {
+      "name": "pan-continuous",
+      "ms": [
+        1248.1,
+        1274.2,
+        1263,
+        1223.1,
+        1265.2,
+        1245.5,
+        1246.4,
+        1233.8,
+        1228,
+        1229.4,
+        1231.7,
+        1243.8,
+        1238.9,
+        1233.8,
+        1232.1,
+        1234.3,
+        1268.5,
+        1239.7,
+        1264.5,
+        1255.3,
+        1219.9,
+        1249,
+        1223.6,
+        1238,
+        1242.4,
+        1267.4,
+        1246.3,
+        1264.3,
+        1255,
+        1210.4
+      ],
+      "summary": {
+        "count": 30,
+        "median": 1243.8,
+        "p95": 1268.5,
+        "p99": 1274.2,
+        "max": 1274.2,
+        "mean": 1243.853333333333
+      },
+      "rendered": {
+        "count": 0
+      },
+      "allocBytes": 593464480,
+      "gen0": 139,
+      "gen2": 4,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 37316,
+      "startEpochMs": 1796363003531,
+      "extra": {
+        "fps": 0.8039446886054239
+      }
+    },
+    {
+      "name": "update-last",
+      "ms": [
+        608.4,
+        607,
+        616.1,
+        608.4,
+        608.7
+      ],
+      "summary": {
+        "count": 5,
+        "median": 608.4,
+        "p95": 616.1,
+        "p99": 616.1,
+        "max": 616.1,
+        "mean": 609.72
+      },
+      "rendered": {
+        "count": 5,
+        "median": 304.9,
+        "p95": 305.3,
+        "p99": 305.3,
+        "max": 305.3,
+        "mean": 304.52
+      },
+      "allocBytes": 49805192,
+      "gen0": 12,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 3048,
+      "startEpochMs": 1796363042653,
+      "extra": null
+    },
+    {
+      "name": "append",
+      "ms": [
+        609.2,
+        608.8,
+        629.8,
+        610,
+        610.7
+      ],
+      "summary": {
+        "count": 5,
+        "median": 610,
+        "p95": 629.8,
+        "p99": 629.8,
+        "max": 629.8,
+        "mean": 613.7
+      },
+      "rendered": {
+        "count": 5,
+        "median": 305.3,
+        "p95": 306.4,
+        "p99": 306.4,
+        "max": 306.4,
+        "mean": 305.4
+      },
+      "allocBytes": 49802680,
+      "gen0": 11,
+      "gen2": 1,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 3069,
+      "startEpochMs": 1796363047542,
+      "extra": null
+    },
+    {
+      "name": "indicator-recompute",
+      "ms": [
+        631.5,
+        627.9,
+        621.4
+      ],
+      "summary": {
+        "count": 3,
+        "median": 627.9,
+        "p95": 631.5,
+        "p99": 631.5,
+        "max": 631.5,
+        "mean": 626.9333333333333
+      },
+      "rendered": {
+        "count": 3,
+        "median": 317.5,
+        "p95": 321.4,
+        "p99": 321.4,
+        "max": 321.4,
+        "mean": 317.6666666666667
+      },
+      "allocBytes": 29049336,
+      "gen0": 7,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 1881,
+      "startEpochMs": 1796363051236,
+      "extra": null
+    },
+    {
+      "name": "indicator-visibility",
+      "ms": [
+        546.8,
+        684.4,
+        574.3,
+        693.6
+      ],
+      "summary": {
+        "count": 4,
+        "median": 684.4,
+        "p95": 693.6,
+        "p99": 693.6,
+        "max": 693.6,
+        "mean": 624.775
+      },
+      "rendered": {
+        "count": 4,
+        "median": 369.9,
+        "p95": 387.8,
+        "p99": 387.8,
+        "max": 387.8,
+        "mean": 334.425
+      },
+      "allocBytes": 74806248,
+      "gen0": 17,
+      "gen2": 1,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2499,
+      "startEpochMs": 1796363054235,
+      "extra": null
+    },
+    {
+      "name": "theme",
+      "ms": [
+        609.7,
+        629.9,
+        609.5,
+        614.7
+      ],
+      "summary": {
+        "count": 4,
+        "median": 614.7,
+        "p95": 629.9,
+        "p99": 629.9,
+        "max": 629.9,
+        "mean": 615.95
+      },
+      "rendered": {
+        "count": 4,
+        "median": 310,
+        "p95": 311.9,
+        "p99": 311.9,
+        "max": 311.9,
+        "mean": 308.275
+      },
+      "allocBytes": 37346144,
+      "gen0": 9,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2464,
+      "startEpochMs": 1796363057966,
+      "extra": null
+    },
+    {
+      "name": "drawing-add",
+      "ms": [
+        612.8,
+        619.6,
+        609.8,
+        614.8
+      ],
+      "summary": {
+        "count": 4,
+        "median": 614.8,
+        "p95": 619.6,
+        "p99": 619.6,
+        "max": 619.6,
+        "mean": 614.25
+      },
+      "rendered": {
+        "count": 4,
+        "median": 307.5,
+        "p95": 307.5,
+        "p99": 307.5,
+        "max": 307.5,
+        "mean": 306.625
+      },
+      "allocBytes": 41503592,
+      "gen0": 10,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2457,
+      "startEpochMs": 1796363060431,
+      "extra": null
+    },
+    {
+      "name": "drawing-modify",
+      "ms": [
+        626.3,
+        626.2,
+        629.5,
+        632.4,
+        620.8
+      ],
+      "summary": {
+        "count": 5,
+        "median": 626.3,
+        "p95": 632.4,
+        "p99": 632.4,
+        "max": 632.4,
+        "mean": 627.0400000000001
+      },
+      "rendered": {
+        "count": 5,
+        "median": 314.5,
+        "p95": 319.8,
+        "p99": 319.8,
+        "max": 319.8,
+        "mean": 313.54
+      },
+      "allocBytes": 49807440,
+      "gen0": 11,
+      "gen2": 1,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 3136,
+      "startEpochMs": 1796363064116,
+      "extra": null
+    },
+    {
+      "name": "symbol-switch",
+      "ms": [
+        1134.7,
+        1176.6
+      ],
+      "summary": {
+        "count": 2,
+        "median": 1176.6,
+        "p95": 1176.6,
+        "p99": 1176.6,
+        "max": 1176.6,
+        "mean": 1155.65
+      },
+      "rendered": {
+        "count": 2,
+        "median": 855.2,
+        "p95": 855.2,
+        "p99": 855.2,
+        "max": 855.2,
+        "mean": 833.8
+      },
+      "allocBytes": 248256192,
+      "gen0": 53,
+      "gen2": 4,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2311,
+      "startEpochMs": 1796363068600,
+      "extra": null
+    },
+    {
+      "name": "stream-10hz",
+      "ms": [
+        566.6,
+        616.1,
+        623.6
+      ],
+      "summary": {
+        "count": 3,
+        "median": 616.1,
+        "p95": 623.6,
+        "p99": 623.6,
+        "max": 623.6,
+        "mean": 602.1
+      },
+      "rendered": {
+        "count": 3,
+        "median": 304.5,
+        "p95": 312.5,
+        "p99": 312.5,
+        "max": 312.5,
+        "mean": 291.8666666666667
+      },
+      "allocBytes": 33205120,
+      "gen0": 8,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2171,
+      "startEpochMs": 1796363070937,
+      "extra": {
+        "targetHz": 10,
+        "achievedHz": 1.3814698839565296
+      }
+    },
+    {
+      "name": "stream-30hz",
+      "ms": [
+        609.9,
+        617.4,
+        610.7
+      ],
+      "summary": {
+        "count": 3,
+        "median": 610.7,
+        "p95": 617.4,
+        "p99": 617.4,
+        "max": 617.4,
+        "mean": 612.6666666666666
+      },
+      "rendered": {
+        "count": 3,
+        "median": 305.8,
+        "p95": 313,
+        "p99": 313,
+        "max": 313,
+        "mean": 307.76666666666665
+      },
+      "allocBytes": 33205584,
+      "gen0": 8,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2143,
+      "startEpochMs": 1796363073109,
+      "extra": {
+        "targetHz": 30,
+        "achievedHz": 1.3999720005599887
+      }
+    }
+  ],
+  "memory": [
+    {
+      "label": "model-only",
+      "atMs": 1796362981570,
+      "managedHeap": 98959880,
+      "gcHeapSize": 97293960,
+      "committed": 107958216,
+      "gen0Count": 23,
+      "gen2Count": 5,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-load",
+      "atMs": 1796362984252,
+      "managedHeap": 97660296,
+      "gcHeapSize": 97190872,
+      "committed": 107257960,
+      "gen0Count": 76,
+      "gen2Count": 10,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-ops",
+      "atMs": 1796363070930,
+      "managedHeap": 98604408,
+      "gcHeapSize": 101386864,
+      "committed": 126435840,
+      "gen0Count": 467,
+      "gen2Count": 25,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-stream",
+      "atMs": 1796363075266,
+      "managedHeap": 98619920,
+      "gcHeapSize": 101452400,
+      "committed": 108162064,
+      "gen0Count": 483,
+      "gen2Count": 26,
+      "pauseMs": 0,
+      "extra": null
+    }
+  ],
+  "error": null
+}

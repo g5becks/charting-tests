@@ -1,0 +1,679 @@
+{
+  "lib": "livecharts",
+  "n": 1000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "standard",
+  "tag": "n1k_cpu",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 274.3000000715256,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "modelBuildMs": 5.1,
+    "firstChartMs": 176.4,
+    "firstChartSinceStartMs": 526.8000000715256,
+    "platformMemory": {
+      "jsHeapUsed": 8330195,
+      "jsHeapTotal": 15660251,
+      "wasmMemoryBytes": 144703488
+    }
+  },
+  "phases": [
+    {
+      "name": "load-first",
+      "ms": [
+        138.9
+      ],
+      "summary": {
+        "count": 1,
+        "median": 138.9,
+        "p95": 138.9,
+        "p99": 138.9,
+        "max": 138.9,
+        "mean": 138.9
+      },
+      "rendered": {
+        "count": 0
+      },
+      "allocBytes": 8766832,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 139,
+      "startEpochMs": 1796362968287,
+      "extra": null
+    },
+    {
+      "name": "load-warm",
+      "ms": [
+        112
+      ],
+      "summary": {
+        "count": 1,
+        "median": 112,
+        "p95": 112,
+        "p99": 112,
+        "max": 112,
+        "mean": 112
+      },
+      "rendered": {
+        "count": 1,
+        "median": 37.4,
+        "p95": 37.4,
+        "p99": 37.4,
+        "max": 37.4,
+        "mean": 37.4
+      },
+      "allocBytes": 13321840,
+      "gen0": 3,
+      "gen2": 1,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 112,
+      "startEpochMs": 1796362968427,
+      "extra": null
+    },
+    {
+      "name": "pan",
+      "ms": [
+        90.1,
+        75.3,
+        46.3,
+        52.5,
+        46.5
+      ],
+      "summary": {
+        "count": 5,
+        "median": 52.5,
+        "p95": 90.1,
+        "p99": 90.1,
+        "max": 90.1,
+        "mean": 62.14000000000001
+      },
+      "rendered": {
+        "count": 5,
+        "median": 19.7,
+        "p95": 52,
+        "p99": 52,
+        "max": 52,
+        "mean": 28.7
+      },
+      "allocBytes": 8347768,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 310,
+      "startEpochMs": 1796362968690,
+      "extra": null
+    },
+    {
+      "name": "zoom",
+      "ms": [
+        74,
+        39.8,
+        41,
+        89.6,
+        76.2
+      ],
+      "summary": {
+        "count": 5,
+        "median": 74,
+        "p95": 89.6,
+        "p99": 89.6,
+        "max": 89.6,
+        "mean": 64.12
+      },
+      "rendered": {
+        "count": 5,
+        "median": 34.7,
+        "p95": 52.6,
+        "p99": 52.6,
+        "max": 52.6,
+        "mean": 29.7
+      },
+      "allocBytes": 8309824,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 320,
+      "startEpochMs": 1796362969179,
+      "extra": null
+    },
+    {
+      "name": "crosshair",
+      "ms": [
+        43,
+        44.2,
+        44.1,
+        44.9,
+        44.6
+      ],
+      "summary": {
+        "count": 5,
+        "median": 44.2,
+        "p95": 44.9,
+        "p99": 44.9,
+        "max": 44.9,
+        "mean": 44.160000000000004
+      },
+      "rendered": {
+        "count": 5,
+        "median": 17.5,
+        "p95": 17.8,
+        "p99": 17.8,
+        "max": 17.8,
+        "mean": 17.34
+      },
+      "allocBytes": 4156016,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 221,
+      "startEpochMs": 1796362969631,
+      "extra": null
+    },
+    {
+      "name": "pan-continuous",
+      "ms": [
+        42.6,
+        41.2,
+        43.4,
+        81.3,
+        116.8,
+        86.6,
+        82.8,
+        75.8,
+        80.3,
+        41.2,
+        42.7,
+        40.3,
+        40.8,
+        40.5,
+        118.2,
+        49,
+        81.2,
+        54.6,
+        83.3,
+        52.1,
+        58,
+        75.4,
+        80.7,
+        74.9,
+        40.7,
+        83,
+        44.8,
+        83.6,
+        116.8,
+        53
+      ],
+      "summary": {
+        "count": 30,
+        "median": 74.9,
+        "p95": 116.8,
+        "p99": 118.2,
+        "max": 118.2,
+        "mean": 66.85333333333331
+      },
+      "rendered": {
+        "count": 0
+      },
+      "allocBytes": 41632952,
+      "gen0": 10,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2006,
+      "startEpochMs": 1796362969853,
+      "extra": {
+        "fps": 14.955134596211368
+      }
+    },
+    {
+      "name": "update-last",
+      "ms": [
+        76.3,
+        53.2,
+        75.1,
+        51.2,
+        75
+      ],
+      "summary": {
+        "count": 5,
+        "median": 75,
+        "p95": 76.3,
+        "p99": 76.3,
+        "max": 76.3,
+        "mean": 66.16
+      },
+      "rendered": {
+        "count": 5,
+        "median": 33.9,
+        "p95": 35.3,
+        "p99": 35.3,
+        "max": 35.3,
+        "mean": 27.439999999999998
+      },
+      "allocBytes": 8311296,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 330,
+      "startEpochMs": 1796362972079,
+      "extra": null
+    },
+    {
+      "name": "append",
+      "ms": [
+        78.1,
+        51.7,
+        79.2,
+        53.9,
+        76.8
+      ],
+      "summary": {
+        "count": 5,
+        "median": 76.8,
+        "p95": 79.2,
+        "p99": 79.2,
+        "max": 79.2,
+        "mean": 67.94
+      },
+      "rendered": {
+        "count": 5,
+        "median": 35.7,
+        "p95": 36.7,
+        "p99": 36.7,
+        "max": 36.7,
+        "mean": 29.04
+      },
+      "allocBytes": 4156416,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 339,
+      "startEpochMs": 1796362972591,
+      "extra": null
+    },
+    {
+      "name": "indicator-recompute",
+      "ms": [
+        54.7,
+        47.9,
+        51.8
+      ],
+      "summary": {
+        "count": 3,
+        "median": 51.8,
+        "p95": 54.7,
+        "p99": 54.7,
+        "max": 54.7,
+        "mean": 51.46666666666666
+      },
+      "rendered": {
+        "count": 3,
+        "median": 44.1,
+        "p95": 44.8,
+        "p99": 44.8,
+        "max": 44.8,
+        "mean": 42.666666666666664
+      },
+      "allocBytes": 4155848,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 154,
+      "startEpochMs": 1796362972985,
+      "extra": null
+    },
+    {
+      "name": "indicator-visibility",
+      "ms": [
+        39.4,
+        52.4,
+        42,
+        50.5
+      ],
+      "summary": {
+        "count": 4,
+        "median": 50.5,
+        "p95": 52.4,
+        "p99": 52.4,
+        "max": 52.4,
+        "mean": 46.075
+      },
+      "rendered": {
+        "count": 4,
+        "median": 9.9,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 16.8,
+        "mean": 11.125
+      },
+      "allocBytes": 4158816,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 184,
+      "startEpochMs": 1796362973255,
+      "extra": null
+    },
+    {
+      "name": "theme",
+      "ms": [
+        45.2,
+        44.9,
+        46.8,
+        45.1
+      ],
+      "summary": {
+        "count": 4,
+        "median": 45.2,
+        "p95": 46.8,
+        "p99": 46.8,
+        "max": 46.8,
+        "mean": 45.5
+      },
+      "rendered": {
+        "count": 4,
+        "median": 17.8,
+        "p95": 17.9,
+        "p99": 17.9,
+        "max": 17.9,
+        "mean": 17.674999999999997
+      },
+      "allocBytes": 4156272,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 182,
+      "startEpochMs": 1796362973532,
+      "extra": null
+    },
+    {
+      "name": "drawing-add",
+      "ms": [
+        45.2,
+        46.2,
+        44.9,
+        48
+      ],
+      "summary": {
+        "count": 4,
+        "median": 46.2,
+        "p95": 48,
+        "p99": 48,
+        "max": 48,
+        "mean": 46.075
+      },
+      "rendered": {
+        "count": 4,
+        "median": 18.5,
+        "p95": 18.7,
+        "p99": 18.7,
+        "max": 18.7,
+        "mean": 18.35
+      },
+      "allocBytes": 4155864,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 184,
+      "startEpochMs": 1796362973714,
+      "extra": null
+    },
+    {
+      "name": "drawing-modify",
+      "ms": [
+        44.6,
+        47.7,
+        44.6,
+        46.7,
+        45
+      ],
+      "summary": {
+        "count": 5,
+        "median": 45,
+        "p95": 47.7,
+        "p99": 47.7,
+        "max": 47.7,
+        "mean": 45.71999999999999
+      },
+      "rendered": {
+        "count": 5,
+        "median": 17.3,
+        "p95": 18.1,
+        "p99": 18.1,
+        "max": 18.1,
+        "mean": 17.419999999999998
+      },
+      "allocBytes": 4155840,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 229,
+      "startEpochMs": 1796362973988,
+      "extra": null
+    },
+    {
+      "name": "symbol-switch",
+      "ms": [
+        141,
+        108.3
+      ],
+      "summary": {
+        "count": 2,
+        "median": 141,
+        "p95": 141,
+        "p99": 141,
+        "max": 141,
+        "mean": 124.65
+      },
+      "rendered": {
+        "count": 2,
+        "median": 107.9,
+        "p95": 107.9,
+        "p99": 107.9,
+        "max": 107.9,
+        "mean": 69.35000000000001
+      },
+      "allocBytes": 27165672,
+      "gen0": 6,
+      "gen2": 1,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 249,
+      "startEpochMs": 1796362974330,
+      "extra": null
+    },
+    {
+      "name": "stream-10hz",
+      "ms": [
+        86.3,
+        79.8,
+        76.7,
+        80.8,
+        82.9,
+        84.2,
+        85.6,
+        82.9,
+        84.8,
+        94.3,
+        86.2,
+        84.8,
+        84.8,
+        87.4,
+        83.3,
+        85.1,
+        83.8,
+        84.6,
+        82.4,
+        82.3
+      ],
+      "summary": {
+        "count": 20,
+        "median": 84.6,
+        "p95": 94.3,
+        "p99": 94.3,
+        "max": 94.3,
+        "mean": 84.14999999999999
+      },
+      "rendered": {
+        "count": 20,
+        "median": 56.9,
+        "p95": 94.1,
+        "p99": 94.1,
+        "max": 94.1,
+        "mean": 59.644999999999996
+      },
+      "allocBytes": 33237552,
+      "gen0": 8,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2085,
+      "startEpochMs": 1796362974586,
+      "extra": {
+        "targetHz": 10,
+        "achievedHz": 9.595087315294569
+      }
+    },
+    {
+      "name": "stream-30hz",
+      "ms": [
+        43.2,
+        43.5,
+        44.8,
+        44.8,
+        46.3,
+        43.5,
+        43.6,
+        44,
+        44.4,
+        47.3,
+        44.7,
+        43.6,
+        43.9,
+        45.5,
+        43.6,
+        44.9,
+        43.7,
+        43.7,
+        46.5,
+        43.3,
+        41.7,
+        43.3,
+        42.5,
+        45.9,
+        42.3,
+        41.6,
+        42.8,
+        42.4,
+        45,
+        44.8,
+        43.7,
+        43,
+        45.8,
+        43.6,
+        43.4,
+        43.9,
+        43.3,
+        45.9,
+        44.2,
+        44.3,
+        43.9,
+        44.7,
+        47.7,
+        44.3,
+        43.8
+      ],
+      "summary": {
+        "count": 45,
+        "median": 43.9,
+        "p95": 46.5,
+        "p99": 47.7,
+        "max": 47.7,
+        "mean": 44.14666666666668
+      },
+      "rendered": {
+        "count": 45,
+        "median": 17.1,
+        "p95": 18,
+        "p99": 18.7,
+        "max": 18.7,
+        "mean": 17.075555555555557
+      },
+      "allocBytes": 41551568,
+      "gen0": 10,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 2033,
+      "startEpochMs": 1796362976671,
+      "extra": {
+        "targetHz": 30,
+        "achievedHz": 22.13151035262873
+      }
+    }
+  ],
+  "memory": [
+    {
+      "label": "model-only",
+      "atMs": 1796362968286,
+      "managedHeap": 16396672,
+      "gcHeapSize": 13124296,
+      "committed": 21505152,
+      "gen0Count": 3,
+      "gen2Count": 1,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-load",
+      "atMs": 1796362968544,
+      "managedHeap": 15933024,
+      "gcHeapSize": 13336712,
+      "committed": 13320864,
+      "gen0Count": 8,
+      "gen2Count": 3,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-ops",
+      "atMs": 1796362974584,
+      "managedHeap": 17899376,
+      "gcHeapSize": 15855160,
+      "committed": 14761320,
+      "gen0Count": 45,
+      "gen2Count": 6,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-stream",
+      "atMs": 1796362978708,
+      "managedHeap": 16611352,
+      "gcHeapSize": 14632952,
+      "committed": 17881144,
+      "gen0Count": 63,
+      "gen2Count": 7,
+      "pauseMs": 0,
+      "extra": null
+    }
+  ],
+  "error": null
+}

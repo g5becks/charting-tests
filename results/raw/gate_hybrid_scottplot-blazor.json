@@ -1,0 +1,15 @@
+{
+  "host": "hybrid",
+  "lib": "scottplot-blazor",
+  "loadMs": 4044.9805,
+  "boundaryException": "System.AggregateException: One or more errors occurred. (System.Runtime.InteropServices.JavaScript is not supported on this platform.)\n ---\u003E System.PlatformNotSupportedException: System.Runtime.InteropServices.JavaScript is not supported on this platform.\n   at System.Runtime.InteropServices.JavaScript.JSHost.ImportAsync(String moduleName, String moduleUrl, CancellationToken cancellationToken)\n   at SkiaSharp.Views.Blazor.Internal.JSModuleInterop..ctor(IJSRuntime js, String moduleName, String moduleUrl)\n   at SkiaSharp.Views.Blazor.Internal.SKHtmlCanvasInterop..ctor(IJSRuntime js, ElementReference element, Action renderFrameCallback)\n   at SkiaSharp.Views.Blazor.Internal.SKHtmlCanvasInterop.ImportAsync(IJSRuntime js, ElementReference element, Action callback)\n   at SkiaSharp.Views.Blazor.SKCanvasView.OnAfterRenderAsync(Boolean firstRender)\n   --- End of inner exception stack trace ---",
+  "loadError": null,
+  "check": {
+    "canvases": 0,
+    "nonBlankCanvases": 0,
+    "svgElements": 0,
+    "loadedImages": 0,
+    "notes": [],
+    "errors": []
+  }
+}

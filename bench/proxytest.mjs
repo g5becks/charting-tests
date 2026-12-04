@@ -1,0 +1,21 @@
+import net from 'node:net';
+import { chromium } from 'playwright-core';
+const target = +process.argv[2], oneWay = +(process.argv[3] || 0);
+const srv = net.createServer(c => {
+  const u = net.connect(target, '127.0.0.1');
+  c.setNoDelay(true); u.setNoDelay(true);
+  const pipe = (a, b) => a.on('data', d => oneWay ? setTimeout(() => b.write(d), oneWay) : b.write(d));
+  pipe(c, u); pipe(u, c);
+  const end = () => { c.destroy(); u.destroy(); };
+  c.on('error', end); u.on('error', end); c.on('close', end); u.on('close', end);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const b = await chromium.launch({ channel: 'chrome', headless: true });
+const p = await b.newPage(); const ev = [];
+p.on('console', m => ev.push(m.type() + ': ' + m.text().slice(0, 200)));
+p.on('requestfailed', r => ev.push('failed: ' + r.url() + ' ' + r.failure()?.errorText));
+p.on('response', r => ev.push('resp: ' + r.status() + ' ' + r.url().slice(0, 100)));
+await p.goto('http://127.0.0.1:' + srv.address().port + '/gate/lwc');
+await new Promise(r => setTimeout(r, 8000));
+ev.push('title: ' + await p.title());
+console.log(ev.join('\n')); await b.close(); srv.close(); process.exit(0);

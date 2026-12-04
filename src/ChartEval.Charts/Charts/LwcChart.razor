@@ -1,0 +1,88 @@
+@implements IBenchChart
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<div @ref="el" style="width:1200px;height:700px;position:relative"></div>
+
+@code {
+    ElementReference el;
+    IJSObjectReference? mod, h;
+    ChartModel model = default!;
+    public string Library => "lwc";
+    public long PayloadBytes { get; private set; }
+    const int ChunkBytes = 1 << 20;
+
+    public async Task LoadAsync(ChartModel m, int vis)
+    {
+        model = m;
+        mod ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/ChartEval.Charts/lwc-adapter.js");
+        h = await mod.InvokeAsync<IJSObjectReference>("create", el);
+        int n = m.Bars.Count;
+        await h.InvokeVoidAsync("beginLoad", new { n, series = m.Indicators.Select(i => new { name = i.Name, color = i.Color, pane = i.Pane }) });
+
+        // Columnar Float64 transfer in 1 MiB chunks: time, O, H, L, C, V, ind0..indK.
+        var chunk = new byte[ChunkBytes]; int fill = 0;
+        async Task Flush()
+        {
+            if (fill == 0) return;
+            await h!.InvokeVoidAsync("chunk", fill == chunk.Length ? chunk : chunk.AsSpan(0, fill).ToArray());
+            PayloadBytes += fill; fill = 0;
+        }
+        async Task Col(double[] src)
+        {
+            int i = 0;
+            while (i < n)
+            {
+                int take = Math.Min(n - i, (chunk.Length - fill) / 8);
+                Buffer.BlockCopy(src, i * 8, chunk, fill, take * 8);
+                fill += take * 8; i += take;
+                if (fill == chunk.Length) await Flush();
+            }
+        }
+        async Task TimeCol(long[] src)
+        {
+            int i = 0;
+            while (i < n)
+            {
+                int take = Math.Min(n - i, (chunk.Length - fill) / 8);
+                for (int k = 0; k < take; k++) BitConverter.TryWriteBytes(chunk.AsSpan(fill + k * 8, 8), (double)src[i + k]);
+                fill += take * 8; i += take;
+                if (fill == chunk.Length) await Flush();
+            }
+        }
+        var b = m.Bars;
+        await TimeCol(b.Time.RawArray);
+        await Col(b.Open.RawArray); await Col(b.High.RawArray); await Col(b.Low.RawArray); await Col(b.Close.RawArray); await Col(b.Volume.RawArray);
+        foreach (var ind in m.Indicators) await Col(ind.Values.RawArray);
+        await Flush();
+        await h.InvokeVoidAsync("endLoad", vis, m.Drawings.Items.Select(d => new DrawingChange(d.Id, d)).ToArray());
+    }
+
+    public async Task LastBarChangedAsync(bool appended)
+    {
+        var b = model.Bars; int i = b.Count - 1;
+        var a = new double?[6 + model.Indicators.Count];
+        a[0] = b.Time[i]; a[1] = b.Open[i]; a[2] = b.High[i]; a[3] = b.Low[i]; a[4] = b.Close[i]; a[5] = b.Volume[i];
+        for (int k = 0; k < model.Indicators.Count; k++) { var v = model.Indicators[k].Values[i]; a[6 + k] = double.IsNaN(v) ? null : v; }
+        PayloadBytes += a.Length * 8;
+        await h!.InvokeVoidAsync("updateBar", a);
+    }
+
+    public async Task IndicatorReplacedAsync(int k)
+    {
+        var vals = model.Indicators[k].Values;
+        var bytes = new byte[vals.Count * 8];
+        Buffer.BlockCopy(vals.RawArray, 0, bytes, 0, bytes.Length);
+        PayloadBytes += bytes.Length;
+        await h!.InvokeVoidAsync("replaceIndicator", k, bytes);
+    }
+
+    public async Task DrawingsChangedAsync(IReadOnlyList<DrawingChange> changes) => await h!.InvokeVoidAsync("drawings", changes, false);
+
+    public ValueTask<IJSObjectReference> GetInteractionHandleAsync() => ValueTask.FromResult(h!);
+
+    public async ValueTask DisposeAsync()
+    {
+        try { if (h is not null) { await h.InvokeVoidAsync("dispose"); await h.DisposeAsync(); } } catch (JSDisconnectedException) { }
+    }
+}

@@ -1,0 +1,50 @@
+[
+ {
+  "n": 10000,
+  "series": 1,
+  "loadMs": 85.40000009536743,
+  "updateSyncMedMs": 0.20000004768371582,
+  "updatePaintMedMs": 16.5,
+  "jsHeapMB": 18.420002
+ },
+ {
+  "n": 10000,
+  "series": 5,
+  "loadMs": 69.90000009536743,
+  "updateSyncMedMs": 0.3999999761581421,
+  "updatePaintMedMs": 16.399999976158142,
+  "jsHeapMB": 37.46696
+ },
+ {
+  "n": 100000,
+  "series": 1,
+  "loadMs": 115.30000007152557,
+  "updateSyncMedMs": 0.8999999761581421,
+  "updatePaintMedMs": 33.60000002384186,
+  "jsHeapMB": 328.584822
+ },
+ {
+  "n": 100000,
+  "series": 5,
+  "loadMs": 302,
+  "updateSyncMedMs": 4.699999928474426,
+  "updatePaintMedMs": 112.60000002384186,
+  "jsHeapMB": 678.574369
+ },
+ {
+  "n": 1000000,
+  "series": 1,
+  "loadMs": 924.3999999761581,
+  "updateSyncMedMs": 7.199999928474426,
+  "updatePaintMedMs": 242.39999997615814,
+  "jsHeapMB": 2679.432019
+ },
+ {
+  "n": 1000000,
+  "series": 5,
+  "loadMs": 2710.8000000715256,
+  "updateSyncMedMs": 35.700000047683716,
+  "updatePaintMedMs": 1097.5,
+  "jsHeapMB": 2202.311576
+ }
+]

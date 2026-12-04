@@ -1,0 +1,193 @@
+@using Radzen
+@using Radzen.Blazor
+@implements IBenchChart
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* Radzen renders SVG on the .NET side; the browser only applies render-tree diffs.
+   Data is virtualised: only the visible window (+1 bar) is materialised as row objects. *@
+<div @ref="root" style="width:1200px">
+    <RadzenChart @ref="price" Style="width:1200px;height:420px" SyncGroup="@sync" AllowZoom="true" AllowPan="true" ShowScrollbar="false"
+                 ViewStart="@vStart" ViewEnd="@vEnd" ViewChange="@OnViewChange">
+        <RadzenCandlestickSeries TItem="BarRow" Data="@rows" CategoryProperty="X" OpenProperty="O" HighProperty="H" LowProperty="L" CloseProperty="C"
+                                 Title="Price" BullFill="#089981" BearFill="#f23645" />
+        @foreach (var s in overlays)
+        {
+            <RadzenLineSeries @key="s.Key" TItem="Pt" Data="@s.Points" CategoryProperty="X" ValueProperty="Y" Title="@s.Title" Stroke="@s.Color" StrokeWidth="1.5" />
+        }
+        @foreach (var d in drawings.Values)
+        {
+            if (d.Pane != 0) continue;
+            <RadzenLineSeries @key="d.Id" TItem="Pt" Data="@d.Points" CategoryProperty="X" ValueProperty="Y" Title="@d.Title" Stroke="@d.Color" StrokeWidth="@d.StrokeWidth">
+                @if (d.Label is not null)
+                {
+                    <RadzenSeriesAnnotation TItem="Pt" Data="@d.Points[^1]" Text="@d.Label" OffsetY="16" />
+                }
+            </RadzenLineSeries>
+        }
+        <RadzenCategoryAxis Min="@axisMin" Max="@axisMax" Formatter="@FormatX">
+            <RadzenAxisCrosshair Visible="true" />
+        </RadzenCategoryAxis>
+        <RadzenValueAxis />
+        <RadzenLegend Visible="false" />
+    </RadzenChart>
+    <RadzenChart Style="width:1200px;height:110px" SyncGroup="@sync" AllowZoom="true" AllowPan="true" ShowScrollbar="false"
+                 ViewStart="@vStart" ViewEnd="@vEnd" ViewChange="@OnViewChange">
+        <RadzenColumnSeries TItem="BarRow" Data="@rows" CategoryProperty="X" ValueProperty="V" Title="Volume" Fill="#90a4ae" />
+        <RadzenCategoryAxis Min="@axisMin" Max="@axisMax" Visible="false" />
+        <RadzenValueAxis />
+        <RadzenLegend Visible="false" />
+    </RadzenChart>
+    <RadzenChart Style="width:1200px;height:170px" SyncGroup="@sync" AllowZoom="true" AllowPan="true" ShowScrollbar="false"
+                 ViewStart="@vStart" ViewEnd="@vEnd" ViewChange="@OnViewChange">
+        @foreach (var s in panes1)
+        {
+            <RadzenLineSeries @key="s.Key" TItem="Pt" Data="@s.Points" CategoryProperty="X" ValueProperty="Y" Title="@s.Title" Stroke="@s.Color" StrokeWidth="2" />
+        }
+        @foreach (var d in drawings.Values)
+        {
+            if (d.Pane != 1) continue;
+            <RadzenLineSeries @key="d.Id" TItem="Pt" Data="@d.Points" CategoryProperty="X" ValueProperty="Y" Title="@d.Title" Stroke="@d.Color" StrokeWidth="@d.StrokeWidth" />
+        }
+        <RadzenCategoryAxis Min="@axisMin" Max="@axisMax" Formatter="@FormatX" />
+        <RadzenValueAxis Min="0" Max="100" />
+        <RadzenLegend Visible="false" />
+    </RadzenChart>
+</div>
+
+@code {
+    public sealed class BarRow { public double X { get; set; } public double O { get; set; } public double H { get; set; } public double L { get; set; } public double C { get; set; } public double V { get; set; } }
+    public sealed class Pt { public double X { get; set; } public double Y { get; set; } }
+    sealed class LineData { public required string Key, Title, Color; public required List<Pt> Points; }
+    sealed class DrawingSeries { public int Id, Pane; public required string Title, Color; public string? Label; public double StrokeWidth; public required List<Pt> Points; }
+
+    ElementReference root;
+    RadzenChart price = default!;
+    ChartModel model = default!;
+    readonly string sync = "fin-" + Guid.NewGuid().ToString("N");
+    List<BarRow> rows = new();
+    List<LineData> overlays = new(), panes1 = new();
+    readonly Dictionary<int, DrawingSeries> drawings = new();
+    double vStart, vEnd = 1; object? axisMin, axisMax;
+    int from, to;
+    IJSObjectReference? bench;
+    DotNetObjectReference<RadzenFinChart>? self;
+    TaskCompletionSource? rendered;
+
+    public string Library => "radzen";
+    public long PayloadBytes => 0; // no explicit payload: Blazor sends render-tree diffs (measured at transport level)
+
+    public async Task LoadAsync(ChartModel m, int vis)
+    {
+        model = m;
+        bench ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/ChartEval.Charts/bench.js");
+        foreach (var d in m.Drawings.Items) ApplyDrawing(d);
+        int n = m.Bars.Count;
+        SetWindow(n - vis, n - 1);
+        await RenderAndWait();
+        // Radzen measures its size via JS before drawing; wait until candles exist in the DOM.
+        int got = await bench.InvokeAsync<int>("waitForCount", root, "g.rz-candlestick-series path", Math.Min(vis, 200), 60000);
+        if (got < 0) throw new InvalidOperationException($"Radzen chart did not render candles (found {-got} paths)");
+    }
+
+    void SetWindow(int f, int t)
+    {
+        int n = model.Bars.Count;
+        from = Math.Max(0, f); to = Math.Min(n - 1, Math.Max(from + 1, t));
+        axisMin = 0d; axisMax = (double)(n - 1);
+        vStart = from / (double)(n - 1); vEnd = to / (double)(n - 1);
+        Slice();
+    }
+
+    void Slice()
+    {
+        var b = model.Bars;
+        int lo = Math.Max(0, from - 1), hi = Math.Min(b.Count - 1, to + 1);
+        var r = new List<BarRow>(hi - lo + 1);
+        var O = b.Open.RawArray; var H = b.High.RawArray; var L = b.Low.RawArray; var Cl = b.Close.RawArray; var V = b.Volume.RawArray;
+        for (int i = lo; i <= hi; i++) r.Add(new BarRow { X = i, O = O[i], H = H[i], L = L[i], C = Cl[i], V = V[i] });
+        rows = r;
+        overlays = new(); panes1 = new();
+        foreach (var ind in model.Indicators)
+        {
+            var v = ind.Values.RawArray; var pts = new List<Pt>(hi - lo + 1);
+            for (int i = lo; i <= hi; i++) if (!double.IsNaN(v[i])) pts.Add(new Pt { X = i, Y = v[i] });
+            (ind.Pane == 0 ? overlays : panes1).Add(new LineData { Key = ind.Name + ind.Pane, Title = ind.Name, Color = ind.Color, Points = pts });
+        }
+    }
+
+    void ApplyDrawing(Drawing d)
+    {
+        var b = model.Bars;
+        double x1 = b.IndexOf(d.T1), x2 = b.IndexOf(d.T2);
+        drawings[d.Id] = d.Kind == DrawingKind.Line
+            ? new DrawingSeries { Id = d.Id, Pane = d.Pane, Title = $"d{d.Id}", Color = d.Color, StrokeWidth = 2, Points = [new() { X = x1, Y = d.V1 }, new() { X = x2, Y = d.V2 }] }
+            : new DrawingSeries { Id = d.Id, Pane = d.Pane, Title = $"d{d.Id}", Color = d.Color, StrokeWidth = 0, Label = d.Text, Points = [new() { X = x2, Y = d.V2 }] };
+    }
+
+    async Task RenderAndWait()
+    {
+        rendered = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        StateHasChanged();
+        await rendered.Task;
+        await bench!.InvokeVoidAsync("afterPaint");
+    }
+
+    protected override void OnAfterRender(bool firstRender) => rendered?.TrySetResult();
+
+    async Task OnViewChange(ChartViewChangeEventArgs e)
+    {
+        int n = model.Bars.Count;
+        from = (int)Math.Floor(e.ViewStart * (n - 1)); to = (int)Math.Ceiling(e.ViewEnd * (n - 1));
+        vStart = e.ViewStart; vEnd = e.ViewEnd;
+        Slice();
+        await Task.CompletedTask;
+    }
+
+    public async Task LastBarChangedAsync(bool appended)
+    {
+        int n = model.Bars.Count;
+        bool atEdge = to >= n - 2 - (appended ? 1 : 0);
+        if (appended && atEdge) SetWindow(from + 1, n - 1);
+        else if (atEdge) SetWindow(from, to);           // re-slice tail (new row objects for the window)
+        else return;                                    // last bar not visible: nothing to draw
+        await RenderAndWait();
+    }
+
+    public async Task IndicatorReplacedAsync(int k) { Slice(); await RenderAndWait(); }
+
+    public async Task DrawingsChangedAsync(IReadOnlyList<DrawingChange> changes)
+    {
+        foreach (var c in changes) { if (c.Removed) drawings.Remove(c.Id); else ApplyDrawing(c.Item!); }
+        await RenderAndWait();
+    }
+
+    public async ValueTask<IJSObjectReference> GetInteractionHandleAsync()
+    {
+        self ??= DotNetObjectReference.Create(this);
+        return await bench!.InvokeAsync<IJSObjectReference>("radzenHandle", self, root);
+    }
+
+    [JSInvokable] public async Task SetView(double f, double t) { SetWindow((int)f, (int)t); StateHasChanged(); await Task.CompletedTask; }
+
+    [JSInvokable]
+    public async Task Crosshair(double fx, double fy)
+    {
+        // Same entry point Radzen's own mousemove handler uses (rAF-throttled JS -> .NET MouseMove).
+        if (fx < 0) { await price.MouseMove(-1, -1); return; }
+        await price.MouseMove(60 + fx * (1200 - 80), 15 + fy * (420 - 50));
+    }
+
+    string FormatX(object o)
+    {
+        if (model is null) return "";
+        int i = (int)Math.Round(Convert.ToDouble(o));
+        return i >= 0 && i < model.Bars.Count ? DateTimeOffset.FromUnixTimeSeconds(model.Bars.Time[i]).ToString("MM-dd HH:mm") : "";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        self?.Dispose();
+        try { if (bench is not null) await bench.DisposeAsync(); } catch (JSDisconnectedException) { }
+    }
+}

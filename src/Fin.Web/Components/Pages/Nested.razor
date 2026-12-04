@@ -1,0 +1,8 @@
+@page "/nested"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@* Expected to FAIL: a WebAssembly component cannot be rendered inside an Interactive Server component. *@
+<p>Interactive Server page trying to host a WASM chart:</p>
+<ErrorBoundary>
+    <ChildContent><ChartIsland @rendermode="@(new InteractiveWebAssemblyRenderMode(prerender: false))" /></ChildContent>
+    <ErrorContent Context="ex"><pre id="nest-error">@ex.GetType().Name: @ex.Message</pre></ErrorContent>
+</ErrorBoundary>

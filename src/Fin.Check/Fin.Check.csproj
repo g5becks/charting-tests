@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Fin.ScottPlot\Fin.ScottPlot.csproj" />
+    <ProjectReference Include="..\Fin.LiveCharts\Fin.LiveCharts.csproj" />
+  </ItemGroup>
+</Project>

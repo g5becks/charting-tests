@@ -1,0 +1,15 @@
+{
+  "host": "hybrid",
+  "lib": "radzen",
+  "loadMs": 4179.9239,
+  "boundaryException": null,
+  "loadError": null,
+  "check": {
+    "canvases": 0,
+    "nonBlankCanvases": 0,
+    "svgElements": 1592,
+    "loadedImages": 0,
+    "notes": [],
+    "errors": []
+  }
+}

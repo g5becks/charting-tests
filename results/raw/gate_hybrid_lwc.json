@@ -1,0 +1,15 @@
+{
+  "host": "hybrid",
+  "lib": "lwc",
+  "loadMs": 4232.1681,
+  "boundaryException": null,
+  "loadError": null,
+  "check": {
+    "canvases": 11,
+    "nonBlankCanvases": 6,
+    "svgElements": 3,
+    "loadedImages": 0,
+    "notes": [],
+    "errors": []
+  }
+}

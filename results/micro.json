@@ -1,0 +1,712 @@
+{
+  "env": {
+    "dotnet": "11.0.0",
+    "os": "macOS 27.2.1",
+    "cpu": 10
+  },
+  "results": [
+    {
+      "what": "engine.create n=10000 ind=4 vis=500",
+      "o": {
+        "ms": 13.4855,
+        "allocMB": 1.424088
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=10000 ind=4 vis=500",
+      "o": {
+        "median": 75.0943,
+        "min": 71.474,
+        "allocKB": 643,
+        "bytesKB": 289
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=10000 ind=4 vis=500",
+      "o": {
+        "median": 22.7726,
+        "min": 22.4536,
+        "allocKB": 891,
+        "bytesKB": 539
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=10000 ind=4 vis=500",
+      "o": {
+        "median": 11.7259,
+        "min": 11.4124,
+        "allocKB": 736,
+        "bytesKB": 384
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=10000 ind=4 vis=500",
+      "o": {
+        "median": 109.6499,
+        "min": 108.6657,
+        "allocKB": 510,
+        "bytesKB": 157
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=10000 ind=4 vis=500",
+      "o": {
+        "median": 2.9123,
+        "min": 2.8219,
+        "allocKB": 350
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.copy n=10000 ind=4 vis=500",
+      "o": {
+        "ms": 1.298,
+        "allocMB": 0.518512
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.raster(price pane) n=10000 ind=4 vis=500",
+      "o": {
+        "median": 19.2611,
+        "min": 19.2462
+      }
+    },
+    {
+      "what": "scottplot.custom-candles.raster(price pane) n=10000 ind=4 vis=500",
+      "o": {
+        "median": 2.0891,
+        "min": 1.9869
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=10000 ind=4 vis=500",
+      "o": {
+        "median": 0.013,
+        "payloadMB": 0.8,
+        "base64MB_webview": 1.066666
+      }
+    },
+    {
+      "what": "naive.json-objects(candles only) n=10000 ind=4 vis=500",
+      "o": {
+        "median": 6.6286,
+        "sizeMB": 1.212942,
+        "allocMB": 3.066288
+      }
+    },
+    {
+      "what": "engine.create n=10000 ind=4 vis=2000",
+      "o": {
+        "ms": 1.8582,
+        "allocMB": 1.417264
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 71.7778,
+        "min": 70.1334,
+        "allocKB": 567,
+        "bytesKB": 262
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 25.6652,
+        "min": 25.5144,
+        "allocKB": 890,
+        "bytesKB": 584
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 14.5415,
+        "min": 14.4334,
+        "allocKB": 726,
+        "bytesKB": 419
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 109.8997,
+        "min": 109.5999,
+        "allocKB": 489,
+        "bytesKB": 182
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 5.5231,
+        "min": 5.4675,
+        "allocKB": 304
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.copy n=10000 ind=4 vis=2000",
+      "o": {
+        "ms": 0.2257,
+        "allocMB": 0.518512
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.raster(price pane) n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 17.0692,
+        "min": 16.9414
+      }
+    },
+    {
+      "what": "scottplot.custom-candles.raster(price pane) n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 4.1053,
+        "min": 4.0012
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 0.0129,
+        "payloadMB": 0.8,
+        "base64MB_webview": 1.066666
+      }
+    },
+    {
+      "what": "naive.json-objects(candles only) n=10000 ind=4 vis=2000",
+      "o": {
+        "median": 3.8847,
+        "sizeMB": 1.212942,
+        "allocMB": 3.066288
+      }
+    },
+    {
+      "what": "engine.create n=100000 ind=4 vis=500",
+      "o": {
+        "ms": 7.6182,
+        "allocMB": 10.070848
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=100000 ind=4 vis=500",
+      "o": {
+        "median": 67.2678,
+        "min": 67.0032,
+        "allocKB": 600,
+        "bytesKB": 271
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=100000 ind=4 vis=500",
+      "o": {
+        "median": 20.9777,
+        "min": 20.842,
+        "allocKB": 818,
+        "bytesKB": 489
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=100000 ind=4 vis=500",
+      "o": {
+        "median": 10.5934,
+        "min": 10.526,
+        "allocKB": 682,
+        "bytesKB": 354
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=100000 ind=4 vis=500",
+      "o": {
+        "median": 101.5043,
+        "min": 101.2635,
+        "allocKB": 475,
+        "bytesKB": 146
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=100000 ind=4 vis=500",
+      "o": {
+        "median": 2.5581,
+        "min": 2.4347,
+        "allocKB": 327
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.copy n=100000 ind=4 vis=500",
+      "o": {
+        "ms": 0.8234,
+        "allocMB": 4.838512
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.raster(price pane) n=100000 ind=4 vis=500",
+      "o": {
+        "median": 142.6302,
+        "min": 142.167
+      }
+    },
+    {
+      "what": "scottplot.custom-candles.raster(price pane) n=100000 ind=4 vis=500",
+      "o": {
+        "median": 1.7342,
+        "min": 1.674
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=100000 ind=4 vis=500",
+      "o": {
+        "median": 0.1177,
+        "payloadMB": 8,
+        "base64MB_webview": 10.666666
+      }
+    },
+    {
+      "what": "naive.json-objects(candles only) n=100000 ind=4 vis=500",
+      "o": {
+        "median": 34.8991,
+        "sizeMB": 11.896331,
+        "allocMB": 30.193077
+      }
+    },
+    {
+      "what": "engine.create n=100000 ind=4 vis=2000",
+      "o": {
+        "ms": 4.979,
+        "allocMB": 10.06004
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 70.1192,
+        "min": 69.949,
+        "allocKB": 560,
+        "bytesKB": 251
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 24.83,
+        "min": 24.646,
+        "allocKB": 861,
+        "bytesKB": 551
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 14.0041,
+        "min": 13.8773,
+        "allocKB": 702,
+        "bytesKB": 393
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 106.5901,
+        "min": 106.1642,
+        "allocKB": 476,
+        "bytesKB": 166
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 5.8043,
+        "min": 5.4847,
+        "allocKB": 308
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.copy n=100000 ind=4 vis=2000",
+      "o": {
+        "ms": 0.6973,
+        "allocMB": 4.83852
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.raster(price pane) n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 197.2832,
+        "min": 159.7575
+      }
+    },
+    {
+      "what": "scottplot.custom-candles.raster(price pane) n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 5.6319,
+        "min": 5.1027
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 0.1332,
+        "payloadMB": 8,
+        "base64MB_webview": 10.666666
+      }
+    },
+    {
+      "what": "naive.json-objects(candles only) n=100000 ind=4 vis=2000",
+      "o": {
+        "median": 47.1803,
+        "sizeMB": 11.896331,
+        "allocMB": 30.193066
+      }
+    },
+    {
+      "what": "engine.create n=1000000 ind=4 vis=500",
+      "o": {
+        "ms": 78.1849,
+        "allocMB": 96.457488
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 145.3804,
+        "min": 111.2264,
+        "allocKB": 612,
+        "bytesKB": 282
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 31.2792,
+        "min": 26.4336,
+        "allocKB": 826,
+        "bytesKB": 494
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 13.409,
+        "min": 12.548,
+        "allocKB": 705,
+        "bytesKB": 374
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 102.6033,
+        "min": 102.147,
+        "allocKB": 484,
+        "bytesKB": 153
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 2.4431,
+        "min": 2.3792,
+        "allocKB": 330
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.copy n=1000000 ind=4 vis=500",
+      "o": {
+        "ms": 6.1055,
+        "allocMB": 48.03852
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.raster(price pane) n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 1407.4348,
+        "min": 1389.0865
+      }
+    },
+    {
+      "what": "scottplot.custom-candles.raster(price pane) n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 1.6882,
+        "min": 1.6779
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=1000000 ind=4 vis=500",
+      "o": {
+        "median": 1.1808,
+        "payloadMB": 80,
+        "base64MB_webview": 106.666666
+      }
+    },
+    {
+      "what": "engine.create n=1000000 ind=4 vis=2000",
+      "o": {
+        "ms": 51.8856,
+        "allocMB": 96.457592
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 70.5138,
+        "min": 70.2597,
+        "allocKB": 556,
+        "bytesKB": 260
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 25.4918,
+        "min": 25.3531,
+        "allocKB": 882,
+        "bytesKB": 586
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 14.4826,
+        "min": 14.3476,
+        "allocKB": 708,
+        "bytesKB": 412
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 109.2259,
+        "min": 108.9067,
+        "allocKB": 476,
+        "bytesKB": 180
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 5.6355,
+        "min": 5.5311,
+        "allocKB": 295
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.copy n=1000000 ind=4 vis=2000",
+      "o": {
+        "ms": 5.5137,
+        "allocMB": 48.03852
+      }
+    },
+    {
+      "what": "scottplot.builtin-candles.raster(price pane) n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 1443.9853,
+        "min": 1418.2176
+      }
+    },
+    {
+      "what": "scottplot.custom-candles.raster(price pane) n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 4.1232,
+        "min": 4.0049
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=1000000 ind=4 vis=2000",
+      "o": {
+        "median": 1.1867,
+        "payloadMB": 80,
+        "base64MB_webview": 106.666666
+      }
+    },
+    {
+      "what": "engine.create n=100000 ind=1 vis=500",
+      "o": {
+        "ms": 5.0997,
+        "allocMB": 7.634984
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=100000 ind=1 vis=500",
+      "o": {
+        "median": 61.8652,
+        "min": 61.7026,
+        "allocKB": 474,
+        "bytesKB": 173
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=100000 ind=1 vis=500",
+      "o": {
+        "median": 18.827,
+        "min": 18.7113,
+        "allocKB": 702,
+        "bytesKB": 401
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=100000 ind=1 vis=500",
+      "o": {
+        "median": 9.0745,
+        "min": 8.9123,
+        "allocKB": 608,
+        "bytesKB": 307
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=100000 ind=1 vis=500",
+      "o": {
+        "median": 95.6292,
+        "min": 95.466,
+        "allocKB": 410,
+        "bytesKB": 110
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=100000 ind=1 vis=500",
+      "o": {
+        "median": 1.536,
+        "min": 1.4747,
+        "allocKB": 300
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=100000 ind=1 vis=500",
+      "o": {
+        "median": 0.0785,
+        "payloadMB": 5.6,
+        "base64MB_webview": 7.466666
+      }
+    },
+    {
+      "what": "engine.create n=100000 ind=10 vis=500",
+      "o": {
+        "ms": 6.2548,
+        "allocMB": 14.91068
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=100000 ind=10 vis=500",
+      "o": {
+        "median": 73.0207,
+        "min": 72.8507,
+        "allocKB": 796,
+        "bytesKB": 411
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=100000 ind=10 vis=500",
+      "o": {
+        "median": 24.9264,
+        "min": 24.7159,
+        "allocKB": 992,
+        "bytesKB": 607
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=100000 ind=10 vis=500",
+      "o": {
+        "median": 13.0073,
+        "min": 12.8779,
+        "allocKB": 785,
+        "bytesKB": 400
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=100000 ind=10 vis=500",
+      "o": {
+        "median": 110.7777,
+        "min": 107.88,
+        "allocKB": 566,
+        "bytesKB": 181
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=100000 ind=10 vis=500",
+      "o": {
+        "median": 4.2077,
+        "min": 4.1168,
+        "allocKB": 384
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=100000 ind=10 vis=500",
+      "o": {
+        "median": 0.1935,
+        "payloadMB": 12.8,
+        "base64MB_webview": 17.066666
+      }
+    },
+    {
+      "what": "engine.create n=100000 ind=25 vis=500",
+      "o": {
+        "ms": 9.4195,
+        "allocMB": 27.03672
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(default zlib6) n=100000 ind=25 vis=500",
+      "o": {
+        "median": 80.2036,
+        "min": 79.6954,
+        "allocKB": 1086,
+        "bytesKB": 560
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Png(fast zlib1) n=100000 ind=25 vis=500",
+      "o": {
+        "median": 29.5388,
+        "min": 28.754,
+        "allocKB": 1270,
+        "bytesKB": 744
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Jpeg q85 n=100000 ind=25 vis=500",
+      "o": {
+        "median": 17.6797,
+        "min": 17.3131,
+        "allocKB": 1003,
+        "bytesKB": 478
+      }
+    },
+    {
+      "what": "scottplot.render\u002Bencode Webp q80 n=100000 ind=25 vis=500",
+      "o": {
+        "median": 122.3149,
+        "min": 118.6282,
+        "allocKB": 765,
+        "bytesKB": 240
+      }
+    },
+    {
+      "what": "scottplot.raster-only n=100000 ind=25 vis=500",
+      "o": {
+        "median": 7.5459,
+        "min": 7.2987,
+        "allocKB": 525
+      }
+    },
+    {
+      "what": "lwc.binary-pack n=100000 ind=25 vis=500",
+      "o": {
+        "median": 0.4027,
+        "payloadMB": 24.8,
+        "base64MB_webview": 33.066666
+      }
+    },
+    {
+      "what": "engine.update-last (25 indicators)",
+      "o": {
+        "median": 0.0066,
+        "allocB": 40
+      }
+    },
+    {
+      "what": "engine.append (25 indicators)",
+      "o": {
+        "median": 0.0066,
+        "allocB": 40
+      }
+    }
+  ]
+}

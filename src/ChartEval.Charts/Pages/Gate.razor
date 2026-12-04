@@ -1,0 +1,60 @@
+@page "/gate/{Lib}"
+@inject IJSRuntime JS
+@inject IBenchResultSink Sink
+
+<h3 style="font:14px sans-serif">Gate: @Lib on @Sink.HostName</h3>
+<div @ref="box" style="width:1200px;min-height:320px;border:1px dashed #ccc">
+    <ErrorBoundary @ref="eb">
+        <ChildContent>
+            @switch (Lib)
+            {
+                case "scottplot-blazor": <ScottPlotBlazorGate />; break;
+                case "livecharts-blazor": <LiveChartsBlazorGate />; break;
+                default:
+                    if (Libs.ChartType(Lib) is { } t) { <DynamicComponent Type="t" @ref="dyn" /> }
+                    break;
+            }
+        </ChildContent>
+        <ErrorContent Context="ex">
+            @{ caught ??= ex; }
+            <pre style="color:#b00;white-space:pre-wrap">@ex.GetType().FullName: @ex.Message</pre>
+        </ErrorContent>
+    </ErrorBoundary>
+</div>
+<p id="gate-status">@status</p>
+
+@code {
+    [Parameter] public string Lib { get; set; } = "";
+    ElementReference box;
+    ErrorBoundary? eb;
+    DynamicComponent? dyn;
+    Exception? caught;
+    string status = "running";
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        string? loadError = null;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            if (dyn?.Instance is IBenchChart chart)
+                await chart.LoadAsync(ChartModel.Create(10_000, 4), 500).WaitAsync(TimeSpan.FromSeconds(60));
+        }
+        catch (Exception ex) { loadError = ex.ToString(); }
+        await Task.Delay(4000); // give WASM-only controls time to fail/paint
+        object? check = null;
+        try
+        {
+            var bench = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/ChartEval.Charts/bench.js");
+            check = await bench.InvokeAsync<System.Text.Json.JsonElement>("gateCheck", box);
+            await bench.InvokeVoidAsync("setTitle", "GATE_DONE");
+        }
+        catch (Exception ex) { loadError = (loadError ?? "") + "\n[gateCheck] " + ex; }
+        var result = new { host = Sink.HostName, lib = Lib, loadMs = sw.Elapsed.TotalMilliseconds, boundaryException = caught?.ToString(), loadError, check };
+        status = "done";
+        StateHasChanged();
+        await Sink.WriteAsync($"gate_{Sink.HostName}_{Lib}", Json.Serialize(result));
+        Sink.Done();
+    }
+}

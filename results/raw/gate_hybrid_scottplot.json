@@ -1,0 +1,15 @@
+{
+  "host": "hybrid",
+  "lib": "scottplot",
+  "loadMs": 4444.0477,
+  "boundaryException": null,
+  "loadError": null,
+  "check": {
+    "canvases": 0,
+    "nonBlankCanvases": 0,
+    "svgElements": 0,
+    "loadedImages": 1,
+    "notes": [],
+    "errors": []
+  }
+}

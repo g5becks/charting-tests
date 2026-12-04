@@ -1,0 +1,8 @@
+{
+  "host": "server",
+  "lib": "livecharts-blazor",
+  "loadMs": 4005.6573,
+  "boundaryException": null,
+  "loadError": "\n[gateCheck] Microsoft.JSInterop.JSDisconnectedException: JavaScript interop calls cannot be issued at this time. This is because the circuit has disconnected and is being disposed.\n   at Microsoft.AspNetCore.Components.Server.Circuits.RemoteJSRuntime.BeginInvokeJS(JSInvocationInfo\u0026 invocationInfo)\n   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, CancellationToken cancellationToken, Object[] args)\n   at Microsoft.JSInterop.JSRuntime.InvokeAsync[TValue](Int64 targetInstanceId, String identifier, JSCallType callType, Object[] args)\n   at ChartEval.Charts.Pages.Gate.OnAfterRenderAsync(Boolean first) in /Users/takinprofit/Dev/charts_test/src/ChartEval.Charts/Pages/Gate.razor:line 49",
+  "check": null
+}

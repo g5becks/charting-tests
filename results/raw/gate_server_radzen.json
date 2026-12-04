@@ -1,0 +1,15 @@
+{
+  "host": "server",
+  "lib": "radzen",
+  "loadMs": 4222.1888,
+  "boundaryException": null,
+  "loadError": null,
+  "check": {
+    "canvases": 0,
+    "nonBlankCanvases": 0,
+    "svgElements": 1592,
+    "loadedImages": 0,
+    "notes": [],
+    "errors": []
+  }
+}

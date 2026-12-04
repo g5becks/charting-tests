@@ -1,0 +1,220 @@
+{
+  "lib": "scottplot",
+  "n": 25000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "multi",
+  "tag": "aot",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 399.39999997615814,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "create4Ms": 53.7,
+    "load4Ms": 249.9,
+    "platformMemory": {
+      "jsHeapUsed": 11370002,
+      "jsHeapTotal": 14873718,
+      "wasmMemoryBytes": 100466688
+    }
+  },
+  "phases": [
+    {
+      "name": "pan-1-of-4",
+      "ms": [
+        33.1,
+        33.2,
+        50.3,
+        31.9,
+        34.5,
+        33.4,
+        33.4,
+        50,
+        33.3,
+        33.3,
+        33.3,
+        33,
+        33.7,
+        33.3,
+        33.4,
+        33.3,
+        33.4,
+        33.4,
+        32.6,
+        34,
+        33.2,
+        33.4,
+        33.3,
+        33.4,
+        31.6,
+        35,
+        33.3,
+        33.4,
+        33.3,
+        33.4
+      ],
+      "summary": {
+        "count": 30,
+        "median": 33.4,
+        "p95": 50,
+        "p99": 50.3,
+        "max": 50.3,
+        "mean": 34.43666666666666
+      },
+      "rendered": {
+        "count": 30,
+        "median": 31.7,
+        "p95": 33.4,
+        "p99": 33.6,
+        "max": 33.6,
+        "mean": 31.68666666666666
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 21511184,
+      "gen0": 5,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 1033,
+      "startEpochMs": 1796368509373,
+      "extra": null
+    },
+    {
+      "name": "crosshair-1-of-4",
+      "ms": [
+        33.4,
+        33.3,
+        31.7,
+        33.1,
+        35.1,
+        32.2,
+        34.6,
+        33.4,
+        33.2,
+        33.4,
+        32.4,
+        34.3,
+        33.3,
+        33.2,
+        33.4,
+        33.3,
+        32.8,
+        33.9,
+        32.9,
+        33.9,
+        32.5,
+        34.1,
+        33.3,
+        33,
+        33.3,
+        33.7,
+        33.4,
+        33.3,
+        33.3,
+        32.5
+      ],
+      "summary": {
+        "count": 30,
+        "median": 33.3,
+        "p95": 34.6,
+        "p99": 35.1,
+        "max": 35.1,
+        "mean": 33.30666666666666
+      },
+      "rendered": {
+        "count": 30,
+        "median": 24.8,
+        "p95": 26.5,
+        "p99": 31.2,
+        "max": 31.2,
+        "mean": 25.223333333333336
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 12951432,
+      "gen0": 3,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 999,
+      "startEpochMs": 1796368510506,
+      "extra": null
+    },
+    {
+      "name": "theme-all-4",
+      "ms": [
+        82.2,
+        84.4,
+        82,
+        84.7,
+        83.4,
+        83.3
+      ],
+      "summary": {
+        "count": 6,
+        "median": 83.4,
+        "p95": 84.7,
+        "p99": 84.7,
+        "max": 84.7,
+        "mean": 83.33333333333333
+      },
+      "rendered": {
+        "count": 6,
+        "median": 73.3,
+        "p95": 74.6,
+        "p99": 74.6,
+        "max": 74.6,
+        "mean": 73.51666666666667
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 8300064,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 500,
+      "startEpochMs": 1796368511673,
+      "extra": null
+    }
+  ],
+  "memory": [
+    {
+      "label": "before",
+      "atMs": 1796368508970,
+      "managedHeap": 4498896,
+      "gcHeapSize": 1014224,
+      "committed": 473336,
+      "gen0Count": 0,
+      "gen2Count": 1,
+      "pauseMs": 0,
+      "extra": {
+        "jsHeapUsed": 11892168,
+        "jsHeapTotal": 14314516,
+        "wasmMemoryBytes": 58064896
+      }
+    },
+    {
+      "label": "4-charts",
+      "atMs": 1796368509275,
+      "managedHeap": 34064760,
+      "gcHeapSize": 30640016,
+      "committed": 29865904,
+      "gen0Count": 0,
+      "gen2Count": 3,
+      "pauseMs": 0,
+      "extra": {
+        "jsHeapUsed": 11640832,
+        "jsHeapTotal": 14101584,
+        "wasmMemoryBytes": 100466688
+      }
+    }
+  ],
+  "error": null
+}

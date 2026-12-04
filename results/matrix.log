@@ -1,0 +1,84 @@
+2026-12-04T02:22:54.057Z [1/57] server_lwc_n10000_i4_v500_m {"name":"server_lwc_n10000_i4_v500_m","result":"BENCH_DONE"} 21s
+2026-12-04T02:23:44.345Z [2/57] hybrid_lwc_n10000_i4_v500_m {"name":"hybrid_lwc_n10000_i4_v500_m","result":0} 50s
+2026-12-04T02:24:19.744Z [3/57] server_radzen_n10000_i4_v500_m {"name":"server_radzen_n10000_i4_v500_m","result":"BENCH_DONE"} 35s
+2026-12-04T02:24:50.864Z [4/57] hybrid_radzen_n10000_i4_v500_m {"name":"hybrid_radzen_n10000_i4_v500_m","result":0} 31s
+2026-12-04T02:25:20.007Z [5/57] server_scottplot_n10000_i4_v500_m {"name":"server_scottplot_n10000_i4_v500_m","result":"BENCH_DONE"} 29s
+2026-12-04T02:28:22.129Z [6/57] hybrid_scottplot_n10000_i4_v500_m {"name":"hybrid_scottplot_n10000_i4_v500_m","result":0} 182s
+2026-12-04T02:28:43.370Z [7/57] server_lwc_n10000_i4_v2000_m {"name":"server_lwc_n10000_i4_v2000_m","result":"BENCH_DONE"} 21s
+2026-12-04T02:29:50.170Z [8/57] hybrid_lwc_n10000_i4_v2000_m {"name":"hybrid_lwc_n10000_i4_v2000_m","result":0} 67s
+2026-12-04T02:30:52.581Z [9/57] server_radzen_n10000_i4_v2000_m {"name":"server_radzen_n10000_i4_v2000_m","result":"BENCH_DONE"} 62s
+2026-12-04T02:32:01.730Z [10/57] hybrid_radzen_n10000_i4_v2000_m {"name":"hybrid_radzen_n10000_i4_v2000_m","result":0} 69s
+2026-12-04T02:32:50.396Z [11/57] server_scottplot_n10000_i4_v2000_m {"name":"server_scottplot_n10000_i4_v2000_m","result":"BENCH_DONE"} 49s
+2026-12-04T02:33:27.607Z [12/57] hybrid_scottplot_n10000_i4_v2000_m {"name":"hybrid_scottplot_n10000_i4_v2000_m","result":0} 37s
+--- restart after hybrid activation fix ---
+2026-12-04T02:34:30.240Z skip server_lwc_n10000_i4_v500_m
+2026-12-04T02:34:30.241Z skip hybrid_lwc_n10000_i4_v500_m
+2026-12-04T02:34:30.241Z skip server_radzen_n10000_i4_v500_m
+2026-12-04T02:35:13.157Z [4/57] hybrid_radzen_n10000_i4_v500_m {"name":"hybrid_radzen_n10000_i4_v500_m","result":0} 43s
+2026-12-04T02:35:13.157Z skip server_scottplot_n10000_i4_v500_m
+2026-12-04T02:35:44.691Z [6/57] hybrid_scottplot_n10000_i4_v500_m {"name":"hybrid_scottplot_n10000_i4_v500_m","result":0} 32s
+2026-12-04T02:35:44.691Z skip server_lwc_n10000_i4_v2000_m
+2026-12-04T02:36:07.033Z [8/57] hybrid_lwc_n10000_i4_v2000_m {"name":"hybrid_lwc_n10000_i4_v2000_m","result":0} 22s
+2026-12-04T02:36:07.034Z skip server_radzen_n10000_i4_v2000_m
+2026-12-04T02:37:05.672Z [10/57] hybrid_radzen_n10000_i4_v2000_m {"name":"hybrid_radzen_n10000_i4_v2000_m","result":0} 59s
+2026-12-04T02:37:05.672Z skip server_scottplot_n10000_i4_v2000_m
+2026-12-04T02:37:40.828Z [12/57] hybrid_scottplot_n10000_i4_v2000_m {"name":"hybrid_scottplot_n10000_i4_v2000_m","result":0} 35s
+2026-12-04T02:38:09.285Z [13/57] server_lwc_n100000_i4_v500_m {"name":"server_lwc_n100000_i4_v500_m","result":"BENCH_DONE"} 28s
+2026-12-04T02:38:37.869Z [14/57] hybrid_lwc_n100000_i4_v500_m {"name":"hybrid_lwc_n100000_i4_v500_m","result":0} 29s
+2026-12-04T02:39:16.057Z [15/57] server_radzen_n100000_i4_v500_m {"name":"server_radzen_n100000_i4_v500_m","result":"BENCH_DONE"} 38s
+2026-12-04T02:39:55.688Z [16/57] hybrid_radzen_n100000_i4_v500_m {"name":"hybrid_radzen_n100000_i4_v500_m","result":0} 40s
+2026-12-04T02:40:29.047Z [17/57] server_scottplot_n100000_i4_v500_m {"name":"server_scottplot_n100000_i4_v500_m","result":"BENCH_DONE"} 33s
+2026-12-04T02:41:02.810Z [18/57] hybrid_scottplot_n100000_i4_v500_m {"name":"hybrid_scottplot_n100000_i4_v500_m","result":0} 34s
+2026-12-04T02:41:33.507Z [19/57] server_lwc_n100000_i4_v2000_m {"name":"server_lwc_n100000_i4_v2000_m","result":"BENCH_DONE"} 31s
+2026-12-04T02:42:02.967Z [20/57] hybrid_lwc_n100000_i4_v2000_m {"name":"hybrid_lwc_n100000_i4_v2000_m","result":0} 29s
+2026-12-04T02:43:06.144Z [21/57] server_radzen_n100000_i4_v2000_m {"name":"server_radzen_n100000_i4_v2000_m","result":"BENCH_DONE"} 63s
+2026-12-04T02:44:04.779Z [22/57] hybrid_radzen_n100000_i4_v2000_m {"name":"hybrid_radzen_n100000_i4_v2000_m","result":0} 59s
+2026-12-04T02:44:42.370Z [23/57] server_scottplot_n100000_i4_v2000_m {"name":"server_scottplot_n100000_i4_v2000_m","result":"BENCH_DONE"} 38s
+2026-12-04T02:45:13.098Z [24/57] hybrid_scottplot_n100000_i4_v2000_m {"name":"hybrid_scottplot_n100000_i4_v2000_m","result":0} 31s
+2026-12-04T02:47:38.692Z [25/57] server_lwc_n1000000_i4_v500_m {"name":"server_lwc_n1000000_i4_v500_m","result":"BENCH_DONE"} 146s
+2026-12-04T02:50:22.273Z [26/57] hybrid_lwc_n1000000_i4_v500_m {"name":"hybrid_lwc_n1000000_i4_v500_m","result":0} 164s
+2026-12-04T02:51:06.909Z [27/57] server_radzen_n1000000_i4_v500_m {"name":"server_radzen_n1000000_i4_v500_m","result":"BENCH_DONE"} 45s
+2026-12-04T02:51:48.818Z [28/57] hybrid_radzen_n1000000_i4_v500_m {"name":"hybrid_radzen_n1000000_i4_v500_m","result":0} 42s
+2026-12-04T02:52:21.892Z [29/57] server_scottplot_n1000000_i4_v500_m {"name":"server_scottplot_n1000000_i4_v500_m","result":"BENCH_DONE"} 33s
+2026-12-04T02:52:55.589Z [30/57] hybrid_scottplot_n1000000_i4_v500_m {"name":"hybrid_scottplot_n1000000_i4_v500_m","result":0} 34s
+2026-12-04T02:55:32.791Z [31/57] server_lwc_n1000000_i4_v2000_m {"name":"server_lwc_n1000000_i4_v2000_m","result":"BENCH_DONE"} 157s
+2026-12-04T02:58:27.160Z [32/57] hybrid_lwc_n1000000_i4_v2000_m {"name":"hybrid_lwc_n1000000_i4_v2000_m","result":0} 174s
+2026-12-04T02:59:34.609Z [33/57] server_radzen_n1000000_i4_v2000_m {"name":"server_radzen_n1000000_i4_v2000_m","result":"BENCH_DONE"} 67s
+2026-12-04T03:04:44.721Z [34/57] hybrid_radzen_n1000000_i4_v2000_m {"name":"hybrid_radzen_n1000000_i4_v2000_m","result":0} 310s
+2026-12-04T03:05:25.571Z [35/57] server_scottplot_n1000000_i4_v2000_m {"name":"server_scottplot_n1000000_i4_v2000_m","result":"BENCH_DONE"} 41s
+2026-12-04T03:12:39.492Z [36/57] hybrid_scottplot_n1000000_i4_v2000_m {"name":"hybrid_scottplot_n1000000_i4_v2000_m","result":0} 434s
+2026-12-04T03:13:04.682Z [37/57] server_lwc_n100000_i1_v500_m {"name":"server_lwc_n100000_i1_v500_m","result":"BENCH_DONE"} 25s
+2026-12-04T03:17:39.648Z [38/57] hybrid_lwc_n100000_i1_v500_m {"name":"hybrid_lwc_n100000_i1_v500_m","result":0} 275s
+2026-12-04T03:18:15.008Z [39/57] server_radzen_n100000_i1_v500_m {"name":"server_radzen_n100000_i1_v500_m","result":"BENCH_DONE"} 35s
+--- server-only completion (hybrid indicator sweep skipped: user-activity throttling) ---
+2026-12-04T03:18:19.752Z skip server_lwc_n10000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_radzen_n10000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_scottplot_n10000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_lwc_n10000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_radzen_n10000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_scottplot_n10000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_lwc_n100000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_radzen_n100000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_scottplot_n100000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_lwc_n100000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_radzen_n100000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_scottplot_n100000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_lwc_n1000000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_radzen_n1000000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_scottplot_n1000000_i4_v500_m
+2026-12-04T03:18:19.753Z skip server_lwc_n1000000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_radzen_n1000000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_scottplot_n1000000_i4_v2000_m
+2026-12-04T03:18:19.753Z skip server_lwc_n100000_i1_v500_m
+2026-12-04T03:18:19.753Z skip server_radzen_n100000_i1_v500_m
+2026-12-04T03:18:50.803Z [21/30] server_scottplot_n100000_i1_v500_m {"name":"server_scottplot_n100000_i1_v500_m","result":"BENCH_DONE"} 31s
+2026-12-04T03:19:34.392Z [22/30] server_lwc_n100000_i10_v500_m {"name":"server_lwc_n100000_i10_v500_m","result":"BENCH_DONE"} 44s
+2026-12-04T03:20:22.868Z [23/30] server_radzen_n100000_i10_v500_m {"name":"server_radzen_n100000_i10_v500_m","result":"BENCH_DONE"} 48s
+2026-12-04T03:21:05.050Z [24/30] server_scottplot_n100000_i10_v500_m {"name":"server_scottplot_n100000_i10_v500_m","result":"BENCH_DONE"} 42s
+2026-12-04T03:22:16.498Z [25/30] server_lwc_n100000_i25_v500_m {"name":"server_lwc_n100000_i25_v500_m","result":"BENCH_DONE"} 71s
+2026-12-04T03:23:13.373Z [26/30] server_radzen_n100000_i25_v500_m {"name":"server_radzen_n100000_i25_v500_m","result":"BENCH_DONE"} 57s
+2026-12-04T03:23:51.876Z [27/30] server_scottplot_n100000_i25_v500_m {"name":"server_scottplot_n100000_i25_v500_m","result":"BENCH_DONE"} 39s
+2026-12-04T03:24:38.154Z [28/30] server_lwc_n100000_i4_v500_rtt80 {"name":"server_lwc_n100000_i4_v500_rtt80","result":"BENCH_DONE"} 46s
+2026-12-04T03:25:51.941Z [29/30] server_radzen_n100000_i4_v500_rtt80 {"name":"server_radzen_n100000_i4_v500_rtt80","result":"BENCH_DONE"} 74s
+2026-12-04T03:26:52.472Z [30/30] server_scottplot_n100000_i4_v500_rtt80 {"name":"server_scottplot_n100000_i4_v500_rtt80","result":"BENCH_DONE"} 61s
+2026-12-04T03:26:52.473Z MATRIX DONE

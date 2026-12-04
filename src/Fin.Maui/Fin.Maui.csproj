@@ -1,0 +1,46 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net11.0-maccatalyst</TargetFrameworks>
+    <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Fin.Maui</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <ApplicationTitle>AgentXCharts</ApplicationTitle>
+    <ApplicationId>dev.charteval.fin.maui</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+    <!-- ChartLib=all|scottplot|livecharts|none : used only to measure each library's contribution to app size -->
+    <ChartLib Condition="'$(ChartLib)' == ''">all</ChartLib>
+    <DefineConstants Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'scottplot'">$(DefineConstants);HAS_SCOTTPLOT</DefineConstants>
+    <DefineConstants Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'livecharts'">$(DefineConstants);HAS_LIVECHARTS</DefineConstants>
+    <NoWarn>$(NoWarn);CS1591;NU1608;NU1603;NU1701;XC0022;XC0025</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#131722" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#131722" BaseSize="128,128" />
+    <MauiFont Include="Resources\Fonts\*" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <ProjectReference Include="..\Fin.UI\Fin.UI.csproj" />
+    <!-- Routable pages in an RCL are only reached via reflection (Router): root them or the trimmer removes them. -->
+    <TrimmerRootAssembly Include="Fin.UI" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'scottplot'">
+    <PackageReference Include="ScottPlot.Maui" Version="5.1.59" />
+    <ProjectReference Include="..\Fin.ScottPlot\Fin.ScottPlot.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'livecharts'">
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.Maui" Version="2.2.0" />
+    <ProjectReference Include="..\Fin.LiveCharts\Fin.LiveCharts.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChartLib)' == 'none'">
+    <PackageReference Include="SkiaSharp.Views.Maui.Controls" Version="3.119.2" />
+  </ItemGroup>
+</Project>

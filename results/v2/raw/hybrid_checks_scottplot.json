@@ -1,0 +1,122 @@
+{
+  "lib": "scottplot",
+  "create2ChartsMs": 90.1709,
+  "afterCreate": {
+    "count": 2,
+    "overlayChildren": 2,
+    "views": [
+      {
+        "id": "c1",
+        "visible": true,
+        "bounds": "{X=0 Y=44 Width=663 Height=913}",
+        "actual": "{X=0 Y=44 Width=663 Height=913}",
+        "handler": true
+      },
+      {
+        "id": "c2",
+        "visible": true,
+        "bounds": "{X=667 Y=44 Width=663 Height=913}",
+        "actual": "{X=667 Y=44 Width=663 Height=913}",
+        "handler": true
+      }
+    ]
+  },
+  "afterCssResize": {
+    "count": 2,
+    "overlayChildren": 2,
+    "views": [
+      {
+        "id": "c1",
+        "visible": true,
+        "bounds": "{X=0 Y=44 Width=884 Height=913}",
+        "actual": "{X=0 Y=44 Width=884 Height=913}",
+        "handler": true
+      },
+      {
+        "id": "c2",
+        "visible": true,
+        "bounds": "{X=888 Y=44 Width=442 Height=913}",
+        "actual": "{X=888 Y=44 Width=442 Height=913}",
+        "handler": true
+      }
+    ]
+  },
+  "hitTest": {
+    "c1": "SKCanvasView",
+    "c2": "SKCanvasView",
+    "toolbar(20,20)": "UIView"
+  },
+  "themeApplyMs": 21.2245,
+  "duringDialog": {
+    "count": 2,
+    "overlayChildren": 2,
+    "views": [
+      {
+        "id": "c1",
+        "visible": false,
+        "bounds": "{X=0 Y=44 Width=884 Height=913}",
+        "actual": "{X=0 Y=44 Width=884 Height=913}",
+        "handler": true
+      },
+      {
+        "id": "c2",
+        "visible": false,
+        "bounds": "{X=888 Y=44 Width=442 Height=913}",
+        "actual": "{X=888 Y=44 Width=442 Height=913}",
+        "handler": true
+      }
+    ]
+  },
+  "afterDialog": {
+    "count": 2,
+    "overlayChildren": 2,
+    "views": [
+      {
+        "id": "c1",
+        "visible": true,
+        "bounds": "{X=0 Y=44 Width=884 Height=913}",
+        "actual": "{X=0 Y=44 Width=884 Height=913}",
+        "handler": true
+      },
+      {
+        "id": "c2",
+        "visible": true,
+        "bounds": "{X=888 Y=44 Width=442 Height=913}",
+        "actual": "{X=888 Y=44 Width=442 Height=913}",
+        "handler": true
+      }
+    ]
+  },
+  "afterRemoveOne": {
+    "count": 1,
+    "overlayChildren": 1,
+    "views": [
+      {
+        "id": "c1",
+        "visible": true,
+        "bounds": "{X=0 Y=44 Width=884 Height=913}",
+        "actual": "{X=0 Y=44 Width=884 Height=913}",
+        "handler": true
+      }
+    ]
+  },
+  "churn20Ms": 1332.6153,
+  "afterChurn": {
+    "count": 1,
+    "overlayChildren": 1,
+    "views": [
+      {
+        "id": "c1",
+        "visible": true,
+        "bounds": "{X=0 Y=44 Width=884 Height=913}",
+        "actual": "{X=0 Y=44 Width=884 Height=913}",
+        "handler": true
+      }
+    ]
+  },
+  "memory": {
+    "frameClockTimeouts": 0,
+    "residentBytes": 495337472,
+    "physFootprintBytes": 167249576
+  }
+}

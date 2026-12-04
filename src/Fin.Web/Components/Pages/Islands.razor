@@ -1,0 +1,12 @@
+@page "/islands"
+@* Architecture 1. This PAGE is static SSR; it hosts two sibling interactive islands with DIFFERENT render modes:
+   a server toolbar (Interactive Server, SignalR circuit) and the chart (Interactive WebAssembly). *@
+<div style="display:grid;grid-template-rows:auto 1fr;height:100vh">
+    <ServerToolbar @rendermode="InteractiveServer" />
+    <ChartIsland @rendermode="@(new InteractiveWebAssemblyRenderMode(prerender: false))" Library="@(Lib ?? "scottplot")" Bench="@(Bench == 1)" Candles="@(N > 0 ? N : 10000)" />
+</div>
+@code {
+    [SupplyParameterFromQuery] public string? Lib { get; set; }
+    [SupplyParameterFromQuery] public int Bench { get; set; }
+    [SupplyParameterFromQuery] public int N { get; set; }
+}

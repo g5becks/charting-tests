@@ -1,0 +1,218 @@
+{
+ "test": "islands",
+ "lib": "scottplot",
+ "oneWayMs": 25,
+ "rttMs": 50,
+ "timeToIslandReadyMs": 1872,
+ "island": {
+  "lib": "scottplot",
+  "mode": "island",
+  "n": 10000,
+  "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+  "initialLoad": {
+   "symbol": "AAPL",
+   "bytes": 800008,
+   "fetchMs": 88.9,
+   "totalMs": 267
+  },
+  "phases": [
+   {
+    "name": "pan",
+    "ms": [
+     32.5,
+     29.6,
+     35.7,
+     31.3,
+     32.2,
+     34.5,
+     31.2,
+     31.1,
+     35.3,
+     33,
+     32.3,
+     33.1,
+     33.1,
+     31.5,
+     35,
+     36.6,
+     31.4,
+     30.8,
+     34.5,
+     32.4
+    ],
+    "summary": {
+     "count": 20,
+     "median": 32.5,
+     "p95": 36.6,
+     "p99": 36.6,
+     "max": 36.6,
+     "mean": 32.855000000000004
+    },
+    "rendered": {
+     "count": 20,
+     "median": 32.3,
+     "p95": 36.3,
+     "p99": 36.3,
+     "max": 36.3,
+     "mean": 32.605000000000004
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 28218424,
+    "gen0": 6,
+    "gen2": 0,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 658,
+    "startEpochMs": 1796370891472,
+    "extra": null
+   },
+   {
+    "name": "zoom",
+    "ms": [
+     31.8,
+     34.6,
+     32.6,
+     33.6,
+     31.7,
+     35.3,
+     32.8,
+     35.5,
+     30.7,
+     34.5,
+     31.6,
+     35.2,
+     30.7,
+     34.5,
+     32.6,
+     34.2,
+     31.9,
+     35.6,
+     30.6,
+     35.8
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.6,
+     "p95": 35.8,
+     "p99": 35.8,
+     "max": 35.8,
+     "mean": 33.29
+    },
+    "rendered": {
+     "count": 20,
+     "median": 33.4,
+     "p95": 35.5,
+     "p99": 35.5,
+     "max": 35.5,
+     "mean": 33.075
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 25486512,
+    "gen0": 5,
+    "gen2": 1,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 666,
+    "startEpochMs": 1796370892231,
+    "extra": null
+   },
+   {
+    "name": "crosshair",
+    "ms": [
+     33.9,
+     33.7,
+     32.4,
+     34.3,
+     33.2,
+     33.5,
+     33.2,
+     33.4,
+     32.3,
+     34.2,
+     33.3,
+     33.4,
+     33,
+     33.7,
+     33.2,
+     33.5,
+     33.2,
+     33.5,
+     33.1,
+     33.5
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.4,
+     "p95": 34.3,
+     "p99": 34.3,
+     "max": 34.3,
+     "mean": 33.375
+    },
+    "rendered": {
+     "count": 20,
+     "median": 30.6,
+     "p95": 32.5,
+     "p99": 32.5,
+     "max": 32.5,
+     "mean": 30.705000000000002
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 13977640,
+    "gen0": 3,
+    "gen2": 0,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 668,
+    "startEpochMs": 1796370892990,
+    "extra": null
+   }
+  ],
+  "commandRoundTripMs": {
+   "count": 20,
+   "median": 55.8,
+   "p95": 67.3,
+   "p99": 67.3,
+   "max": 67.3,
+   "mean": 56.015
+  },
+  "tickLatencyMs": {
+   "count": 50,
+   "median": 62,
+   "p95": 67,
+   "p99": 79,
+   "max": 79,
+   "mean": 57.12
+  },
+  "ticksReceived": 50,
+  "symbolSwitchMs": 128.5,
+  "memory": {
+   "jsHeapUsed": 9408217,
+   "jsHeapTotal": 13771125,
+   "wasmMemoryBytes": 83689472
+  }
+ },
+ "serverUiToIslandMs": 186,
+ "symbolSwitchWsBytes": {
+  "in": 412,
+  "out": 393
+ },
+ "wsTotals": {
+  "inBytes": 19191,
+  "outBytes": 5712
+ },
+ "log": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "info: [2026-12-04T07:54:49.695Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:49980/_blazor'.",
+  "info: [2026-12-04T07:54:49.823Z] Information: WebSocket connected to ws://127.0.0.1:49980/_blazor?id=0JsC9YNVp9D-gvudKqZa7A.",
+  "log: 02:54:50.737 ChartSlot init island -> WasmChart",
+  "log: 02:54:51.035 island loaded AAPL bytes=800008 fetch=89ms total=265ms",
+  "log: 02:55:00.787 island loaded MSFT bytes=800008 fetch=78ms total=128ms",
+  "log: 02:55:00.985 island loaded NVDA bytes=800008 fetch=68ms total=98ms"
+ ]
+}

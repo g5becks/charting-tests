@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <PackageReference Include="Radzen.Blazor" Version="13.4.2" />
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
+    <!-- Gate-test only: these two packages are referenced to prove/disprove their native Blazor components. -->
+    <PackageReference Include="ScottPlot.Blazor" Version="5.1.59" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.Blazor" Version="2.2.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ChartEval.Engine\ChartEval.Engine.csproj" />
+  </ItemGroup>
+</Project>

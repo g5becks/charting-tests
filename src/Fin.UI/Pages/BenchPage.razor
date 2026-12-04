@@ -1,0 +1,113 @@
+@page "/bench"
+@using System.Diagnostics
+@inject IChartPlatform Platform
+@inject WorkspaceState State
+@* Benchmark harness shared verbatim by Mac Catalyst (native views) and WebAssembly. *@
+<div style="height:100vh;display:flex;flex-direction:column;font:12px monospace">
+    <div id="bench-status" style="padding:2px 6px">@status</div>
+    <div style="flex:1;display:grid;gap:4px;grid-template-columns:@(slots.Count > 1 ? "1fr 1fr" : "1fr")">
+        @foreach (var s in slots)
+        {
+            <ChartSlot @key="s" SlotId="@s" Library="@Lib" Visible="@Vis" OnReady="t => Ready(s, t)" />
+        }
+    </div>
+</div>
+@code {
+    [SupplyParameterFromQuery] public string? Lib { get; set; }
+    [SupplyParameterFromQuery] public int N { get; set; }
+    [SupplyParameterFromQuery] public int Ind { get; set; }
+    [SupplyParameterFromQuery] public int Vis { get; set; }
+    [SupplyParameterFromQuery] public string? Mode { get; set; }
+    [SupplyParameterFromQuery] public int Quick { get; set; }
+    [SupplyParameterFromQuery] public int Seconds { get; set; }
+    [SupplyParameterFromQuery] public string? Tag { get; set; }
+    List<string> slots = new();
+    readonly Dictionary<string, TaskCompletionSource<IBenchTarget>> ready = new();
+    string status = "starting";
+    int slotSeq;
+
+    protected override void OnInitialized() => Fin.Core.Trace.Write("BenchPage init");
+    void Ready(string slot, IBenchTarget t) { if (ready.TryGetValue(slot, out var tcs)) tcs.TrySetResult(t); }
+
+    async Task<IBenchTarget> AddSlot()
+    {
+        var id = $"b{++slotSeq}"; var tcs = new TaskCompletionSource<IBenchTarget>(TaskCreationOptions.RunContinuationsAsynchronously);
+        ready[id] = tcs; slots.Add(id); StateHasChanged();
+        return await tcs.Task.WaitAsync(TimeSpan.FromSeconds(60));
+    }
+    void RemoveSlot(string id) { slots.Remove(id); ready.Remove(id); StateHasChanged(); }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        Lib ??= "scottplot"; if (N <= 0) N = 10_000; if (Ind <= 0) Ind = 4; if (Vis <= 0) Vis = 300; Mode ??= "standard";
+        var runner = new BenchRunner(Platform.Clock, Platform.CpuMs) { Status = s => { status = s; Fin.Core.Trace.Write("STATUS " + s); InvokeAsync(StateHasChanged); } };
+        Fin.Core.Trace.Write("BENCH START " + Platform.Name + " " + Lib);
+        var meta = new Dictionary<string, object?> { ["platform"] = Platform.Name, ["renderer"] = Platform.Renderer, ["sinceStartAtPageMs"] = Platform.SinceStartMs(),
+            ["dotnet"] = Environment.Version.ToString(), ["os"] = System.Runtime.InteropServices.RuntimeInformation.OSDescription, ["arch"] = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString() };
+        string? error = null; var seq = 0;
+        Func<ChartModel> mk = () => ChartModel.Create(N, Ind, (ulong)(42 + seq++));
+        try
+        {
+            if (Mode == "standard")
+            {
+                var t = await AddSlot();
+                var sw = Stopwatch.StartNew();
+                var m = mk();
+                meta["modelBuildMs"] = sw.Elapsed.TotalMilliseconds; // engine work, reported separately from rendering
+                sw.Restart(); await t.LoadAsync(m, Vis); await Platform.Clock.NextFrameAsync();
+                meta["firstChartMs"] = sw.Elapsed.TotalMilliseconds;
+                meta["firstChartSinceStartMs"] = Platform.SinceStartMs();
+                await runner.RunStandard(t, mk, Vis, quick: Quick > 0);
+            }
+            else if (Mode == "multi")
+            {
+                runner.Snapshot("before", Platform.MemoryExtras());
+                var sw = Stopwatch.StartNew(); var targets = new List<IBenchTarget>();
+                for (int i = 0; i < 4; i++) targets.Add(await AddSlot());
+                meta["create4Ms"] = sw.Elapsed.TotalMilliseconds; sw.Restart();
+                foreach (var t in targets) await t.LoadAsync(mk(), Vis);
+                await Platform.Clock.NextFrameAsync();
+                meta["load4Ms"] = sw.Elapsed.TotalMilliseconds;
+                runner.Snapshot("4-charts", Platform.MemoryExtras());
+                await runner.Phase("pan-1-of-4", 30, 3, i => targets[0].PanStepAsync(i)); await targets[0].PanEndAsync();
+                await runner.Phase("crosshair-1-of-4", 30, 3, i => targets[0].CrosshairAsync(0.2 + 0.6 * (i % 10) / 10.0, 0.4));
+                await runner.Phase("theme-all-4", 6, 2, async i => { foreach (var t in targets) await t.ThemeAsync(i % 2 == 0 ? ChartTheme.Dark : ChartTheme.Light); });
+            }
+            else if (Mode == "soak")
+            {
+                // Long-running: create chart, load, switch symbol/timeframe, toggle indicators, dispose - repeatedly.
+                var total = Stopwatch.StartNew(); int iter = 0; int seconds = Seconds > 0 ? Seconds : 120;
+                runner.Snapshot("start", Platform.MemoryExtras());
+                while (total.Elapsed.TotalSeconds < seconds)
+                {
+                    iter++;
+                    var t = await AddSlot();
+                    for (int s = 0; s < 3; s++) await t.LoadAsync(mk(), Vis);
+                    for (int k = 0; k < 4; k++) await t.IndicatorVisibilityAsync(1, k % 2 == 1);
+                    for (int p = 0; p < 10; p++) await t.PanStepAsync(p);
+                    await t.PanEndAsync();
+                    RemoveSlot(slots[^1]);
+                    await Task.Delay(50);
+                    if (iter % 10 == 0) runner.Snapshot($"iter-{iter}", new Dictionary<string, object?> { ["iter"] = iter, ["platform"] = Platform.MemoryExtras() });
+                }
+                meta["iterations"] = iter;
+                runner.Snapshot("end", Platform.MemoryExtras());
+            }
+        }
+        catch (Exception ex) { error = ex.ToString(); status = "ERROR " + ex.Message; }
+        Fin.Core.Trace.Write("BENCH finishing");
+        meta["platformMemory"] = Platform.MemoryExtras();
+        Fin.Core.Trace.Write("BENCH serializing");
+        var result = new Dictionary<string, object?> { ["lib"] = Lib, ["n"] = N, ["ind"] = Ind, ["vis"] = Vis, ["mode"] = Mode, ["tag"] = Tag, ["meta"] = meta,
+            ["phases"] = runner.Phases, ["memory"] = runner.Memory, ["error"] = error };
+        string json;
+        try { json = JsonOut.Write(result); }
+        catch (Exception ex) { Fin.Core.Trace.Write("SERIALIZE FAILED " + ex); json = "{\"error\":\"serialize failed\"}"; }
+        Fin.Core.Trace.Write("BENCH writing " + json.Length);
+        var name = $"{Platform.Name}_{Lib}_{Mode}_n{N}_i{Ind}" + (string.IsNullOrEmpty(Tag) ? "" : "_" + Tag);
+        await Platform.WriteResultAsync(name, json);
+        status = error is null ? "BENCH_DONE" : "BENCH_ERROR"; StateHasChanged();
+        Platform.Done();
+    }
+}

@@ -1,0 +1,19 @@
+@inject IHubContext<Fin.Web.MarketHub> Hub
+@inject WorkspaceState State
+@* Interactive Server component. It cannot call the WASM island directly (different runtimes, no shared DI);
+   it sends a command through the market hub, which the island is subscribed to. *@
+<header class="fin-toolbar" style="display:flex;gap:6px;padding:6px;border-bottom:1px solid #ccc">
+    <strong>Server UI</strong>
+    @foreach (var s in new[] { "AAPL", "MSFT", "NVDA" })
+    {
+        <button id="sym-@s" @onclick="() => Select(s)">@s</button>
+    }
+    <span>server state: @State.Symbol</span>
+</header>
+@code {
+    async Task Select(string s)
+    {
+        State.SetSymbol(s);
+        await Hub.Clients.All.SendAsync("symbol", s);   // all islands (demo: per-user groups in production)
+    }
+}

@@ -1,0 +1,75 @@
+@implements IDisposable
+@inject WorkspaceState State
+@inject IChartPlatform Platform
+@* Shared trading workspace: identical markup and logic in MAUI Hybrid and Blazor WebAssembly. *@
+<div class="fin-ws @(State.Theme == ChartTheme.Dark ? "dark" : "")">
+    <header class="fin-toolbar">
+        <strong>AgentX workspace</strong>
+        <select value="@State.Symbol" @onchange="e => SetSymbol((string)e.Value!)">
+            @foreach (var s in symbols) { <option value="@s">@s</option> }
+        </select>
+        @foreach (var tf in new[] { 1, 5, 15, 60 })
+        {
+            <button class="@(State.TimeframeMinutes == tf ? "on" : "")" @onclick="() => SetTimeframe(tf)">@(tf < 60 ? tf + "m" : "1h")</button>
+        }
+        <span class="sep"></span>
+        @for (int k = 0; k < State.IndicatorCount; k++)
+        {
+            var kk = k;
+            <label><input type="checkbox" checked="@(!State.HiddenIndicators.Contains(kk))" @onchange="() => State.ToggleIndicator(kk)" /> @(kk == 0 ? "RSI" : "MA" + kk)</label>
+        }
+        <span class="sep"></span>
+        <button @onclick="ToggleTheme">@(State.Theme == ChartTheme.Dark ? "Light" : "Dark")</button>
+        <select value="@Library" @onchange="e => { Library = (string)e.Value!; Rebuild(); }">
+            <option value="scottplot">ScottPlot</option><option value="livecharts">LiveCharts2</option>
+        </select>
+        <button @onclick="() => { charts = charts == 1 ? 4 : 1; Rebuild(); }">@(charts == 1 ? "4 charts" : "1 chart")</button>
+        <button @onclick="OpenDialog">Dialog</button>
+        <span class="host">@Platform.Name · @Platform.Renderer</span>
+    </header>
+    <aside class="fin-watch">
+        <h4>Watchlist</h4>
+        @foreach (var s in symbols)
+        {
+            <div class="@(s == State.Symbol ? "sel" : "")" @onclick="() => SetSymbol(s)">@s <small>@((100 + (s.GetHashCode() & 15)).ToString("F2"))</small></div>
+        }
+    </aside>
+    <main class="fin-charts" style="grid-template-columns:@(charts == 1 ? "1fr" : "1fr 1fr")">
+        @foreach (var (id, model) in slots)
+        {
+            <ChartSlot @key="id" SlotId="@id" Library="@Library" Model="model" Visible="300" />
+        }
+    </main>
+    @if (dialogOpen)
+    {
+        <div class="fin-modal-backdrop" @onclick="CloseDialog">
+            <div class="fin-modal" @onclick:stopPropagation="true">
+                <h4>Order ticket (HTML dialog)</h4>
+                <p>@State.Symbol · @Platform.Name</p>
+                <button @onclick="CloseDialog">Close</button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Library { get; set; } = "scottplot";
+    static readonly string[] symbols = ["AAPL", "MSFT", "NVDA", "SPY", "QQQ", "TSLA"];
+    int charts = 1; bool dialogOpen; int gen;
+    List<(string id, ChartModel model)> slots = new();
+
+    protected override void OnInitialized() { State.Changed += OnState; Rebuild(); }
+    void Rebuild()
+    {
+        gen++;
+        slots = Enumerable.Range(0, charts).Select(i => ($"{Library}-{gen}-{i}", State.BuildModel())).ToList();
+        StateHasChanged();
+    }
+    void OnState(string what) { if (what is "symbol" or "timeframe") Rebuild(); else InvokeAsync(StateHasChanged); }
+    void SetSymbol(string s) => State.SetSymbol(s);
+    void SetTimeframe(int tf) => State.SetTimeframe(tf);
+    void ToggleTheme() => State.SetTheme(State.Theme == ChartTheme.Dark ? ChartTheme.Light : ChartTheme.Dark);
+    void OpenDialog() { dialogOpen = true; State.SetOccluded(true); }
+    void CloseDialog() { dialogOpen = false; State.SetOccluded(false); }
+    public void Dispose() => State.Changed -= OnState;
+}

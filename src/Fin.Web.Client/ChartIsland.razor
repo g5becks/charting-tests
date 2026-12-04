@@ -1,0 +1,87 @@
+@using Microsoft.AspNetCore.SignalR.Client
+@using System.Diagnostics
+@implements IAsyncDisposable
+@inject HttpClient Http
+@inject NavigationManager Nav
+@inject IChartPlatform Platform
+@inject WorkspaceState State
+@inject IJSRuntime JS
+@* Interactive WebAssembly island. All chart rendering and interaction is local; only history, ticks, state and
+   commands cross the network (HTTP + SignalR). *@
+<div style="position:relative;height:100%;min-height:400px">
+    <ChartSlot SlotId="island" Library="@Library" Visible="300" OnReady="t => ready.TrySetResult(t)" />
+</div>
+@code {
+    [Parameter] public string Library { get; set; } = "scottplot";
+    [Parameter] public int Candles { get; set; } = 10_000;
+    [Parameter] public bool Bench { get; set; }
+    readonly TaskCompletionSource<IBenchTarget> ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    HubConnection? hub; ChartModel? model; IBenchTarget? target; string symbol = "AAPL";
+    readonly List<double> tickLatency = new(); int ticks;
+    static readonly (string, int, string, int)[] Meta = [("RSI 14", 1, "#7e57c2", 14), ("SMA 10", 0, "#2962ff", 9), ("SMA 20", 0, "#ff6d00", 19), ("SMA 50", 0, "#00bfa5", 49)];
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        target = await ready.Task;
+        await LoadSymbol(symbol);
+        hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("/hubs/market")).WithAutomaticReconnect().Build();
+        hub.On<Tick>("tick", OnTick);
+        hub.On<string>("symbol", async s => { await LoadSymbol(s); await JS.InvokeVoidAsync("eval", $"window.__islandSymbol='{s}'"); });
+        hub.Reconnected += _ => { Fin.Core.Trace.Write("hub reconnected"); return hub.InvokeAsync("Subscribe", symbol); };
+        await hub.StartAsync();
+        await hub.InvokeAsync("Subscribe", symbol);
+        await JS.InvokeVoidAsync("eval", "window.__islandReady=true");
+        if (Bench) await RunBench();
+    }
+
+    async Task LoadSymbol(string s)
+    {
+        symbol = s;
+        var sw = Stopwatch.StartNew();
+        var bytes = await Http.GetByteArrayAsync($"/api/history?symbol={s}&n={Candles}");
+        var fetchMs = sw.Elapsed.TotalMilliseconds;
+        model = Wire.DecodeHistory(bytes, Meta);
+        await target!.LoadAsync(model, 300);
+        await Platform.Clock.NextFrameAsync();
+        Fin.Core.Trace.Write($"island loaded {s} bytes={bytes.Length} fetch={fetchMs:F0}ms total={sw.Elapsed.TotalMilliseconds:F0}ms");
+        lastLoad = new() { ["symbol"] = s, ["bytes"] = bytes.Length, ["fetchMs"] = fetchMs, ["totalMs"] = sw.Elapsed.TotalMilliseconds };
+    }
+    Dictionary<string, object?> lastLoad = new();
+
+    async Task OnTick(Tick t)
+    {
+        if (model is null || target is null || t.Symbol != symbol) return;
+        bool appended = model.ApplyTick(t);
+        await target.UpdateLastAsync(appended);
+        await Platform.Clock.NextFrameAsync();
+        ticks++;
+        tickLatency.Add(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - t.SentEpochMs); // server send -> painted (same host clock)
+    }
+
+    async Task RunBench()
+    {
+        var runner = new BenchRunner(Platform.Clock, Platform.CpuMs);
+        var initial = lastLoad;
+        await runner.Phase("pan", 20, 3, i => target!.PanStepAsync(i)); await target!.PanEndAsync();
+        await runner.Phase("zoom", 20, 3, i => target!.ZoomStepAsync(i));
+        await runner.Phase("crosshair", 20, 3, i => target!.CrosshairAsync(0.2 + 0.6 * (i % 10) / 10.0, 0.4));
+        var cmd = new List<double>();
+        for (int i = 0; i < 20; i++) { var sw = Stopwatch.StartNew(); await hub!.InvokeAsync<double>("Echo", 1.0); cmd.Add(sw.Elapsed.TotalMilliseconds); }
+        tickLatency.Clear(); ticks = 0;
+        await hub!.InvokeAsync("Stream", symbol, 10, 5.0);          // server pushes 10 ticks/s for 5 s
+        await Task.Delay(5800);
+        var sw2 = Stopwatch.StartNew(); await LoadSymbol("MSFT"); var switchMs = sw2.Elapsed.TotalMilliseconds;
+        var res = new Dictionary<string, object?>
+        {
+            ["lib"] = Library, ["mode"] = "island", ["n"] = Candles, ["renderer"] = Platform.Renderer, ["initialLoad"] = initial,
+            ["phases"] = runner.Phases, ["commandRoundTripMs"] = PhaseResult.Stats(cmd).ToDictionary(k => k.Key, k => (object?)k.Value),
+            ["tickLatencyMs"] = PhaseResult.Stats(tickLatency).ToDictionary(k => k.Key, k => (object?)k.Value), ["ticksReceived"] = ticks,
+            ["symbolSwitchMs"] = switchMs, ["memory"] = Platform.MemoryExtras(),
+        };
+        await Platform.WriteResultAsync("island_" + Library, JsonOut.Write(res));
+        Platform.Done();
+    }
+
+    public async ValueTask DisposeAsync() { if (hub is not null) await hub.DisposeAsync(); }
+}

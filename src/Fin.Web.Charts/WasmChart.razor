@@ -1,0 +1,78 @@
+@implements IDisposable
+@inject WorkspaceState State
+@inject IJSRuntime JS
+@* WebAssembly chart slot: the library's own Blazor control renders locally (SkiaSharp compiled to WASM). *@
+<div style="position:absolute;inset:0">
+@if (Library == "scottplot")
+{
+#if HAS_SCOTTPLOT
+    if (Gl) { <ScottPlot.Blazor.BlazorPlotGL @ref="spGl" Style="width:100%;height:100%" /> }
+    else { <ScottPlot.Blazor.BlazorPlot @ref="sp" Style="width:100%;height:100%" /> }
+#endif
+}
+else
+{
+#if HAS_LIVECHARTS
+    <div style="display:grid;grid-template-rows:1fr 170px;height:100%">
+        <LiveChartsCore.SkiaSharpView.Blazor.CartesianChart @ref="lcPrice" Series="lc.PriceSeries" XAxes="lc.PriceX" YAxes="lc.PriceY" Sections="lc.PriceSections"
+             TooltipPosition="LiveChartsCore.Measure.TooltipPosition.Hidden" />
+        <LiveChartsCore.SkiaSharpView.Blazor.CartesianChart @ref="lcRsi" Series="lc.RsiSeries" XAxes="lc.RsiX" YAxes="lc.RsiY" Sections="lc.RsiSections"
+             TooltipPosition="LiveChartsCore.Measure.TooltipPosition.Hidden" />
+    </div>
+#endif
+}
+</div>
+@code {
+    [Parameter] public string SlotId { get; set; } = "";
+    [Parameter] public string Library { get; set; } = "scottplot";
+    [Parameter] public ChartModel? Model { get; set; }
+    [Parameter] public int Visible { get; set; } = 300;
+    [Parameter] public Action<IBenchTarget>? OnReady { get; set; }
+    public static bool Gl { get; set; }
+    IBenchTarget? target; ChartModel? loaded; Action<WorkspaceState>? apply;
+#if HAS_SCOTTPLOT
+    ScottPlot.Blazor.BlazorPlot? sp; ScottPlot.Blazor.BlazorPlotGL? spGl; Fin.Sp.SpFinancialChart? spChart;
+#endif
+#if HAS_LIVECHARTS
+    readonly Fin.Lc.LcFinancialChart lc = new();
+    LiveChartsCore.SkiaSharpView.Blazor.CartesianChart? lcPrice, lcRsi;
+#endif
+
+    protected override void OnInitialized() => State.Changed += OnState;
+    void OnState(string what) { if (what is "theme" or "indicators") apply?.Invoke(State); }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (first)
+        {
+            var rect = await JS.InvokeAsync<double[]>("eval", "(() => { const r = document.activeElement && document.body.getBoundingClientRect(); return [window.innerWidth, window.innerHeight]; })()");
+#if HAS_SCOTTPLOT
+            if (Library == "scottplot")
+            {
+                global::ScottPlot.IPlotControl ctl = Gl ? spGl! : sp!;
+                spChart = new Fin.Sp.SpFinancialChart();
+                spChart.Attach(ctl);
+                target = new Fin.Sp.SpBenchTarget(spChart, Gl ? "ScottPlot.Blazor BlazorPlotGL (SKGLView, WebGL)" : "ScottPlot.Blazor BlazorPlot (SKCanvasView, WASM CPU raster -> canvas putImageData)",
+                    () => ((float)Size[0], (float)Size[1]));
+                var c = spChart; apply = s => c.Apply(s);
+            }
+#endif
+#if HAS_LIVECHARTS
+            if (Library == "livecharts")
+            {
+                lc.Attach(lcPrice!); lc.Attach(lcRsi!);
+                target = new Fin.Lc.LcBenchTarget(lc, lcPrice!, lcRsi!, LiveChartsCore.LiveCharts.RenderingSettings.UseGPU ? "LiveCharts Blazor (SKGLView, WebGL)" : "LiveCharts Blazor (SKCanvasView, WASM CPU raster)");
+                apply = s => lc.Apply(s);
+            }
+#endif
+            if (target is null) throw new NotSupportedException(Library + " not compiled into this build");
+            Size = await JS.InvokeAsync<double[]>("finSlotSize", SlotId);
+            apply?.Invoke(State);
+            OnReady?.Invoke(target);
+        }
+        if (target is not null && Model is not null && !ReferenceEquals(Model, loaded)) { loaded = Model; await target.LoadAsync(Model, Visible); }
+    }
+
+    double[] Size = [1200, 700];
+    public void Dispose() => State.Changed -= OnState;
+}

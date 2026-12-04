@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <ChartLib Condition="'$(ChartLib)' == ''">all</ChartLib>
+    <DefineConstants Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'scottplot'">$(DefineConstants);HAS_SCOTTPLOT</DefineConstants>
+    <DefineConstants Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'livecharts'">$(DefineConstants);HAS_LIVECHARTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup><SupportedPlatform Include="browser" /></ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0" />
+    <ProjectReference Include="..\Fin.UI\Fin.UI.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'scottplot'">
+    <PackageReference Include="ScottPlot.Blazor" Version="5.1.59" />
+    <ProjectReference Include="..\Fin.ScottPlot\Fin.ScottPlot.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChartLib)' == 'all' Or '$(ChartLib)' == 'livecharts'">
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.Blazor" Version="2.2.0" />
+    <ProjectReference Include="..\Fin.LiveCharts\Fin.LiveCharts.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ChartLib)' != 'none'">
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.Views.Blazor" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.159.0" />
+    <PackageReference Include="HarfBuzzSharp" Version="15.0.0.100" />
+  </ItemGroup>
+</Project>
+

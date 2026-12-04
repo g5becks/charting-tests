@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/v1-first-study/">
+    <Project Path="src/ChartEval.Charts/ChartEval.Charts.csproj" />
+    <Project Path="src/ChartEval.Server/ChartEval.Server.csproj" />
+    <Project Path="src/ChartEval.Hybrid/ChartEval.Hybrid.csproj" />
+    <Project Path="src/ChartEval.Micro/ChartEval.Micro.csproj" />
+  </Folder>
+  <Folder Name="/shared/">
+    <Project Path="src/ChartEval.Engine/ChartEval.Engine.csproj" />
+    <Project Path="src/Fin.Core/Fin.Core.csproj" />
+    <Project Path="src/Fin.UI/Fin.UI.csproj" />
+    <Project Path="src/Fin.ScottPlot/Fin.ScottPlot.csproj" />
+    <Project Path="src/Fin.LiveCharts/Fin.LiveCharts.csproj" />
+  </Folder>
+  <Folder Name="/hosts/">
+    <Project Path="src/Fin.Maui/Fin.Maui.csproj" />
+    <Project Path="src/Fin.Web.Charts/Fin.Web.Charts.csproj" />
+    <Project Path="src/Fin.Wasm/Fin.Wasm.csproj" />
+    <Project Path="src/Fin.Web/Fin.Web.csproj" />
+    <Project Path="src/Fin.Web.Client/Fin.Web.Client.csproj" />
+    <Project Path="src/Fin.Check/Fin.Check.csproj" />
+  </Folder>
+</Solution>

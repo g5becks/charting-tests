@@ -1,0 +1,218 @@
+{
+ "test": "islands",
+ "lib": "scottplot",
+ "oneWayMs": 50,
+ "rttMs": 100,
+ "timeToIslandReadyMs": 3188,
+ "island": {
+  "lib": "scottplot",
+  "mode": "island",
+  "n": 10000,
+  "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+  "initialLoad": {
+   "symbol": "AAPL",
+   "bytes": 800008,
+   "fetchMs": 138.4,
+   "totalMs": 429.4
+  },
+  "phases": [
+   {
+    "name": "pan",
+    "ms": [
+     30.6,
+     30.8,
+     33.1,
+     34.4,
+     31,
+     33.7,
+     31.9,
+     32,
+     34,
+     33.1,
+     33.3,
+     31.4,
+     33.6,
+     32.3,
+     34.1,
+     36.2,
+     31.5,
+     32.3,
+     33.4,
+     33.3
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.1,
+     "p95": 36.2,
+     "p99": 36.2,
+     "max": 36.2,
+     "mean": 32.800000000000004
+    },
+    "rendered": {
+     "count": 20,
+     "median": 33,
+     "p95": 36,
+     "p99": 36,
+     "max": 36,
+     "mean": 32.574999999999996
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 28221024,
+    "gen0": 6,
+    "gen2": 0,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 656,
+    "startEpochMs": 1796370793724,
+    "extra": null
+   },
+   {
+    "name": "zoom",
+    "ms": [
+     33.5,
+     34.4,
+     32.9,
+     31.7,
+     34.4,
+     32.6,
+     33.2,
+     37.2,
+     30.2,
+     32.7,
+     33.3,
+     35.8,
+     31.4,
+     35.2,
+     32,
+     31.7,
+     34.4,
+     32.7,
+     34.1,
+     33.9
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.3,
+     "p95": 37.2,
+     "p99": 37.2,
+     "max": 37.2,
+     "mean": 33.364999999999995
+    },
+    "rendered": {
+     "count": 20,
+     "median": 33.1,
+     "p95": 36.9,
+     "p99": 36.9,
+     "max": 36.9,
+     "mean": 33.11
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 25484792,
+    "gen0": 5,
+    "gen2": 1,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 667,
+    "startEpochMs": 1796370794480,
+    "extra": null
+   },
+   {
+    "name": "crosshair",
+    "ms": [
+     33.3,
+     31.8,
+     34.9,
+     33.3,
+     32.5,
+     34.1,
+     31.6,
+     35,
+     32.3,
+     33.4,
+     34.3,
+     33.4,
+     33.3,
+     31.3,
+     35.4,
+     33.3,
+     33.3,
+     33.3,
+     33.5,
+     32.3
+    ],
+    "summary": {
+     "count": 20,
+     "median": 33.3,
+     "p95": 35.4,
+     "p99": 35.4,
+     "max": 35.4,
+     "mean": 33.279999999999994
+    },
+    "rendered": {
+     "count": 20,
+     "median": 30.5,
+     "p95": 32.3,
+     "p99": 32.3,
+     "max": 32.3,
+     "mean": 30.609999999999996
+    },
+    "cost": {
+     "count": 0
+    },
+    "allocBytes": 14027520,
+    "gen0": 3,
+    "gen2": 0,
+    "gcPauseMs": 0,
+    "cpuMs": 0,
+    "wallMs": 666,
+    "startEpochMs": 1796370795241,
+    "extra": null
+   }
+  ],
+  "commandRoundTripMs": {
+   "count": 20,
+   "median": 106.4,
+   "p95": 116.7,
+   "p99": 116.7,
+   "max": 116.7,
+   "mean": 106.89500000000001
+  },
+  "tickLatencyMs": {
+   "count": 50,
+   "median": 88,
+   "p95": 92,
+   "p99": 101,
+   "max": 101,
+   "mean": 85.74
+  },
+  "ticksReceived": 50,
+  "symbolSwitchMs": 192.6,
+  "memory": {
+   "jsHeapUsed": 9325808,
+   "jsHeapTotal": 13492784,
+   "wasmMemoryBytes": 83689472
+  }
+ },
+ "serverUiToIslandMs": 288,
+ "symbolSwitchWsBytes": {
+  "in": 412,
+  "out": 393
+ },
+ "wsTotals": {
+  "inBytes": 19191,
+  "outBytes": 5712
+ },
+ "log": [
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "info: [2026-12-04T07:53:10.785Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:49887/_blazor'.",
+  "info: [2026-12-04T07:53:12.513Z] Information: WebSocket connected to ws://127.0.0.1:49887/_blazor?id=RRMfwIznkVri_4YsT_rsSQ.",
+  "log: 02:53:12.613 ChartSlot init island -> WasmChart",
+  "log: 02:53:13.073 island loaded AAPL bytes=800008 fetch=138ms total=427ms",
+  "log: 02:53:24.167 island loaded MSFT bytes=800008 fetch=134ms total=192ms",
+  "log: 02:53:24.465 island loaded NVDA bytes=800008 fetch=117ms total=147ms"
+ ]
+}

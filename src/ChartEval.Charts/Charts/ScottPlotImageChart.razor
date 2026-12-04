@@ -1,0 +1,59 @@
+@implements IBenchChart
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* ScottPlot has no Blazor Server/Hybrid control (ScottPlot.Blazor = SkiaSharp WASM). This adapter rasterises in .NET
+   and ships encoded images to an <img>. Every interaction is a round trip. *@
+<div style="width:1200px;height:700px;position:relative">
+    <img @ref="img" style="width:1200px;height:700px;display:block" alt="" />
+</div>
+
+@code {
+    ElementReference img;
+    IJSObjectReference? bench;
+    ScottPlotRenderer? r;
+    ChartModel model = default!;
+    DotNetObjectReference<ScottPlotImageChart>? self;
+    public string Library => "scottplot";
+    public long PayloadBytes { get; private set; }
+
+    public async Task LoadAsync(ChartModel m, int vis)
+    {
+        model = m;
+        bench ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/ChartEval.Charts/bench.js");
+        var info = await bench.InvokeAsync<JsInfo>("info");
+        r = new ScottPlotRenderer(m) { Dpr = (float)info.Dpr };
+        int n = m.Bars.Count;
+        r.SetView(n - vis, n - 1);
+        await Push();
+    }
+
+    byte[] RenderBytes() { var b = r!.Render(); PayloadBytes += b.Length; return b; }
+    async Task Push() => await bench!.InvokeVoidAsync("setImagePainted", img, RenderBytes(), r!.Mime);
+
+    public async Task LastBarChangedAsync(bool appended)
+    {
+        int n = model.Bars.Count;
+        if (appended && r!.To >= n - 3) r.SetView(r.From + 1, r.To + 1);
+        if (r!.To < n - 2) return; // last bar not visible
+        await Push();
+    }
+
+    public Task IndicatorReplacedAsync(int k) => Push();
+    public Task DrawingsChangedAsync(IReadOnlyList<DrawingChange> changes) { r!.ApplyDrawings(changes); return Push(); }
+
+    public async ValueTask<IJSObjectReference> GetInteractionHandleAsync()
+    {
+        self ??= DotNetObjectReference.Create(this);
+        return await bench!.InvokeAsync<IJSObjectReference>("imageHandle", self, img);
+    }
+
+    [JSInvokable] public byte[] SetView(double from, double to) { r!.SetView(from, to); return RenderBytes(); }
+    [JSInvokable] public byte[] Crosshair(double fx, double fy) { r!.SetCrosshair(fx, fy); return RenderBytes(); }
+
+    public async ValueTask DisposeAsync()
+    {
+        self?.Dispose();
+        try { if (bench is not null) await bench.DisposeAsync(); } catch (JSDisconnectedException) { }
+    }
+}

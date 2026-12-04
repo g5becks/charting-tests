@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:components="clr-namespace:Fin.Maui.Components"
+             x:Class="Fin.Maui.MainPage">
+    <!-- Razor UI fills the window; native chart views live in an overlay layer positioned over Razor placeholders.
+         The overlay itself is input-transparent; its children (charts) are not. -->
+    <Grid>
+        <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
+            <BlazorWebView.RootComponents>
+                <RootComponent Selector="#app" ComponentType="{x:Type components:Routes}" />
+            </BlazorWebView.RootComponents>
+        </BlazorWebView>
+        <AbsoluteLayout x:Name="overlay" InputTransparent="True" CascadeInputTransparent="False" />
+    </Grid>
+</ContentPage>

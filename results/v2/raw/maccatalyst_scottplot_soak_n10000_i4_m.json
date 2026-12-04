@@ -1,0 +1,668 @@
+{
+  "lib": "scottplot",
+  "n": 10000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "soak",
+  "tag": "m",
+  "meta": {
+    "platform": "maccatalyst",
+    "renderer": "native",
+    "sinceStartAtPageMs": 466.407,
+    "dotnet": "11.0.0",
+    "os": "Mac Catalyst 27.2.0",
+    "arch": "Arm64",
+    "iterations": 340,
+    "platformMemory": {
+      "frameClockTimeouts": 0,
+      "residentBytes": 896352256,
+      "physFootprintBytes": 154126208
+    }
+  },
+  "phases": [],
+  "memory": [
+    {
+      "label": "start",
+      "atMs": 1796364907221,
+      "managedHeap": 1953440,
+      "gcHeapSize": 4832072,
+      "committed": 5423104,
+      "gen0Count": 1,
+      "gen2Count": 1,
+      "pauseMs": 1.21,
+      "extra": {
+        "frameClockTimeouts": 0,
+        "residentBytes": 147832832,
+        "physFootprintBytes": 53806328
+      }
+    },
+    {
+      "label": "iter-10",
+      "atMs": 1796364910796,
+      "managedHeap": 4462168,
+      "gcHeapSize": 5519920,
+      "committed": 16334848,
+      "gen0Count": 45,
+      "gen2Count": 9,
+      "pauseMs": 21.429,
+      "extra": {
+        "iter": 10,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 896466944,
+          "physFootprintBytes": 155043712
+        }
+      }
+    },
+    {
+      "label": "iter-20",
+      "atMs": 1796364914346,
+      "managedHeap": 4467200,
+      "gcHeapSize": 7269528,
+      "committed": 18907136,
+      "gen0Count": 89,
+      "gen2Count": 17,
+      "pauseMs": 40.522,
+      "extra": {
+        "iter": 20,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 896909312,
+          "physFootprintBytes": 155174784
+        }
+      }
+    },
+    {
+      "label": "iter-30",
+      "atMs": 1796364917878,
+      "managedHeap": 4477480,
+      "gcHeapSize": 7274680,
+      "committed": 19693568,
+      "gen0Count": 133,
+      "gen2Count": 25,
+      "pauseMs": 58.928,
+      "extra": {
+        "iter": 30,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897613824,
+          "physFootprintBytes": 155764608
+        }
+      }
+    },
+    {
+      "label": "iter-40",
+      "atMs": 1796364921411,
+      "managedHeap": 4474168,
+      "gcHeapSize": 7274032,
+      "committed": 18907136,
+      "gen0Count": 177,
+      "gen2Count": 33,
+      "pauseMs": 77.35,
+      "extra": {
+        "iter": 40,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897318912,
+          "physFootprintBytes": 155387776
+        }
+      }
+    },
+    {
+      "label": "iter-50",
+      "atMs": 1796364924946,
+      "managedHeap": 4475712,
+      "gcHeapSize": 7273792,
+      "committed": 19021824,
+      "gen0Count": 221,
+      "gen2Count": 41,
+      "pauseMs": 95.719,
+      "extra": {
+        "iter": 50,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898433024,
+          "physFootprintBytes": 156452736
+        }
+      }
+    },
+    {
+      "label": "iter-60",
+      "atMs": 1796364928477,
+      "managedHeap": 4474168,
+      "gcHeapSize": 7277520,
+      "committed": 18546688,
+      "gen0Count": 266,
+      "gen2Count": 49,
+      "pauseMs": 114.294,
+      "extra": {
+        "iter": 60,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897597440,
+          "physFootprintBytes": 155584384
+        }
+      }
+    },
+    {
+      "label": "iter-70",
+      "atMs": 1796364931980,
+      "managedHeap": 4482264,
+      "gcHeapSize": 4511000,
+      "committed": 15745024,
+      "gen0Count": 309,
+      "gen2Count": 57,
+      "pauseMs": 132.735,
+      "extra": {
+        "iter": 70,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 896204800,
+          "physFootprintBytes": 154158928
+        }
+      }
+    },
+    {
+      "label": "iter-80",
+      "atMs": 1796364935496,
+      "managedHeap": 4506152,
+      "gcHeapSize": 5541920,
+      "committed": 17285120,
+      "gen0Count": 353,
+      "gen2Count": 65,
+      "pauseMs": 150.57,
+      "extra": {
+        "iter": 80,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897581056,
+          "physFootprintBytes": 155535232
+        }
+      }
+    },
+    {
+      "label": "iter-90",
+      "atMs": 1796364939030,
+      "managedHeap": 4386088,
+      "gcHeapSize": 5403336,
+      "committed": 16760832,
+      "gen0Count": 397,
+      "gen2Count": 73,
+      "pauseMs": 170.085,
+      "extra": {
+        "iter": 90,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897204224,
+          "physFootprintBytes": 155158400
+        }
+      }
+    },
+    {
+      "label": "iter-100",
+      "atMs": 1796364942577,
+      "managedHeap": 4373680,
+      "gcHeapSize": 5397120,
+      "committed": 16793600,
+      "gen0Count": 440,
+      "gen2Count": 81,
+      "pauseMs": 189.913,
+      "extra": {
+        "iter": 100,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897679360,
+          "physFootprintBytes": 155633536
+        }
+      }
+    },
+    {
+      "label": "iter-110",
+      "atMs": 1796364946079,
+      "managedHeap": 4388184,
+      "gcHeapSize": 4530832,
+      "committed": 17137664,
+      "gen0Count": 483,
+      "gen2Count": 89,
+      "pauseMs": 209.188,
+      "extra": {
+        "iter": 110,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 900038656,
+          "physFootprintBytes": 157992832
+        }
+      }
+    },
+    {
+      "label": "iter-120",
+      "atMs": 1796364949596,
+      "managedHeap": 4387216,
+      "gcHeapSize": 4530336,
+      "committed": 15908864,
+      "gen0Count": 526,
+      "gen2Count": 97,
+      "pauseMs": 228.849,
+      "extra": {
+        "iter": 120,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897564672,
+          "physFootprintBytes": 155518848
+        }
+      }
+    },
+    {
+      "label": "iter-130",
+      "atMs": 1796364953162,
+      "managedHeap": 4402976,
+      "gcHeapSize": 5416256,
+      "committed": 16252928,
+      "gen0Count": 571,
+      "gen2Count": 105,
+      "pauseMs": 247.842,
+      "extra": {
+        "iter": 130,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897613824,
+          "physFootprintBytes": 155568000
+        }
+      }
+    },
+    {
+      "label": "iter-140",
+      "atMs": 1796364956678,
+      "managedHeap": 4402720,
+      "gcHeapSize": 5411664,
+      "committed": 17596416,
+      "gen0Count": 614,
+      "gen2Count": 113,
+      "pauseMs": 267.197,
+      "extra": {
+        "iter": 140,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898252800,
+          "physFootprintBytes": 156206976
+        }
+      }
+    },
+    {
+      "label": "iter-150",
+      "atMs": 1796364960212,
+      "managedHeap": 4395152,
+      "gcHeapSize": 4533904,
+      "committed": 14712832,
+      "gen0Count": 657,
+      "gen2Count": 121,
+      "pauseMs": 286.38,
+      "extra": {
+        "iter": 150,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 896958464,
+          "physFootprintBytes": 154912640
+        }
+      }
+    },
+    {
+      "label": "iter-160",
+      "atMs": 1796364963746,
+      "managedHeap": 4406272,
+      "gcHeapSize": 4539864,
+      "committed": 16695296,
+      "gen0Count": 701,
+      "gen2Count": 129,
+      "pauseMs": 305.885,
+      "extra": {
+        "iter": 160,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 900481024,
+          "physFootprintBytes": 158402432
+        }
+      }
+    },
+    {
+      "label": "iter-170",
+      "atMs": 1796364967263,
+      "managedHeap": 4394984,
+      "gcHeapSize": 4534232,
+      "committed": 16220160,
+      "gen0Count": 744,
+      "gen2Count": 137,
+      "pauseMs": 326.122,
+      "extra": {
+        "iter": 170,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897122304,
+          "physFootprintBytes": 154994512
+        }
+      }
+    },
+    {
+      "label": "iter-180",
+      "atMs": 1796364970780,
+      "managedHeap": 4406240,
+      "gcHeapSize": 4539448,
+      "committed": 15089664,
+      "gen0Count": 787,
+      "gen2Count": 145,
+      "pauseMs": 345.85,
+      "extra": {
+        "iter": 180,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 876953600,
+          "physFootprintBytes": 134858624
+        }
+      }
+    },
+    {
+      "label": "iter-190",
+      "atMs": 1796364974313,
+      "managedHeap": 4420288,
+      "gcHeapSize": 4546872,
+      "committed": 15450112,
+      "gen0Count": 831,
+      "gen2Count": 153,
+      "pauseMs": 365.034,
+      "extra": {
+        "iter": 190,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898859008,
+          "physFootprintBytes": 156747648
+        }
+      }
+    },
+    {
+      "label": "iter-200",
+      "atMs": 1796364977845,
+      "managedHeap": 4405992,
+      "gcHeapSize": 5413312,
+      "committed": 17383424,
+      "gen0Count": 874,
+      "gen2Count": 161,
+      "pauseMs": 384.314,
+      "extra": {
+        "iter": 200,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 896335872,
+          "physFootprintBytes": 154224512
+        }
+      }
+    },
+    {
+      "label": "iter-210",
+      "atMs": 1796364981363,
+      "managedHeap": 4429032,
+      "gcHeapSize": 5424808,
+      "committed": 16596992,
+      "gen0Count": 917,
+      "gen2Count": 169,
+      "pauseMs": 404.037,
+      "extra": {
+        "iter": 210,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897384448,
+          "physFootprintBytes": 155273088
+        }
+      }
+    },
+    {
+      "label": "iter-220",
+      "atMs": 1796364984913,
+      "managedHeap": 4417264,
+      "gcHeapSize": 4545384,
+      "committed": 16416768,
+      "gen0Count": 961,
+      "gen2Count": 177,
+      "pauseMs": 423.118,
+      "extra": {
+        "iter": 220,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898957312,
+          "physFootprintBytes": 156845952
+        }
+      }
+    },
+    {
+      "label": "iter-230",
+      "atMs": 1796364988445,
+      "managedHeap": 4431400,
+      "gcHeapSize": 4552440,
+      "committed": 16728064,
+      "gen0Count": 1004,
+      "gen2Count": 185,
+      "pauseMs": 442.802,
+      "extra": {
+        "iter": 230,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 899006464,
+          "physFootprintBytes": 156895104
+        }
+      }
+    },
+    {
+      "label": "iter-240",
+      "atMs": 1796364991978,
+      "managedHeap": 4421808,
+      "gcHeapSize": 5420672,
+      "committed": 16941056,
+      "gen0Count": 1048,
+      "gen2Count": 193,
+      "pauseMs": 461.681,
+      "extra": {
+        "iter": 240,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898695168,
+          "physFootprintBytes": 156583808
+        }
+      }
+    },
+    {
+      "label": "iter-250",
+      "atMs": 1796364995511,
+      "managedHeap": 4426288,
+      "gcHeapSize": 4549872,
+      "committed": 16465920,
+      "gen0Count": 1092,
+      "gen2Count": 201,
+      "pauseMs": 481.233,
+      "extra": {
+        "iter": 250,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 899203072,
+          "physFootprintBytes": 157091712
+        }
+      }
+    },
+    {
+      "label": "iter-260",
+      "atMs": 1796364999063,
+      "managedHeap": 4439568,
+      "gcHeapSize": 5430280,
+      "committed": 15826944,
+      "gen0Count": 1135,
+      "gen2Count": 209,
+      "pauseMs": 501.672,
+      "extra": {
+        "iter": 260,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 899170304,
+          "physFootprintBytes": 156993408
+        }
+      }
+    },
+    {
+      "label": "iter-270",
+      "atMs": 1796365002612,
+      "managedHeap": 4436608,
+      "gcHeapSize": 5428584,
+      "committed": 17678336,
+      "gen0Count": 1178,
+      "gen2Count": 217,
+      "pauseMs": 521.47,
+      "extra": {
+        "iter": 270,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898564096,
+          "physFootprintBytes": 156387200
+        }
+      }
+    },
+    {
+      "label": "iter-280",
+      "atMs": 1796365006146,
+      "managedHeap": 4429640,
+      "gcHeapSize": 4551584,
+      "committed": 16056320,
+      "gen0Count": 1221,
+      "gen2Count": 225,
+      "pauseMs": 541.119,
+      "extra": {
+        "iter": 280,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 899727360,
+          "physFootprintBytes": 157534080
+        }
+      }
+    },
+    {
+      "label": "iter-290",
+      "atMs": 1796365009696,
+      "managedHeap": 4448784,
+      "gcHeapSize": 5434696,
+      "committed": 16629760,
+      "gen0Count": 1264,
+      "gen2Count": 233,
+      "pauseMs": 561.329,
+      "extra": {
+        "iter": 290,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 897548288,
+          "physFootprintBytes": 155338624
+        }
+      }
+    },
+    {
+      "label": "iter-300",
+      "atMs": 1796365013246,
+      "managedHeap": 4445704,
+      "gcHeapSize": 5433128,
+      "committed": 17104896,
+      "gen0Count": 1307,
+      "gen2Count": 241,
+      "pauseMs": 581.28,
+      "extra": {
+        "iter": 300,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898301952,
+          "physFootprintBytes": 156092288
+        }
+      }
+    },
+    {
+      "label": "iter-310",
+      "atMs": 1796365016762,
+      "managedHeap": 4449840,
+      "gcHeapSize": 5435200,
+      "committed": 17678336,
+      "gen0Count": 1351,
+      "gen2Count": 249,
+      "pauseMs": 601.002,
+      "extra": {
+        "iter": 310,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898727936,
+          "physFootprintBytes": 156518272
+        }
+      }
+    },
+    {
+      "label": "iter-320",
+      "atMs": 1796365020296,
+      "managedHeap": 4453064,
+      "gcHeapSize": 4563272,
+      "committed": 16793600,
+      "gen0Count": 1394,
+      "gen2Count": 257,
+      "pauseMs": 620.91,
+      "extra": {
+        "iter": 320,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 899235840,
+          "physFootprintBytes": 157009792
+        }
+      }
+    },
+    {
+      "label": "iter-330",
+      "atMs": 1796365023829,
+      "managedHeap": 4447768,
+      "gcHeapSize": 4560624,
+      "committed": 16449536,
+      "gen0Count": 1437,
+      "gen2Count": 265,
+      "pauseMs": 640.192,
+      "extra": {
+        "iter": 330,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 898629632,
+          "physFootprintBytes": 156403584
+        }
+      }
+    },
+    {
+      "label": "iter-340",
+      "atMs": 1796365027379,
+      "managedHeap": 4455440,
+      "gcHeapSize": 4564480,
+      "committed": 16482304,
+      "gen0Count": 1482,
+      "gen2Count": 273,
+      "pauseMs": 660.42,
+      "extra": {
+        "iter": 340,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 899366912,
+          "physFootprintBytes": 157140864
+        }
+      }
+    },
+    {
+      "label": "end",
+      "atMs": 1796365027380,
+      "managedHeap": 4445352,
+      "gcHeapSize": 4559768,
+      "committed": 16482304,
+      "gen0Count": 1483,
+      "gen2Count": 274,
+      "pauseMs": 661.194,
+      "extra": {
+        "frameClockTimeouts": 0,
+        "residentBytes": 896352256,
+        "physFootprintBytes": 154126208
+      }
+    }
+  ],
+  "error": null
+}

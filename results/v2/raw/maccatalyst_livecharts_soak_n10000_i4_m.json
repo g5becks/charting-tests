@@ -1,0 +1,146 @@
+{
+  "lib": "livecharts",
+  "n": 10000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "soak",
+  "tag": "m",
+  "meta": {
+    "platform": "maccatalyst",
+    "renderer": "native",
+    "sinceStartAtPageMs": 471.869,
+    "dotnet": "11.0.0",
+    "os": "Mac Catalyst 27.2.0",
+    "arch": "Arm64",
+    "iterations": 50,
+    "platformMemory": {
+      "frameClockTimeouts": 0,
+      "residentBytes": 6261342208,
+      "physFootprintBytes": 6590422072
+    }
+  },
+  "phases": [],
+  "memory": [
+    {
+      "label": "start",
+      "atMs": 1796365029210,
+      "managedHeap": 1953616,
+      "gcHeapSize": 2144560,
+      "committed": 3112960,
+      "gen0Count": 1,
+      "gen2Count": 1,
+      "pauseMs": 1.282,
+      "extra": {
+        "frameClockTimeouts": 0,
+        "residentBytes": 147800064,
+        "physFootprintBytes": 53445880
+      }
+    },
+    {
+      "label": "iter-10",
+      "atMs": 1796365052308,
+      "managedHeap": 1222801136,
+      "gcHeapSize": 1269290296,
+      "committed": 1455538176,
+      "gen0Count": 755,
+      "gen2Count": 17,
+      "pauseMs": 4615.278,
+      "extra": {
+        "iter": 10,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 2820702208,
+          "physFootprintBytes": 2123517192
+        }
+      }
+    },
+    {
+      "label": "iter-20",
+      "atMs": 1796365075857,
+      "managedHeap": 2441939224,
+      "gcHeapSize": 2521964168,
+      "committed": 2617311232,
+      "gen0Count": 1507,
+      "gen2Count": 20,
+      "pauseMs": 9761.647,
+      "extra": {
+        "iter": 20,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 4871487488,
+          "physFootprintBytes": 4027421400
+        }
+      }
+    },
+    {
+      "label": "iter-30",
+      "atMs": 1796365100220,
+      "managedHeap": 3658902024,
+      "gcHeapSize": 3776051016,
+      "committed": 3788242944,
+      "gen0Count": 2265,
+      "gen2Count": 22,
+      "pauseMs": 15552.466,
+      "extra": {
+        "iter": 30,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 6645612544,
+          "physFootprintBytes": 5644916736
+        }
+      }
+    },
+    {
+      "label": "iter-40",
+      "atMs": 1796365127497,
+      "managedHeap": 4877730744,
+      "gcHeapSize": 5048816392,
+      "committed": 5257150464,
+      "gen0Count": 3019,
+      "gen2Count": 25,
+      "pauseMs": 23464.551,
+      "extra": {
+        "iter": 40,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 6492995584,
+          "physFootprintBytes": 5942761976
+        }
+      }
+    },
+    {
+      "label": "iter-50",
+      "atMs": 1796365157058,
+      "managedHeap": 6097192680,
+      "gcHeapSize": 6313909800,
+      "committed": 6331842560,
+      "gen0Count": 3769,
+      "gen2Count": 27,
+      "pauseMs": 31943.004,
+      "extra": {
+        "iter": 50,
+        "platform": {
+          "frameClockTimeouts": 0,
+          "residentBytes": 6517604352,
+          "physFootprintBytes": 9748210904
+        }
+      }
+    },
+    {
+      "label": "end",
+      "atMs": 1796365158698,
+      "managedHeap": 6096429864,
+      "gcHeapSize": 6313272312,
+      "committed": 6331531264,
+      "gen0Count": 3770,
+      "gen2Count": 28,
+      "pauseMs": 33581.948,
+      "extra": {
+        "frameClockTimeouts": 0,
+        "residentBytes": 6181978112,
+        "physFootprintBytes": 6590929976
+      }
+    }
+  ],
+  "error": null
+}

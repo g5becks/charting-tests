@@ -1,0 +1,24 @@
+{
+  "lib": "scottplot",
+  "n": 10000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "standard",
+  "tag": "interpdiag",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 267.89999997615814,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "platformMemory": {
+      "jsHeapUsed": 4938131,
+      "jsHeapTotal": 5413047,
+      "wasmMemoryBytes": 40304640
+    }
+  },
+  "phases": [],
+  "memory": [],
+  "error": "System.TimeoutException: Arg_TimeoutException\n   at Fin.UI.Pages.BenchPage.AddSlot()\n   at Fin.UI.Pages.BenchPage.OnAfterRenderAsync(Boolean first)"
+}

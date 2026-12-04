@@ -1,0 +1,68 @@
+{
+  "lib": "livecharts",
+  "n": 1000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "standard",
+  "tag": "aotgpu",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 580.1999999284744,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "modelBuildMs": 6.2,
+    "firstChartMs": 5213.8,
+    "firstChartSinceStartMs": 5882.099999904633,
+    "platformMemory": {
+      "jsHeapUsed": 12466568,
+      "jsHeapTotal": 13041540,
+      "wasmMemoryBytes": 1784348672
+    }
+  },
+  "phases": [
+    {
+      "name": "load-first",
+      "ms": [
+        458.5
+      ],
+      "summary": {
+        "count": 1,
+        "median": 458.5,
+        "p95": 458.5,
+        "p99": 458.5,
+        "max": 458.5,
+        "mean": 458.5
+      },
+      "rendered": {
+        "count": 0
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 8566688,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 459,
+      "startEpochMs": 1796365770663,
+      "extra": null
+    }
+  ],
+  "memory": [
+    {
+      "label": "model-only",
+      "atMs": 1796365770656,
+      "managedHeap": 50087936,
+      "gcHeapSize": 48918200,
+      "committed": 48749368,
+      "gen0Count": 59,
+      "gen2Count": 6,
+      "pauseMs": 0,
+      "extra": null
+    }
+  ],
+  "error": "System.TimeoutException: Arg_TimeoutException\n   at Fin.Lc.LcBenchTarget.Render(Action change, Boolean both)\n   at Fin.Core.BenchRunner.\u003C\u003Ec__DisplayClass20_0.\u003C\u003CRunStandard\u003Eb__0\u003Ed.MoveNext()\n--- End of stack trace from previous location ---\n   at Fin.Core.BenchRunner.Phase(String, Int32, Int32, Func\u00602)\n   at Fin.Core.BenchRunner.RunStandard(IBenchTarget, Func\u00601, Int32, Func\u00601 , Boolean )\n   at Fin.UI.Pages.BenchPage.OnAfterRenderAsync(Boolean first)"
+}

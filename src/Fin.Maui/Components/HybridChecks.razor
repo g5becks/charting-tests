@@ -1,0 +1,62 @@
+@page "/hybrid-checks"
+@using System.Diagnostics
+@inject NativeChartHost Host
+@inject WorkspaceState State
+@inject IChartPlatform Platform
+@inject NavigationManager Nav
+@* Programmatic checks of native-chart/Razor coexistence in a real MAUI Blazor Hybrid window. *@
+<div style="display:grid;grid-template-columns:@cols;grid-template-rows:40px 1fr;height:100vh;gap:4px">
+    <div id="toolbar" style="grid-column:1/-1;background:#eee">toolbar (HTML)</div>
+    @foreach (var s in slots) { <ChartSlot @key="s" SlotId="@s" Library="@lib" Visible="300" OnReady="t => ready[s].TrySetResult(t)" /> }
+</div>
+@if (dialog) { <div style="position:fixed;inset:20% 30%;background:#fff;border:2px solid #333;z-index:9">HTML dialog</div> }
+@code {
+    string lib = "scottplot"; string cols = "1fr 1fr"; bool dialog;
+    List<string> slots = new(); readonly Dictionary<string, TaskCompletionSource<IBenchTarget>> ready = new();
+    [SupplyParameterFromQuery(Name = "lib")] public string? Lib { get; set; }
+
+    async Task<IBenchTarget> Add(string id) { ready[id] = new(TaskCreationOptions.RunContinuationsAsynchronously); slots.Add(id); StateHasChanged(); return await ready[id].Task.WaitAsync(TimeSpan.FromSeconds(30)); }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        lib = Lib ?? "scottplot";
+        var r = new Dictionary<string, object?> { ["lib"] = lib };
+        try
+        {
+            var sw = Stopwatch.StartNew();
+            var a = await Add("c1"); var b = await Add("c2");
+            r["create2ChartsMs"] = sw.Elapsed.TotalMilliseconds;
+            await a.LoadAsync(State.BuildModel(), 300); await b.LoadAsync(State.BuildModel(), 300);
+            await Task.Delay(300);
+            r["afterCreate"] = Host.Describe();
+            // 1. Razor layout change (CSS grid) -> native views must follow
+            cols = "2fr 1fr"; StateHasChanged(); sw.Restart();
+            await Task.Delay(500);
+            r["afterCssResize"] = Host.Describe();
+            // 2. Hit testing: centre of a chart region -> native chart view; toolbar -> WKWebView
+            r["hitTest"] = Host.HitTest();
+            // 3. Theme from shared state -> native charts
+            sw.Restart(); State.SetTheme(ChartTheme.Dark); await Platform.Clock.NextFrameAsync(); await Platform.Clock.NextFrameAsync();
+            r["themeApplyMs"] = sw.Elapsed.TotalMilliseconds;
+            // 4. HTML dialog over native views: native views must be hidden (HTML cannot draw above them)
+            dialog = true; State.SetOccluded(true); StateHasChanged(); await Task.Delay(200);
+            r["duringDialog"] = Host.Describe();
+            dialog = false; State.SetOccluded(false); StateHasChanged(); await Task.Delay(200);
+            r["afterDialog"] = Host.Describe();
+            // 5. Dynamic disposal
+            slots.Remove("c2"); StateHasChanged(); await Task.Delay(300);
+            r["afterRemoveOne"] = Host.Describe();
+            // 6. Create/dispose churn (lifecycle robustness)
+            sw.Restart();
+            for (int i = 0; i < 20; i++) { var t = await Add("x" + i); await t.LoadAsync(State.BuildModel(), 300); slots.Remove("x" + i); StateHasChanged(); await Task.Delay(30); }
+            r["churn20Ms"] = sw.Elapsed.TotalMilliseconds;
+            await Task.Delay(300);
+            r["afterChurn"] = Host.Describe();
+            r["memory"] = Platform.MemoryExtras();
+        }
+        catch (Exception ex) { r["error"] = ex.ToString(); }
+        await Platform.WriteResultAsync("hybrid_checks_" + lib, JsonOut.Write(r));
+        Platform.Done();
+    }
+}

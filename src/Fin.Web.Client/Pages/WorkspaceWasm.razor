@@ -1,0 +1,5 @@
+@page "/trade"
+@rendermode @(new InteractiveWebAssemblyRenderMode(prerender: false))
+@* Architecture 2: the entire trading workspace runs in WebAssembly; other pages of the app stay Interactive Server. *@
+<Fin.UI.Workspace Library="@(Lib ?? "scottplot")" />
+@code { [SupplyParameterFromQuery] public string? Lib { get; set; } }

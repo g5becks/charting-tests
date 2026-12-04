@@ -1,0 +1,220 @@
+{
+  "lib": "livecharts",
+  "n": 10000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "multi",
+  "tag": "m",
+  "meta": {
+    "platform": "maccatalyst",
+    "renderer": "native",
+    "sinceStartAtPageMs": 482.408,
+    "dotnet": "11.0.0",
+    "os": "Mac Catalyst 27.2.0",
+    "arch": "Arm64",
+    "create4Ms": 124.1875,
+    "load4Ms": 1711.8063,
+    "platformMemory": {
+      "frameClockTimeouts": 0,
+      "residentBytes": 886587392,
+      "physFootprintBytes": 699565976
+    }
+  },
+  "phases": [
+    {
+      "name": "pan-1-of-4",
+      "ms": [
+        98.751,
+        110.073,
+        64.402,
+        131.07,
+        109.762,
+        93.195,
+        97.916,
+        108.943,
+        101.246,
+        125.671,
+        90.697,
+        114.085,
+        96.414,
+        133.71,
+        97.409,
+        90.345,
+        122.257,
+        85.204,
+        127.511,
+        84.548,
+        119.883,
+        92.192,
+        120.079,
+        84.944,
+        123.69,
+        91.824,
+        114.582,
+        94.762,
+        119.55,
+        57.554
+      ],
+      "summary": {
+        "count": 30,
+        "median": 101.2465,
+        "p95": 131.0703,
+        "p99": 133.7099,
+        "max": 133.7099,
+        "mean": 103.4089
+      },
+      "rendered": {
+        "count": 30,
+        "median": 66.393,
+        "p95": 111.771,
+        "p99": 116.379,
+        "max": 116.379,
+        "mean": 69.79663666666667
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 456098600,
+      "gen0": 54,
+      "gen2": 0,
+      "gcPauseMs": 307.69100000000003,
+      "cpuMs": 3153.083,
+      "wallMs": 3103,
+      "startEpochMs": 1796364897246,
+      "extra": null
+    },
+    {
+      "name": "crosshair-1-of-4",
+      "ms": [
+        55.368,
+        58.834,
+        52.445,
+        49.996,
+        55.712,
+        58.792,
+        52.178,
+        50.036,
+        54.505,
+        56.211,
+        59.211,
+        50.384,
+        60.336,
+        64.078,
+        66.427,
+        38.905,
+        54.411,
+        60.088,
+        52.051,
+        50.061,
+        55.468,
+        56.108,
+        59.471,
+        51.07,
+        58.705,
+        63.784,
+        66.709,
+        38.614,
+        56.224,
+        58.119
+      ],
+      "summary": {
+        "count": 30,
+        "median": 56.1079,
+        "p95": 66.4266,
+        "p99": 66.7085,
+        "max": 66.7085,
+        "mean": 55.476623333333336
+      },
+      "rendered": {
+        "count": 30,
+        "median": 43.1925,
+        "p95": 45.1655,
+        "p99": 45.3177,
+        "max": 45.3177,
+        "mean": 42.093586666666674
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 189496080,
+      "gen0": 23,
+      "gen2": 0,
+      "gcPauseMs": 130.26099999999997,
+      "cpuMs": 1576.4400000000005,
+      "wallMs": 1664,
+      "startEpochMs": 1796364900564,
+      "extra": null
+    },
+    {
+      "name": "theme-all-4",
+      "ms": [
+        373.747,
+        438.115,
+        388.168,
+        410.97,
+        498.753,
+        419.842
+      ],
+      "summary": {
+        "count": 6,
+        "median": 419.8417,
+        "p95": 498.7528,
+        "p99": 498.7528,
+        "max": 498.7528,
+        "mean": 421.59886666666665
+      },
+      "rendered": {
+        "count": 6,
+        "median": 405.6737,
+        "p95": 484.0471,
+        "p99": 484.0471,
+        "max": 484.0471,
+        "mean": 406.6916833333333
+      },
+      "cost": {
+        "count": 0
+      },
+      "allocBytes": 330498160,
+      "gen0": 39,
+      "gen2": 0,
+      "gcPauseMs": 519.4780000000001,
+      "cpuMs": 2694.688,
+      "wallMs": 2530,
+      "startEpochMs": 1796364903012,
+      "extra": null
+    }
+  ],
+  "memory": [
+    {
+      "label": "before",
+      "atMs": 1796364894861,
+      "managedHeap": 1946576,
+      "gcHeapSize": 4822680,
+      "committed": 5423104,
+      "gen0Count": 1,
+      "gen2Count": 1,
+      "pauseMs": 1.2,
+      "extra": {
+        "frameClockTimeouts": 0,
+        "residentBytes": 147980288,
+        "physFootprintBytes": 53691664
+      }
+    },
+    {
+      "label": "4-charts",
+      "atMs": 1796364896906,
+      "managedHeap": 494171200,
+      "gcHeapSize": 523409576,
+      "committed": 524517376,
+      "gen0Count": 84,
+      "gen2Count": 7,
+      "pauseMs": 557.995,
+      "extra": {
+        "frameClockTimeouts": 0,
+        "residentBytes": 925024256,
+        "physFootprintBytes": 735872968
+      }
+    }
+  ],
+  "error": null
+}

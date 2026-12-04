@@ -1,0 +1,15 @@
+import { chromium } from 'playwright-core';
+const url = process.argv[2];
+const b = await chromium.launch({ channel: 'chrome', headless: process.argv[4] !== 'headed', args: process.argv[5] ? ['--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding','--disable-background-timer-throttling','--enable-precise-memory-info'] : [] });
+const p = await b.newPage();
+const ev = [];
+p.on('pageerror', e => ev.push('pageerror: ' + e.message));
+p.on('console', m => ev.push('console.' + m.type() + ': ' + m.text().slice(0, 300)));
+p.on('request', r => ev.push('req: ' + r.url().slice(0, 120)));
+p.on('websocket', w => ev.push('ws: ' + w.url().slice(0, 120)));
+await p.goto(url);
+await new Promise(r => setTimeout(r, +(process.argv[3] || 8000)));
+ev.push('title: ' + await p.title());
+ev.push('status: ' + await p.evaluate(() => document.getElementById('gate-status')?.textContent + ' ipc=' + JSON.stringify(window.__ipc)));
+console.log(ev.join('\n'));
+await b.close();

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="LiveChartsCore.SkiaSharpView" Version="2.2.0" />
+    <ProjectReference Include="..\Fin.Core\Fin.Core.csproj" />
+  </ItemGroup>
+</Project>

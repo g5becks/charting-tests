@@ -1,0 +1,4 @@
+@page "/"
+@page "/workspace"
+<Workspace Library="@(Lib ?? "scottplot")" />
+@code { [SupplyParameterFromQuery] public string? Lib { get; set; } }

@@ -1,0 +1,452 @@
+{
+  "lib": "scottplot",
+  "n": 10000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "soak",
+  "tag": "aot",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 363.7999999523163,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "iterations": 229,
+    "platformMemory": {
+      "jsHeapUsed": 11748379,
+      "jsHeapTotal": 12516315,
+      "wasmMemoryBytes": 182648832
+    }
+  },
+  "phases": [],
+  "memory": [
+    {
+      "label": "start",
+      "atMs": 1796368521635,
+      "managedHeap": 4498928,
+      "gcHeapSize": 1014224,
+      "committed": 473400,
+      "gen0Count": 0,
+      "gen2Count": 1,
+      "pauseMs": 0,
+      "extra": {
+        "jsHeapUsed": 11390935,
+        "jsHeapTotal": 14248991,
+        "wasmMemoryBytes": 58064896
+      }
+    },
+    {
+      "label": "iter-10",
+      "atMs": 1796368527148,
+      "managedHeap": 25570680,
+      "gcHeapSize": 23241488,
+      "committed": 21569072,
+      "gen0Count": 40,
+      "gen2Count": 12,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 10,
+        "platform": {
+          "jsHeapUsed": 11456732,
+          "jsHeapTotal": 14349308,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-20",
+      "atMs": 1796368532418,
+      "managedHeap": 24146312,
+      "gcHeapSize": 22625552,
+      "committed": 20145112,
+      "gen0Count": 80,
+      "gen2Count": 23,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 20,
+        "platform": {
+          "jsHeapUsed": 11330754,
+          "jsHeapTotal": 12253122,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-30",
+      "atMs": 1796368537685,
+      "managedHeap": 24153968,
+      "gcHeapSize": 23574160,
+      "committed": 20243992,
+      "gen0Count": 120,
+      "gen2Count": 34,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 30,
+        "platform": {
+          "jsHeapUsed": 11351370,
+          "jsHeapTotal": 12777310,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-40",
+      "atMs": 1796368543035,
+      "managedHeap": 24150000,
+      "gcHeapSize": 24451584,
+      "committed": 20175056,
+      "gen0Count": 159,
+      "gen2Count": 45,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 40,
+        "platform": {
+          "jsHeapUsed": 11420754,
+          "jsHeapTotal": 12514758,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-50",
+      "atMs": 1796368548368,
+      "managedHeap": 24150120,
+      "gcHeapSize": 25288576,
+      "committed": 20203888,
+      "gen0Count": 199,
+      "gen2Count": 56,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 50,
+        "platform": {
+          "jsHeapUsed": 11443575,
+          "jsHeapTotal": 12515703,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-60",
+      "atMs": 1796368553615,
+      "managedHeap": 24149848,
+      "gcHeapSize": 26038560,
+      "committed": 20159352,
+      "gen0Count": 239,
+      "gen2Count": 67,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 60,
+        "platform": {
+          "jsHeapUsed": 11474927,
+          "jsHeapTotal": 12253971,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-70",
+      "atMs": 1796368558847,
+      "managedHeap": 24152448,
+      "gcHeapSize": 27000832,
+      "committed": 20221736,
+      "gen0Count": 279,
+      "gen2Count": 78,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 70,
+        "platform": {
+          "jsHeapUsed": 11488616,
+          "jsHeapTotal": 12254112,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-80",
+      "atMs": 1796368564030,
+      "managedHeap": 29851088,
+      "gcHeapSize": 33552256,
+      "committed": 25901208,
+      "gen0Count": 319,
+      "gen2Count": 89,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 80,
+        "platform": {
+          "jsHeapUsed": 11875248,
+          "jsHeapTotal": 12778952,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-90",
+      "atMs": 1796368569248,
+      "managedHeap": 27001576,
+      "gcHeapSize": 31646400,
+      "committed": 23065304,
+      "gen0Count": 358,
+      "gen2Count": 100,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 90,
+        "platform": {
+          "jsHeapUsed": 11730245,
+          "jsHeapTotal": 13304061,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-100",
+      "atMs": 1796368574464,
+      "managedHeap": 25575368,
+      "gcHeapSize": 30907696,
+      "committed": 21556888,
+      "gen0Count": 398,
+      "gen2Count": 111,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 100,
+        "platform": {
+          "jsHeapUsed": 11752818,
+          "jsHeapTotal": 13302870,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-110",
+      "atMs": 1796368579682,
+      "managedHeap": 24153944,
+      "gcHeapSize": 30427712,
+      "committed": 20195824,
+      "gen0Count": 438,
+      "gen2Count": 122,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 110,
+        "platform": {
+          "jsHeapUsed": 11588358,
+          "jsHeapTotal": 13303322,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-120",
+      "atMs": 1796368584881,
+      "managedHeap": 24155376,
+      "gcHeapSize": 31238976,
+      "committed": 20234520,
+      "gen0Count": 478,
+      "gen2Count": 133,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 120,
+        "platform": {
+          "jsHeapUsed": 11597343,
+          "jsHeapTotal": 12778591,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-130",
+      "atMs": 1796368590114,
+      "managedHeap": 24154648,
+      "gcHeapSize": 32122608,
+      "committed": 20142992,
+      "gen0Count": 518,
+      "gen2Count": 144,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 130,
+        "platform": {
+          "jsHeapUsed": 11615098,
+          "jsHeapTotal": 13040406,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-140",
+      "atMs": 1796368595347,
+      "managedHeap": 24157680,
+      "gcHeapSize": 33044304,
+      "committed": 20214440,
+      "gen0Count": 558,
+      "gen2Count": 155,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 140,
+        "platform": {
+          "jsHeapUsed": 11604698,
+          "jsHeapTotal": 13040406,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-150",
+      "atMs": 1796368600581,
+      "managedHeap": 24156552,
+      "gcHeapSize": 33899280,
+      "committed": 20127680,
+      "gen0Count": 598,
+      "gen2Count": 166,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 150,
+        "platform": {
+          "jsHeapUsed": 11632854,
+          "jsHeapTotal": 12778262,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-160",
+      "atMs": 1796368605750,
+      "managedHeap": 24162616,
+      "gcHeapSize": 34646336,
+      "committed": 20193432,
+      "gen0Count": 638,
+      "gen2Count": 177,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 160,
+        "platform": {
+          "jsHeapUsed": 11639950,
+          "jsHeapTotal": 13040406,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-170",
+      "atMs": 1796368610982,
+      "managedHeap": 24159256,
+      "gcHeapSize": 35476704,
+      "committed": 20153064,
+      "gen0Count": 678,
+      "gen2Count": 188,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 170,
+        "platform": {
+          "jsHeapUsed": 11651912,
+          "jsHeapTotal": 13040488,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-180",
+      "atMs": 1796368616168,
+      "managedHeap": 24165480,
+      "gcHeapSize": 36230592,
+      "committed": 20092616,
+      "gen0Count": 717,
+      "gen2Count": 199,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 180,
+        "platform": {
+          "jsHeapUsed": 11668428,
+          "jsHeapTotal": 13040488,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-190",
+      "atMs": 1796368621401,
+      "managedHeap": 24169232,
+      "gcHeapSize": 37232672,
+      "committed": 20258144,
+      "gen0Count": 757,
+      "gen2Count": 210,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 190,
+        "platform": {
+          "jsHeapUsed": 11681185,
+          "jsHeapTotal": 13040761,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-200",
+      "atMs": 1796368626634,
+      "managedHeap": 24163840,
+      "gcHeapSize": 38024416,
+      "committed": 20142832,
+      "gen0Count": 797,
+      "gen2Count": 221,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 200,
+        "platform": {
+          "jsHeapUsed": 11693117,
+          "jsHeapTotal": 13040761,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-210",
+      "atMs": 1796368631981,
+      "managedHeap": 25590592,
+      "gcHeapSize": 40379792,
+      "committed": 21585952,
+      "gen0Count": 837,
+      "gen2Count": 232,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 210,
+        "platform": {
+          "jsHeapUsed": 11907315,
+          "jsHeapTotal": 12778707,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "iter-220",
+      "atMs": 1796368637228,
+      "managedHeap": 24162896,
+      "gcHeapSize": 39742256,
+      "committed": 20048736,
+      "gen0Count": 877,
+      "gen2Count": 243,
+      "pauseMs": 0,
+      "extra": {
+        "iter": 220,
+        "platform": {
+          "jsHeapUsed": 11730959,
+          "jsHeapTotal": 12516259,
+          "wasmMemoryBytes": 182648832
+        }
+      }
+    },
+    {
+      "label": "end",
+      "atMs": 1796368641880,
+      "managedHeap": 24166136,
+      "gcHeapSize": 40429360,
+      "committed": 20167880,
+      "gen0Count": 913,
+      "gen2Count": 253,
+      "pauseMs": 0,
+      "extra": {
+        "jsHeapUsed": 11738467,
+        "jsHeapTotal": 12516315,
+        "wasmMemoryBytes": 182648832
+      }
+    }
+  ],
+  "error": null
+}

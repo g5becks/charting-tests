@@ -1,0 +1,219 @@
+@page "/bench"
+@using System.Diagnostics
+@inject IJSRuntime JS
+@inject IBenchResultSink Sink
+
+<p id="bench-status" style="font:12px monospace;margin:4px">@status</p>
+<div style="width:1200px">
+    @if (show && chartType is not null)
+    {
+        <DynamicComponent @key="iteration" Type="@chartType" @ref="dyn" />
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? Lib { get; set; }
+    [SupplyParameterFromQuery] public int N { get; set; }
+    [SupplyParameterFromQuery] public int Ind { get; set; }
+    [SupplyParameterFromQuery] public int Vis { get; set; }
+    [SupplyParameterFromQuery] public string? Tag { get; set; }
+    [SupplyParameterFromQuery] public int Quick { get; set; }
+    // NB: absent query parameters are reset to default(T), so flags are phrased so that 0 = default behaviour.
+    [SupplyParameterFromQuery] public int NoStream { get; set; }
+    [SupplyParameterFromQuery] public int Loads { get; set; }
+
+    Type? chartType;
+    bool show;
+    int iteration;
+    DynamicComponent? dyn;
+    string status = "starting";
+    TaskCompletionSource? instanceReady;
+    IJSObjectReference bench = default!;
+    readonly List<Phase> phases = new();
+    readonly List<object> memory = new();
+    static readonly TimeSpan OpTimeout = TimeSpan.FromSeconds(180);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender) _ = RunGuarded();
+        if (show && dyn?.Instance is not null) instanceReady?.TrySetResult();
+    }
+
+    async Task Status(string s) { status = s; StateHasChanged(); await Task.Yield(); }
+
+    async Task RunGuarded()
+    {
+        string? error = null;
+        var meta = new Dictionary<string, object?>();
+        try { await Run(meta); }
+        catch (Exception ex) { error = ex.ToString(); await Status("ERROR " + ex.Message); }
+        var name = $"{Sink.HostName}_{Lib}_n{N}_i{Ind}_v{Vis}{(string.IsNullOrEmpty(Tag) ? "" : "_" + Tag)}";
+        var result = new
+        {
+            host = Sink.HostName, lib = Lib, n = N, indicators = Ind, visible = Vis, tag = Tag, quick = Quick,
+            dotnet = Environment.Version.ToString(), os = System.Runtime.InteropServices.RuntimeInformation.OSDescription,
+            meta, phases, memory, error,
+        };
+        await Sink.WriteAsync(name, Json.Serialize(result));
+        try { await bench.InvokeVoidAsync("setTitle", error is null ? "BENCH_DONE" : "BENCH_ERROR"); } catch { }
+        Sink.Done();
+    }
+
+    async Task<IpcCounters> Ipc() => await bench.InvokeAsync<IpcCounters>("ipc");
+    static double NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+    static double CpuMs() { using var p = Process.GetCurrentProcess(); return p.TotalProcessorTime.TotalMilliseconds; }
+
+    async Task<Phase> Begin(string name, IBenchChart? chart)
+    {
+        var ipc = await Ipc();
+        return new Phase
+        {
+            Name = name, WallStartMs = NowMs(), AllocBytes = GC.GetTotalAllocatedBytes(false), DotnetCpuMs = CpuMs(),
+            IpcInBytes = ipc.InBytes, IpcOutBytes = ipc.OutBytes, IpcInMsgs = ipc.InMsgs, IpcOutMsgs = ipc.OutMsgs,
+            PayloadBytes = chart?.PayloadBytes ?? 0,
+        };
+    }
+
+    async Task End(Phase p, IBenchChart? chart)
+    {
+        p.WallEndMs = NowMs();
+        p.AllocBytes = GC.GetTotalAllocatedBytes(false) - p.AllocBytes;
+        p.DotnetCpuMs = CpuMs() - p.DotnetCpuMs;
+        var ipc = await Ipc();
+        p.IpcInBytes = ipc.InBytes - p.IpcInBytes; p.IpcOutBytes = ipc.OutBytes - p.IpcOutBytes;
+        p.IpcInMsgs = ipc.InMsgs - p.IpcInMsgs; p.IpcOutMsgs = ipc.OutMsgs - p.IpcOutMsgs;
+        p.PayloadBytes = (chart?.PayloadBytes ?? 0) - p.PayloadBytes;
+        phases.Add(p);
+    }
+
+    async Task Op(string name, IBenchChart chart, int count, int warm, Func<Task> op)
+    {
+        await Status($"{name}...");
+        for (int w = 0; w < warm; w++) await op().WaitAsync(OpTimeout);
+        var p = await Begin(name, chart);
+        for (int i = 0; i < count; i++)
+        {
+            var sw = Stopwatch.StartNew();
+            await op().WaitAsync(OpTimeout);
+            p.Ms.Add(sw.Elapsed.TotalMilliseconds);
+        }
+        await End(p, chart);
+    }
+
+    async Task Snapshot(string label)
+    {
+        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+        var js = await bench.InvokeAsync<JsMem>("mem");
+        using var proc = Process.GetCurrentProcess();
+        memory.Add(new { label, atMs = NowMs(), managedHeap = GC.GetTotalMemory(false), gcHeapSize = GC.GetGCMemoryInfo().HeapSizeBytes, workingSet = proc.WorkingSet64, js });
+    }
+
+    async Task Run(Dictionary<string, object?> meta)
+    {
+        chartType = Libs.ChartType(Lib ?? "") ?? throw new ArgumentException($"unknown lib '{Lib}'");
+        if (N <= 0) N = 10_000; if (Ind <= 0) Ind = 4; if (Vis <= 0) Vis = 500;
+        bench = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/ChartEval.Charts/bench.js");
+        meta["js"] = await bench.InvokeAsync<JsInfo>("info");
+        int reps = Quick > 0 ? 5 : 30, irep = Quick > 0 ? 5 : 20, warm = 3;
+
+        await Status("generating data");
+        var sw = Stopwatch.StartNew();
+        long a0 = GC.GetTotalAllocatedBytes(false);
+        var model = ChartModel.Create(N, Ind);
+        meta["modelGenMs"] = sw.Elapsed.TotalMilliseconds;
+        meta["modelAllocBytes"] = GC.GetTotalAllocatedBytes(false) - a0;
+        meta["drawings"] = model.Drawings.Items.Count;
+        await Snapshot("model-only");
+
+        // ---- initial load (first = cold incl. JIT/JS module load; rest = warm) ----
+        IBenchChart chart = null!;
+        int loads = Quick > 0 ? 2 : (Loads > 0 ? Loads : 4);
+        var loadPhase = new List<object>();
+        for (int it = 0; it < loads; it++)
+        {
+            await Status($"load {it + 1}/{loads}");
+            show = false; StateHasChanged(); await Task.Delay(100);
+            GC.Collect(); GC.WaitForPendingFinalizers();
+            instanceReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            var p = await Begin(it == 0 ? "load-cold" : "load-warm", null);
+            var t = Stopwatch.StartNew();
+            show = true; iteration++; StateHasChanged();
+            await instanceReady.Task.WaitAsync(OpTimeout);
+            chart = (IBenchChart)dyn!.Instance!;
+            await chart.LoadAsync(model, Vis).WaitAsync(OpTimeout);
+            p.Ms.Add(t.Elapsed.TotalMilliseconds);
+            await End(p, chart);
+            p.PayloadBytes = chart.PayloadBytes;
+        }
+        await Snapshot("after-load");
+
+        // ---- browser-initiated interactions ----
+        var h = await chart.GetInteractionHandleAsync();
+        foreach (var kind in new[] { "pan", "zoom", "crosshair" })
+        {
+            await Status(kind);
+            var p = await Begin(kind, chart);
+            var ms = await bench.InvokeAsync<double[]>("runInteraction", TimeSpan.FromMinutes(10), h, model.Bars.Count, Vis, kind, kind == "crosshair" ? reps : irep);
+            p.Ms.AddRange(ms);
+            await End(p, chart);
+        }
+
+        // ---- .NET-initiated data updates ----
+        await Op("update-last", chart, reps, warm, async () => { model.UpdateLastBar(); await chart.LastBarChangedAsync(false); });
+        await Op("append", chart, reps, warm, async () => { model.AppendBar(); await chart.LastBarChangedAsync(true); });
+        int k = Ind > 1 ? 1 : 0;
+        await Op("indicator-recompute", chart, Quick > 0 ? 3 : 10, 2, async () => { model.TweakIndicator(k); await chart.IndicatorReplacedAsync(k); });
+
+        // ---- programmable drawings ----
+        var ids = new List<(int line, int label)>();
+        var b = model.Bars;
+        Drawing MkLine(int id, int back, double bump) { int n = b.Count; return new(id, DrawingKind.Line, 0, b.Time[n - back], b.Close[n - back], b.Time[n - 5], b.Close[n - 5] * (1 + bump), "", "#ff9800"); }
+        await Op("drawing-add", chart, 10, 0, async () =>
+        {
+            int l = model.Drawings.NewId(), t = model.Drawings.NewId(), back = 20 + ids.Count * 15;
+            var line = MkLine(l, back, 0.002);
+            ids.Add((l, t));
+            await chart.DrawingsChangedAsync([model.Drawings.Upsert(line), model.Drawings.Upsert(line with { Id = t, Kind = DrawingKind.Label, T1 = line.T2, V1 = line.V2, Text = $"lbl {t}" })]);
+        });
+        int mi = 0;
+        await Op("drawing-modify", chart, reps, warm, async () =>
+        {
+            var (l, t) = ids[mi++ % ids.Count];
+            var d = model.Drawings.Get(l)!; var nd = d with { V2 = d.V2 * (1 + 0.001 * ((mi % 5) - 2)) };
+            await chart.DrawingsChangedAsync([model.Drawings.Upsert(nd), model.Drawings.Upsert(model.Drawings.Get(t)! with { V1 = nd.V2, V2 = nd.V2 })]);
+        });
+        await Op("drawing-remove", chart, 10, 0, async () =>
+        {
+            var (l, t) = ids[^1]; ids.RemoveAt(ids.Count - 1);
+            await chart.DrawingsChangedAsync([model.Drawings.Remove(l), model.Drawings.Remove(t)]);
+        });
+        await Snapshot("after-ops");
+
+        // ---- streaming at fixed rates ----
+        if (NoStream == 0)
+        {
+            foreach (var hz in new[] { 1, 10, 30 })
+            {
+                await Status($"stream {hz} Hz");
+                double seconds = Quick > 0 ? 2 : 5;
+                var p = await Begin($"stream-{hz}hz", chart);
+                await bench.InvokeVoidAsync("startFrames");
+                using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(1000.0 / hz));
+                var total = Stopwatch.StartNew(); int tick = 0;
+                while (total.Elapsed.TotalSeconds < seconds && await timer.WaitForNextTickAsync())
+                {
+                    var t = Stopwatch.StartNew();
+                    bool append = ++tick % 10 == 0;
+                    if (append) model.AppendBar(); else model.UpdateLastBar();
+                    await chart.LastBarChangedAsync(append).WaitAsync(OpTimeout);
+                    p.Ms.Add(t.Elapsed.TotalMilliseconds);
+                }
+                var frames = await bench.InvokeAsync<FrameStats>("stopFrames");
+                p.Extra = new { targetHz = hz, achievedHz = tick / total.Elapsed.TotalSeconds, frames };
+                await End(p, chart);
+            }
+            await Snapshot("after-stream");
+        }
+        await Status("done");
+    }
+}

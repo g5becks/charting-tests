@@ -1,0 +1,19 @@
+{
+ "test": "nested",
+ "oneWayMs": 0,
+ "rttMs": 0,
+ "errorText": null,
+ "serverLog": [
+  "      Unhandled exception rendering component: Cannot create a component of type 'Fin.Web.Client.ChartIsland' because its render mode 'Microsoft.AspNetCore.Components.Web.InteractiveWebAssemblyRenderMode' is not supported by interactive server-side rendering.",
+  "      System.NotSupportedException: Cannot create a component of type 'Fin.Web.Client.ChartIsland' because its render mode 'Microsoft.AspNetCore.Components.Web.InteractiveWebAssemblyRenderMode' is not supported by interactive server-side rendering.",
+  "      System.NotSupportedException: Cannot create a component of type 'Fin.Web.Client.ChartIsland' because its render mode 'Microsoft.AspNetCore.Components.Web.InteractiveWebAssemblyRenderMode' is not supported by interactive server-side rendering."
+ ],
+ "body": "",
+ "log": [
+  "info: [2026-12-04T05:52:31.318Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:58414/_blazor'.",
+  "error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "info: [2026-12-04T05:52:31.336Z] Information: WebSocket connected to ws://127.0.0.1:58414/_blazor?id=P8CvjIVm2lqEk9lsElViqA.",
+  "error: [2026-12-04T05:52:31.394Z] Error: System.NotSupportedException: Cannot create a component of type 'Fin.Web.Client.ChartIsland' because its render mode 'Microsoft.AspNetCore.Components.Web.InteractiveWebAssemblyRenderMode' is not supported by interactive server-side rendering.\n   at Microsoft.AspNetC",
+  "info: [2026-12-04T05:52:31.395Z] Information: Connection disconnected."
+ ]
+}

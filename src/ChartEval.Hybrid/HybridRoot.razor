@@ -1,0 +1,9 @@
+@inject NavigationManager Nav
+@inject StartPath Start
+<ChartRoutes />
+@code {
+    protected override void OnAfterRender(bool first)
+    {
+        if (first && !string.IsNullOrEmpty(Start.Path)) Nav.NavigateTo(Start.Path);
+    }
+}

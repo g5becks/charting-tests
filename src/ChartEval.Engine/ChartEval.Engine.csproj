@@ -1,0 +1,4 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Indicator engine stand-in. Deliberately has NO chart-library dependencies. -->
+  <PropertyGroup><IsTrimmable>true</IsTrimmable><IsAotCompatible>true</IsAotCompatible></PropertyGroup>
+</Project>

@@ -1,0 +1,85 @@
+{
+ "wasm": {
+  "none": {
+   "diskBytes": 10997760,
+   "uncompressedBytes": 6365194,
+   "brotliBytes": 1946918,
+   "publishSecs": 16.142,
+   "trimWarnings": 0
+  },
+  "scottplot": {
+   "diskBytes": 25702400,
+   "uncompressedBytes": 15515845,
+   "brotliBytes": 4281488,
+   "publishSecs": 24.043,
+   "trimWarnings": 0
+  },
+  "livecharts": {
+   "diskBytes": 23392256,
+   "uncompressedBytes": 13978565,
+   "brotliBytes": 3960449,
+   "publishSecs": 20.694,
+   "trimWarnings": 0
+  },
+  "allAot": {
+   "diskBytes": 62046208,
+   "uncompressedBytes": 39684906,
+   "brotliBytes": 8972258,
+   "aotCompileSecs": 102.1,
+   "note": "SkiaSharp.dll + HarfBuzzSharp.dll force-interpreted (AOT compiler crash)"
+  },
+  "allInterp": {
+   "diskBytes": 27512832,
+   "uncompressedBytes": 16614912,
+   "brotliBytes": 4576288
+  },
+  "trimWarningCodes": ""
+ },
+ "maui": {
+  "none": {
+   "appBytes": 110374912,
+   "build": "Build succeeded."
+  },
+  "scottplot": {
+   "appBytes": 147349504,
+   "build": "Build succeeded."
+  },
+  "livecharts": {
+   "appBytes": 123150336,
+   "build": "Build succeeded."
+  },
+  "all": {
+   "appBytes": 155803648,
+   "build": "Build succeeded."
+  }
+ },
+ "nativeAot": {
+  "scottplot": {
+   "secs": 329.612,
+   "build": "ssed via reflection. Trimmer can't guarantee availability of the requirements of the method. [/Users/takinprofit/Dev/charts_test/src/Fin.UI/Fin.UI.csproj]\nILC : warning IL3000: Microsoft.AspNetCore.Components.WebView.WebViewManager.StaticWebAssetsLoader.ResolveRelativeToAssembly(): 'System.Reflection.Assembly.Location.get' always returns an empty string for assemblies embedded in a single-file app. If the path to the app directory is needed, consider calling 'System.AppContext.BaseDirectory'. [/Users/takinprofit/Dev/charts_test/src/Fin.Maui/Fin.Maui.csproj::TargetFramework=net11.0-maccatalyst]",
+   "apps": [
+    "/Users/takinprofit/Dev/charts_test/src/Fin.Maui/bin/Release/net11.0-maccatalyst/maccatalyst-arm64/AgentXCharts.app"
+   ],
+   "info": "/Users/takinprofit/Dev/charts_test/out/naot-scottplot/AgentXCharts.app/Contents/MacOS/Fin.Maui: Mach-O 64-bit executable arm64\n28312\t/Users/takinprofit/Dev/charts_test/out/naot-scottplot/AgentXCharts.app\n0",
+   "appBytes": 28991488,
+   "runtime": {
+    "noResult": true,
+    "log": "94:159181273] 02:45:21.430 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:23.530 Fin.Maui[43094:159181273] 02:45:23.530 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:25.630 Fin.Maui[43094:159181273] 02:45:25.630 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:27.730 Fin.Maui[43094:159181273] 02:45:27.730 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:29.831 Fin.Maui[43094:159181273] 02:45:29.830 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:31.930 Fin.Maui[43094:159181273] 02:45:31.930 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:33.997 Fin.Maui[43094:159181273] 02:45:33.997 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:36.097 Fin.Maui[43094:159181273] 02:45:36.097 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:38.198 Fin.Maui[43094:159181273] 02:45:38.198 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:40.297 Fin.Maui[43094:159181273] 02:45:40.297 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:42.397 Fin.Maui[43094:159181273] 02:45:42.397 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:45:44.497 Fin.Maui[43094:159181273] 02:45:44.497 APPSTATE Active scenes=ForegroundActive"
+   }
+  },
+  "livecharts": {
+   "secs": 326.537,
+   "build": "tee availability of the requirements of the method. [/Users/takinprofit/Dev/charts_test/src/Fin.Maui/Fin.Maui.csproj::TargetFramework=net11.0-maccatalyst]\nILC : warning IL3000: Microsoft.AspNetCore.Components.WebView.WebViewManager.StaticWebAssetsLoader.ResolveRelativeToAssembly(): 'System.Reflection.Assembly.Location.get' always returns an empty string for assemblies embedded in a single-file app. If the path to the app directory is needed, consider calling 'System.AppContext.BaseDirectory'. [/Users/takinprofit/Dev/charts_test/src/Fin.Maui/Fin.Maui.csproj::TargetFramework=net11.0-maccatalyst]",
+   "apps": [
+    "/Users/takinprofit/Dev/charts_test/src/Fin.Maui/bin/Release/net11.0-maccatalyst/maccatalyst-arm64/AgentXCharts.app"
+   ],
+   "info": "/Users/takinprofit/Dev/charts_test/out/naot-livecharts/AgentXCharts.app/Contents/MacOS/Fin.Maui: Mach-O 64-bit executable arm64\n28504\t/Users/takinprofit/Dev/charts_test/out/naot-livecharts/AgentXCharts.app\n0",
+   "appBytes": 29188096,
+   "runtime": {
+    "noResult": true,
+    "log": "00:159190129] 02:50:49.481 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:50:51.581 Fin.Maui[44500:159190129] 02:50:51.581 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:50:53.681 Fin.Maui[44500:159190129] 02:50:53.681 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:50:55.781 Fin.Maui[44500:159190129] 02:50:55.781 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:50:57.881 Fin.Maui[44500:159190129] 02:50:57.881 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:50:59.981 Fin.Maui[44500:159190129] 02:50:59.981 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:51:02.081 Fin.Maui[44500:159190129] 02:51:02.081 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:51:04.182 Fin.Maui[44500:159190129] 02:51:04.181 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:51:06.281 Fin.Maui[44500:159190129] 02:51:06.281 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:51:08.381 Fin.Maui[44500:159190129] 02:51:08.381 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:51:10.481 Fin.Maui[44500:159190129] 02:51:10.481 APPSTATE Active scenes=ForegroundActive\n2026-12-04 02:51:12.581 Fin.Maui[44500:159190129] 02:51:12.581 APPSTATE Active scenes=ForegroundActive"
+   }
+  }
+ },
+ "engineAot": "0\n{\n  \"bars\": 101000,\n  \"indicators\": 25,\n  \"historyBytes\": 25048008,\n  \"ms\": 42.4238,\n  \"aot\": true\n}\n1676\t/private/tmp/claude-501/-Users-takinprofit-Dev-charts-test/ec3d32c4-44cc-47a1-9be5-9a04d8ac54f5/scratchpad/engine-aot/Fin.EngineAot"
+}

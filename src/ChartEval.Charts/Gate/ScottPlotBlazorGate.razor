@@ -1,0 +1,13 @@
+@using ScottPlot.Blazor
+@* Unmodified ScottPlot.Blazor control (SkiaSharp.Views.Blazor SKCanvasView). *@
+<BlazorPlot @ref="plot" Style="width:600px;height:300px;" />
+@code {
+    BlazorPlot plot = default!;
+    protected override void OnAfterRender(bool first)
+    {
+        if (!first) return;
+        plot.Plot.Add.Signal(ScottPlot.Generate.Sin(100));
+        plot.Plot.Add.Signal(ScottPlot.Generate.Cos(100));
+        plot.Refresh();
+    }
+}

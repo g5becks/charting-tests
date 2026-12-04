@@ -1,0 +1,9 @@
+﻿@inject NavigationManager Nav
+@inject StartPath Start
+<Router AppAssembly="typeof(MauiProgram).Assembly" AdditionalAssemblies="new[] { typeof(Fin.UI.ChartSlot).Assembly }">
+    <Found Context="routeData"><RouteView RouteData="routeData" /></Found>
+    <NotFound>@{ Fin.Core.Trace.Write("ROUTER NotFound " + Nav.Uri); }<p>Not found</p></NotFound>
+</Router>
+@code {
+    protected override void OnAfterRender(bool first) { if (first) Fin.Core.Trace.Write("ROUTES first render at " + Nav.Uri); }
+}

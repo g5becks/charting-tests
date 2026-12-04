@@ -1,0 +1,140 @@
+{
+  "lib": "livecharts",
+  "n": 1000,
+  "ind": 4,
+  "vis": 300,
+  "mode": "standard",
+  "tag": "n1k_gpu",
+  "meta": {
+    "platform": "wasm",
+    "renderer": "wasm; crossOriginIsolated=false; webgl2=true; ua=Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like ",
+    "sinceStartAtPageMs": 346.3000000715256,
+    "dotnet": "11.0.0",
+    "os": "Browser",
+    "arch": "Wasm",
+    "modelBuildMs": 6.1,
+    "firstChartMs": 5503.8,
+    "firstChartSinceStartMs": 5933,
+    "platformMemory": {
+      "jsHeapUsed": 7022440,
+      "jsHeapTotal": 7790260,
+      "wasmMemoryBytes": 1771896832
+    }
+  },
+  "phases": [
+    {
+      "name": "load-first",
+      "ms": [
+        470.5
+      ],
+      "summary": {
+        "count": 1,
+        "median": 470.5,
+        "p95": 470.5,
+        "p99": 470.5,
+        "max": 470.5,
+        "mean": 470.5
+      },
+      "rendered": {
+        "count": 0
+      },
+      "allocBytes": 8590448,
+      "gen0": 2,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 471,
+      "startEpochMs": 1796362933824,
+      "extra": null
+    },
+    {
+      "name": "load-warm",
+      "ms": [
+        257.7
+      ],
+      "summary": {
+        "count": 1,
+        "median": 257.7,
+        "p95": 257.7,
+        "p99": 257.7,
+        "max": 257.7,
+        "mean": 257.7
+      },
+      "rendered": {
+        "count": 1,
+        "median": 221.6,
+        "p95": 221.6,
+        "p99": 221.6,
+        "max": 221.6,
+        "mean": 221.6
+      },
+      "allocBytes": 4290592,
+      "gen0": 1,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 257,
+      "startEpochMs": 1796362934297,
+      "extra": null
+    },
+    {
+      "name": "pan",
+      "ms": [
+        208.9,
+        262.6,
+        250.5,
+        206.5,
+        254.6
+      ],
+      "summary": {
+        "count": 5,
+        "median": 250.5,
+        "p95": 262.6,
+        "p99": 262.6,
+        "max": 262.6,
+        "mean": 236.61999999999998
+      },
+      "rendered": {
+        "count": 5,
+        "median": 210.5,
+        "p95": 255.1,
+        "p99": 255.1,
+        "max": 255.1,
+        "mean": 222.73999999999995
+      },
+      "allocBytes": 12519416,
+      "gen0": 3,
+      "gen2": 0,
+      "gcPauseMs": 0,
+      "cpuMs": 0,
+      "wallMs": 1183,
+      "startEpochMs": 1796362935297,
+      "extra": null
+    }
+  ],
+  "memory": [
+    {
+      "label": "model-only",
+      "atMs": 1796362933817,
+      "managedHeap": 48957784,
+      "gcHeapSize": 47564424,
+      "committed": 47440032,
+      "gen0Count": 58,
+      "gen2Count": 6,
+      "pauseMs": 0,
+      "extra": null
+    },
+    {
+      "label": "after-load",
+      "atMs": 1796362934569,
+      "managedHeap": 50633544,
+      "gcHeapSize": 49591656,
+      "committed": 57917080,
+      "gen0Count": 61,
+      "gen2Count": 7,
+      "pauseMs": 0,
+      "extra": null
+    }
+  ],
+  "error": "System.TimeoutException: Arg_TimeoutException\n   at Fin.Lc.LcBenchTarget.Render(Action change, Boolean both)\n   at Fin.Core.BenchRunner.Phase(String, Int32, Int32, Func\u00602)\n   at Fin.Core.BenchRunner.RunStandard(IBenchTarget, Func\u00601, Int32, Func\u00601 , Boolean )\n   at Fin.UI.Pages.BenchPage.OnAfterRenderAsync(Boolean first)"
+}
